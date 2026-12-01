@@ -606,7 +606,7 @@ export interface components {
 			} | null;
 			/**
 			 * Ingredients
-			 * @description Per-ingredient results, echoing the user's name, the taxonomy ingredient scored and the Agribalyse row it resolved to
+			 * @description Per-ingredient results, echoing the user's ingredient name, the taxonomy ingredient scored and the Agribalyse row it resolved to.
 			 */
 			ingredients?: components['schemas']['IngredientAgribalyse'][];
 		};
@@ -619,10 +619,8 @@ export interface components {
 		 * IngredientAgribalyse
 		 * @description Per-ingredient result of the green-score computation.
 		 *
-		 *     It echoes back the user's wording (``name``) next to the taxonomy
-		 *     ingredient that was actually scored (``codified_ingredient``) and the
-		 *     Agribalyse row it resolved to, so any API client can show which match
-		 *     backed the score.
+		 *     Agribalyse row it resolved to,
+		 *     so any API client can show which match backed the score.
 		 * @example {
 		 *       "agribalyse": {
 		 *         "ciqual_code": "20001",
@@ -843,10 +841,9 @@ export interface components {
 		 * RecipeIngredient
 		 * @description Ingredient model for Score My Recipe API.
 		 *
-		 *     It keeps the user's own wording (``name``, free text) separate from the
-		 *     taxonomy ingredient scoring is based on (``codified_ingredient``, the
-		 *     "environment match"). ``codified_ingredient`` is ``None`` when nothing
-		 *     matched; the name is never overwritten by a match.
+		 *     It keeps the user's own wording (``name``, free text)
+		 *     separate from the taxonomy ingredient scoring is based on
+		 *     (``codified_ingredient``, the "environment match").
 		 * @example {
 		 *       "codified_ingredient": {
 		 *         "id": "en:apple",

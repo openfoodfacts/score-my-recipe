@@ -1104,7 +1104,7 @@
             },
             "type": "array",
             "title": "Ingredients",
-            "description": "Per-ingredient results, echoing the user's name, the taxonomy ingredient scored and the Agribalyse row it resolved to"
+            "description": "Per-ingredient results, echoing the user's ingredient name, the taxonomy ingredient scored and the Agribalyse row it resolved to."
           }
         },
         "type": "object",
@@ -1211,7 +1211,7 @@
           "name"
         ],
         "title": "IngredientAgribalyse",
-        "description": "Per-ingredient result of the green-score computation.\n\nIt echoes back the user's wording (``name``) next to the taxonomy\ningredient that was actually scored (``codified_ingredient``) and the\nAgribalyse row it resolved to, so any API client can show which match\nbacked the score.",
+        "description": "Per-ingredient result of the green-score computation.\n\nAgribalyse row it resolved to,\nso any API client can show which match backed the score.",
         "examples": [
           {
             "agribalyse": {
@@ -1603,7 +1603,7 @@
           "name"
         ],
         "title": "RecipeIngredient",
-        "description": "Ingredient model for Score My Recipe API.\n\nIt keeps the user's own wording (``name``, free text) separate from the\ntaxonomy ingredient scoring is based on (``codified_ingredient``, the\n\"environment match\"). ``codified_ingredient`` is ``None`` when nothing\nmatched; the name is never overwritten by a match.",
+        "description": "Ingredient model for Score My Recipe API.\n\nIt keeps the user's own wording (``name``, free text)\nseparate from the taxonomy ingredient scoring is based on\n(``codified_ingredient``, the \"environment match\").",
         "examples": [
           {
             "codified_ingredient": {
