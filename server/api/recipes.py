@@ -174,9 +174,6 @@ async def parse_csv(text: str, lang: str) -> types.RecipeParseCsvResponse:
     label columns are merged with OFF-detected labels; an explicit origin
     column overrides the OFF-detected origin.
 
-    Ingredient names are left as OFF returned them:
-    the pasted cell is input to the parser, not a second source of naming.
-
     :raises exceptions.CsvParseError: when the paste cannot be used.
     """
     lang = two_letter_lang_code(lang)
@@ -207,14 +204,20 @@ async def parse_csv(text: str, lang: str) -> types.RecipeParseCsvResponse:
 
     aligned_ingredients = ingredients[: len(plan.rows)]
     for index, (row, ingredient) in enumerate(zip(plan.rows, aligned_ingredients)):
-        # The name is left untouched: it comes from OFF's per-ingredient text.
         # Origins and labels are overlaid from the dedicated table columns.
         origins = row.origin if row.origin is not None else ingredient.origins
         labels = _merge_labels(ingredient.labels or [], row.labels)
-        if origins is not ingredient.origins or labels != ingredient.labels:
-            aligned_ingredients[index] = ingredient.model_copy(
-                update={"origins": origins, "labels": labels}
-            )
+        updates: dict = {"origins": origins, "labels": labels}
+        # Unlike free text, a table has an explicit ingredient column so it replaces OFF's text.
+        if row.ingredient.strip():
+            updates["name"] = row.ingredient
+        changed = (
+            updates["origins"] is not ingredient.origins
+            or updates["labels"] != ingredient.labels
+            or ("name" in updates and updates["name"] != ingredient.name)
+        )
+        if changed:
+            aligned_ingredients[index] = ingredient.model_copy(update=updates)
 
     detection = types.CsvDetection(
         separator=plan.separator,

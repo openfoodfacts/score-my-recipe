@@ -179,11 +179,11 @@ def test_parse_csv_detects_header_columns_and_assembles_rows(mock_taxonomies):
     }
 
 
-def test_parse_csv_name_is_off_ingredient_text(mock_taxonomies):
-    """The name is OFF's per-ingredient text, not the raw spreadsheet cell.
+def test_parse_csv_name_is_the_ingredient_cell(mock_taxonomies):
+    """The name is the table's ingredient cell verbatim, not OFF's text.
 
-    Parsing belongs to Product Opener: this service only forwards what it
-    detected, so a name OFF normalized is not re-derived from the pasted cell.
+    A spreadsheet has an explicit ingredient column, so its cell is the user's
+    wording and wins over whatever OFF detected for the assembled line.
     """
     text = "Ingredient\tQuantity\nMy Grandmas Apples\t150"
     with patch("api.recipes.off.parse_text", new_callable=AsyncMock) as mock_parse:
@@ -193,12 +193,13 @@ def test_parse_csv_name_is_off_ingredient_text(mock_taxonomies):
 
     assert response.status_code == 200
     ingredient = response.json()["ingredients"][0]
-    assert ingredient["name"] == "apples"
+    assert ingredient["name"] == "My Grandmas Apples"
+    # the match is still OFF's taxonomy resolution, independent from the name
     assert ingredient["codified_ingredient"]["id"] == "en:apple"
 
 
-def test_parse_csv_unmatched_ingredient_has_no_match(mock_taxonomies):
-    """An unmatched ingredient keeps OFF's text but has no codified ingredient."""
+def test_parse_csv_name_uses_the_cell_even_when_off_returns_nothing(mock_taxonomies):
+    """An unmatched ingredient keeps the cell as its name and has no match."""
     text = "Ingredient\tQuantity\nsecret sauce\t150"
     with patch("api.recipes.off.parse_text", new_callable=AsyncMock) as mock_parse:
         mock_parse.return_value = [
