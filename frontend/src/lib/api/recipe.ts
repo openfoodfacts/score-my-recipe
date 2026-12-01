@@ -130,11 +130,16 @@ export async function parseRecipeCsv(
  * @returns An `Ingredient` ready to be displayed in an `IngredientLine`.
  */
 export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingredient {
-	const taxonomyItem: IngredientType = {
-		id: apiIngredient.taxonomy_id ?? apiIngredient.codified_ingredient,
-		label: apiIngredient.codified_ingredient,
-		isInTaxonomy: apiIngredient.is_in_taxonomy
-	};
+	// The backend already distinguishes the recipe's wording (`name`) from the
+	// taxonomy node it matched (`codified_ingredient`, null when unmatched):
+	// keep both as-is, never synthesize a match from the name.
+	const codifiedIngredient: IngredientType | null = apiIngredient.codified_ingredient
+		? {
+				id: apiIngredient.codified_ingredient.id,
+				label: apiIngredient.codified_ingredient.label,
+				isInTaxonomy: true
+			}
+		: null;
 
 	// Pre-fill origin from the parsed text (e.g. "en:france").
 	const origin: TaxonomyItem | null = apiIngredient.origins ?? null;
@@ -143,11 +148,11 @@ export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingr
 
 	return {
 		id: generateIngredientId(),
-		name: apiIngredient.codified_ingredient,
+		name: apiIngredient.name,
 		weight: apiIngredient.quantity_g ?? null,
 		quantityValue: apiIngredient.quantity_value ?? null,
 		quantityUnit: apiIngredient.quantity_unit ?? null,
-		codifiedIngredient: taxonomyItem,
+		codifiedIngredient,
 		labels,
 		origin,
 		isFreshPlant: apiIngredient.is_fresh_plant ?? false,
@@ -172,22 +177,21 @@ export function apiIngredientsToIngredients(apiIngredients: RecipeIngredient[]):
  * The API requires a non-null `weight` (in grams); ingredients without a
  * weight are sent with a weight of 0 so the backend can flag them as missing.
  *
+ * An ingredient without a match is sent with `codifiedIngredient: null`; the
+ * backend then reports it as not accounted for, instead of us inventing a
+ * free-text match from its name.
+ *
  * @param ingredient - The frontend ingredient to convert.
  * @returns The ingredient payload ready to be sent to the backend.
  */
 export function ingredientToGreenScoreInput(
 	ingredient: Ingredient
 ): components['schemas']['RecipeIngredientInput'] {
-	const codifiedIngredient: IngredientType = ingredient.codifiedIngredient ?? {
-		id: ingredient.name,
-		label: ingredient.name,
-		isInTaxonomy: false
-	};
 	return {
 		id: ingredient.id,
 		name: ingredient.name,
 		weight: ingredient.weight ?? 0,
-		codifiedIngredient,
+		codifiedIngredient: ingredient.codifiedIngredient,
 		labels: ingredient.labels,
 		isFreshPlant: ingredient.isFreshPlant,
 		isInSeason: ingredient.isInSeason,

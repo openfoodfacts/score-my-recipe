@@ -87,6 +87,14 @@ test.describe('Recipe green-score integration', () => {
 		await expect(page.locator('#recipe-title')).toHaveValue(RECIPE_TITLE);
 		await expect(page.locator('#recipe-description')).toHaveValue(RECIPE_DESCRIPTION);
 
+		// 7b. The recipe's wording and the environment match are separate, and
+		//     both stay visible: the name comes from the parser ("pommes" for
+		//     "4 pommes"), next to the taxonomy match it was scored against.
+		//     This is what prevents "hiding" a match behind a different name.
+		const firstRow = page.locator('[id^="ingredient-name-"]').first().locator('..').locator('..');
+		await expect(firstRow.locator('[id^="ingredient-name-"]')).toHaveValue('pâte brisée');
+		await expect(firstRow.getByText('Correspondance environnementale')).toBeVisible();
+
 		// 8. Wait for the green-score logo to render.
 		//    The GreenScore component renders an <img> whose alt attribute is the
 		//    letter grade.  The score auto-computes after a 3s inactivity timer,

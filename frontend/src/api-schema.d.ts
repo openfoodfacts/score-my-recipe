@@ -274,6 +274,37 @@ export interface components {
 		 */
 		AccountedWeights: 'scorable' | 'total';
 		/**
+		 * CodifiedIngredient
+		 * @description An ingredient matched to a taxonomy node ("environment match").
+		 *
+		 *     Unlike the generic :class:`TaxonomyItem` (which may describe a free-text
+		 *     label or origin), a codified ingredient always designates a real taxonomy
+		 *     node: "no match" is expressed by the enclosing field being ``None``,
+		 *     never by a free-text item.
+		 * @example {
+		 *       "id": "en:apple",
+		 *       "isInTaxonomy": true,
+		 *       "label": "Apple"
+		 *     }
+		 */
+		CodifiedIngredient: {
+			/**
+			 * Id
+			 * @description Taxonomy id of the matched ingredient
+			 */
+			id: string;
+			/**
+			 * Label
+			 * @description Display label in the current language
+			 */
+			label: string;
+			/**
+			 * Isintaxonomy
+			 * @description Whether the item comes from the taxonomy (true) or is custom
+			 */
+			isInTaxonomy: boolean;
+		};
+		/**
 		 * ConvertQuantityResponse
 		 * @description Response model for the ``GET /v1/convert-quantity`` endpoint.
 		 * @example {
@@ -501,6 +532,19 @@ export interface components {
 		 * GreenScoreResponse
 		 * @description Response model for the green-score computation endpoint.
 		 * @example {
+		 *       "ingredients": [
+		 *         {
+		 *           "codeSource": "agribalyse_food_code",
+		 *           "codifiedIngredient": {
+		 *             "id": "en:apple",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Apple"
+		 *           },
+		 *           "id": "i1",
+		 *           "matchedCode": "10001",
+		 *           "name": "my grandma's apples"
+		 *         }
+		 *       ],
 		 *       "letterGrade": "A",
 		 *       "missingIngredientIds": [],
 		 *       "numericScore": 76.38
@@ -560,11 +604,73 @@ export interface components {
 			ingredientsNotes?: {
 				[key: string]: components['schemas']['Note'][];
 			} | null;
+			/**
+			 * Ingredients
+			 * @description Per-ingredient results, echoing the user's name, the taxonomy ingredient scored and the Agribalyse row it resolved to
+			 */
+			ingredients?: components['schemas']['IngredientAgribalyse'][];
 		};
 		/** HTTPValidationError */
 		HTTPValidationError: {
 			/** Detail */
 			detail?: components['schemas']['ValidationError'][];
+		};
+		/**
+		 * IngredientAgribalyse
+		 * @description Per-ingredient result of the green-score computation.
+		 *
+		 *     It echoes back the user's wording (``name``) next to the taxonomy
+		 *     ingredient that was actually scored (``codified_ingredient``) and the
+		 *     Agribalyse row it resolved to, so any API client can show which match
+		 *     backed the score.
+		 * @example {
+		 *       "agribalyse": {
+		 *         "ciqual_code": "20001",
+		 *         "code": "10001",
+		 *         "name_fr": "Apple",
+		 *         "score": 0.3
+		 *       },
+		 *       "codeSource": "agribalyse_food_code",
+		 *       "codifiedIngredient": {
+		 *         "id": "en:apple",
+		 *         "isInTaxonomy": true,
+		 *         "label": "Apple"
+		 *       },
+		 *       "id": "i1",
+		 *       "matchedCode": "10001",
+		 *       "name": "my grandma's apples"
+		 *     }
+		 */
+		IngredientAgribalyse: {
+			/**
+			 * Id
+			 * @description The frontend ingredient id
+			 */
+			id: string;
+			/**
+			 * Name
+			 * @description The ingredient name as written in the recipe
+			 */
+			name: string;
+			/** @description The taxonomy ingredient this row was scored against, null if none */
+			codifiedIngredient?: components['schemas']['CodifiedIngredient'] | null;
+			/**
+			 * Matchedcode
+			 * @description The code used to find the Agribalyse row, null if none
+			 */
+			matchedCode?: string | null;
+			/**
+			 * Codesource
+			 * @description The taxonomy property that yielded the code, null if none
+			 */
+			codeSource?: string | null;
+			/**
+			 * Agribalyse
+			 * @description The matching Agribalyse row as a dict, null if not found
+			 */
+			agribalyse?: {
+				[key: string]: unknown;
+			} | null;
 		};
 		/**
 		 * IngredientsResponse
@@ -735,10 +841,18 @@ export interface components {
 		};
 		/**
 		 * RecipeIngredient
-		 * @description Ingredient model for Score My Recipe API
+		 * @description Ingredient model for Score My Recipe API.
+		 *
+		 *     It keeps the user's own wording (``name``, free text) separate from the
+		 *     taxonomy ingredient scoring is based on (``codified_ingredient``, the
+		 *     "environment match"). ``codified_ingredient`` is ``None`` when nothing
+		 *     matched; the name is never overwritten by a match.
 		 * @example {
-		 *       "codified_ingredient": "apple",
-		 *       "is_in_taxonomy": true,
+		 *       "codified_ingredient": {
+		 *         "id": "en:apple",
+		 *         "isInTaxonomy": true,
+		 *         "label": "Apple"
+		 *       },
 		 *       "labels": [
 		 *         {
 		 *           "id": "en:organic",
@@ -746,6 +860,7 @@ export interface components {
 		 *           "label": "Organic"
 		 *         }
 		 *       ],
+		 *       "name": "apple",
 		 *       "origins": {
 		 *         "id": "en:france",
 		 *         "isInTaxonomy": true,
@@ -757,26 +872,17 @@ export interface components {
 		 *         "isInTaxonomy": true,
 		 *         "label": "kilogram"
 		 *       },
-		 *       "quantity_value": 0.15,
-		 *       "taxonomy_id": "en:apple"
+		 *       "quantity_value": 0.15
 		 *     }
 		 */
 		RecipeIngredient: {
 			/**
-			 * Taxonomy Id
-			 * @description Taxonomy id of the ingredient
+			 * Name
+			 * @description Ingredient name as written in the recipe (free text)
 			 */
-			taxonomy_id?: string | null;
-			/**
-			 * Is In Taxonomy
-			 * @description Whether the ingredient is in the taxonomy
-			 */
-			is_in_taxonomy: boolean;
-			/**
-			 * Codified Ingredient
-			 * @description Codified ingredient name
-			 */
-			codified_ingredient: string;
+			name: string;
+			/** @description Matched taxonomy ingredient, null when nothing matched */
+			codified_ingredient?: components['schemas']['CodifiedIngredient'] | null;
 			/**
 			 * Quantity G
 			 * @description Quantity in grams
@@ -847,7 +953,7 @@ export interface components {
 			id: string;
 			/**
 			 * Name
-			 * @description Display name of the ingredient
+			 * @description Ingredient name as written in the recipe (free text)
 			 */
 			name: string;
 			/**
@@ -855,8 +961,8 @@ export interface components {
 			 * @description Weight in grams
 			 */
 			weight: number;
-			/** @description Codified ingredient */
-			codifiedIngredient: components['schemas']['TaxonomyItem'];
+			/** @description Matched taxonomy ingredient used for scoring, null when nothing matched */
+			codifiedIngredient?: components['schemas']['CodifiedIngredient'] | null;
 			/**
 			 * Labels
 			 * @description Labels / certifications (organic, fair-trade...)
@@ -919,10 +1025,13 @@ export interface components {
 		 *       },
 		 *       "ingredients": [
 		 *         {
-		 *           "codified_ingredient": "apple",
-		 *           "is_in_taxonomy": true,
-		 *           "quantity_g": 150,
-		 *           "taxonomy_id": "en:apple"
+		 *           "codified_ingredient": {
+		 *             "id": "en:apple",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Apple"
+		 *           },
+		 *           "name": "apple",
+		 *           "quantity_g": 150
 		 *         }
 		 *       ]
 		 *     }
@@ -956,16 +1065,22 @@ export interface components {
 		 * @example {
 		 *       "ingredients": [
 		 *         {
-		 *           "codified_ingredient": "apple",
-		 *           "is_in_taxonomy": true,
-		 *           "quantity_g": 150,
-		 *           "taxonomy_id": "en:apple"
+		 *           "codified_ingredient": {
+		 *             "id": "en:apple",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Apple"
+		 *           },
+		 *           "name": "apple",
+		 *           "quantity_g": 150
 		 *         },
 		 *         {
-		 *           "codified_ingredient": "wheat flour",
-		 *           "is_in_taxonomy": true,
-		 *           "quantity_g": 200,
-		 *           "taxonomy_id": "en:wheat-flour"
+		 *           "codified_ingredient": {
+		 *             "id": "en:wheat-flour",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Wheat flour"
+		 *           },
+		 *           "name": "wheat flour",
+		 *           "quantity_g": 200
 		 *         }
 		 *       ]
 		 *     }

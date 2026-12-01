@@ -16,9 +16,8 @@ import type { IngredientsList } from '$lib/types/ingredientsList';
 /** Build a fully-populated RecipeIngredient as returned by the parse endpoint. */
 function apiIngredient(overrides: Partial<RecipeIngredient> = {}): RecipeIngredient {
 	return {
-		taxonomy_id: 'en:apple',
-		is_in_taxonomy: true,
-		codified_ingredient: 'apple',
+		name: 'Grandma apples',
+		codified_ingredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true },
 		quantity_g: 150,
 		origins: { id: 'en:france', label: 'France', isInTaxonomy: true },
 		labels: [{ id: 'en:organic', label: 'organic', isInTaxonomy: true }],
@@ -27,9 +26,9 @@ function apiIngredient(overrides: Partial<RecipeIngredient> = {}): RecipeIngredi
 }
 
 describe('apiIngredientToIngredient', () => {
-	it('maps the codified ingredient name and quantity', () => {
+	it('maps the recipe wording and quantity', () => {
 		const result = apiIngredientToIngredient(apiIngredient());
-		expect(result.name).toBe('apple');
+		expect(result.name).toBe('Grandma apples');
 		expect(result.weight).toBe(150);
 	});
 
@@ -39,25 +38,18 @@ describe('apiIngredientToIngredient', () => {
 		expect(result.id).not.toBe('en:apple');
 	});
 
-	it('builds the codified ingredient from taxonomy_id and is_in_taxonomy', () => {
+	it('maps the codified ingredient to a taxonomy item', () => {
 		expect(apiIngredientToIngredient(apiIngredient()).codifiedIngredient).toEqual({
 			id: 'en:apple',
-			label: 'apple',
+			label: 'Apple',
 			isInTaxonomy: true
 		});
 	});
 
-	it('falls back to codified_ingredient for the id when taxonomy_id is null', () => {
-		const result = apiIngredientToIngredient(
-			apiIngredient({ taxonomy_id: null, codified_ingredient: 'apple' })
-		);
-		expect(result.codifiedIngredient?.id).toBe('apple');
-		expect(result.codifiedIngredient?.label).toBe('apple');
-	});
-
-	it('falls back to codified_ingredient for the id when taxonomy_id is undefined', () => {
-		const result = apiIngredientToIngredient(apiIngredient({ taxonomy_id: undefined }));
-		expect(result.codifiedIngredient?.id).toBe('apple');
+	it('keeps the name and no match when the backend found no codified ingredient', () => {
+		const result = apiIngredientToIngredient(apiIngredient({ codified_ingredient: null }));
+		expect(result.name).toBe('Grandma apples');
+		expect(result.codifiedIngredient).toBeNull();
 	});
 
 	it('maps origins to a single origin (or null)', () => {
@@ -91,11 +83,17 @@ describe('apiIngredientToIngredient', () => {
 describe('apiIngredientsToIngredients', () => {
 	it('maps each api ingredient and preserves order', () => {
 		const result = apiIngredientsToIngredients([
-			apiIngredient({ codified_ingredient: 'apple', taxonomy_id: 'en:apple' }),
-			apiIngredient({ codified_ingredient: 'flour', taxonomy_id: 'en:wheat-flour' })
+			apiIngredient({
+				name: 'pommes',
+				codified_ingredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true }
+			}),
+			apiIngredient({
+				name: 'farine',
+				codified_ingredient: { id: 'en:wheat-flour', label: 'Wheat flour', isInTaxonomy: true }
+			})
 		]);
 		expect(result).toHaveLength(2);
-		expect(result.map((i) => i.name)).toEqual(['apple', 'flour']);
+		expect(result.map((i) => i.name)).toEqual(['pommes', 'farine']);
 		expect(result.map((i) => i.codifiedIngredient?.id)).toEqual(['en:apple', 'en:wheat-flour']);
 		// Each gets a distinct generated id.
 		expect(result[0].id).not.toBe(result[1].id);
@@ -142,11 +140,14 @@ describe('ingredientToGreenScoreInput', () => {
 		).toBe(codified);
 	});
 
-	it('synthesizes a non-taxonomy codifiedIngredient from the name when absent', () => {
-		expect(
-			ingredientToGreenScoreInput(ingredient({ codifiedIngredient: null, name: 'custom thing' }))
-				.codifiedIngredient
-		).toEqual({ id: 'custom thing', label: 'custom thing', isInTaxonomy: false });
+	it('sends a null match when the ingredient is not matched', () => {
+		const payload = ingredientToGreenScoreInput(
+			ingredient({ codifiedIngredient: null, name: 'custom thing' })
+		);
+		// The name is kept as the recipe's wording, but no free-text item is
+		// passed off as a match: the backend flags the ingredient instead.
+		expect(payload.name).toBe('custom thing');
+		expect(payload.codifiedIngredient).toBeNull();
 	});
 
 	it("defaults a null weight to 0 to satisfy the API's non-null weight schema", () => {

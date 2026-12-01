@@ -22,7 +22,12 @@
 	import IconMdiLeaf from '@iconify-svelte/mdi/leaf';
 	import IconMaterialSymbolsSunnyOutline from '@iconify-svelte/material-symbols/sunny-outline';
 	import IconMaterialSymbolsCloudOutline from '@iconify-svelte/material-symbols/cloud-outline';
-	import type { Ingredient, IngredientSuggestion, TaxonomyItem } from '$lib/types/ingredient';
+	import type {
+		CodifiedIngredient,
+		Ingredient,
+		IngredientSuggestion,
+		TaxonomyItem
+	} from '$lib/types/ingredient';
 	import { isIngredientEmpty, isIngredientNotEmpty } from '$lib/types/ingredient';
 	import { createQuantityConvert, createCompatibleUnits } from './quantityConvert.svelte';
 
@@ -107,11 +112,23 @@
 		}
 	}
 
+	/**
+	 * Apply the "environment match" selected by the user.
+	 *
+	 * The field is suggestion-only (see `restrictToSuggestions` on the Tags
+	 * input), and clearing it yields `null`: a match is always a real taxonomy
+	 * node, "not matched" is never encoded as free text.
+	 *
+	 * The ingredient's own name is deliberately left untouched: editing the
+	 * match never rewrites what the recipe says.
+	 */
 	function handleCodifiedIngredientChange(newTags: TaxonomyItem[]) {
-		const tag = newTags[0] ?? null;
+		const selected = newTags[0] ?? null;
+		const tag: CodifiedIngredient | null =
+			selected && selected.id !== null ? { ...selected, id: selected.id } : null;
 		ingredient.codifiedIngredient = tag;
 
-		// Reset or Prefill based on the new ingredient
+		// Reset or Prefill seasonality from the suggestion metadata
 		if (tag) {
 			const suggestion = tag as IngredientSuggestion;
 			ingredient.isFreshPlant = suggestion.is_fresh_plant ?? false;
@@ -124,12 +141,37 @@
 </script>
 
 <div class="flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-start">
-	<!-- Codified Ingredient name -->
+	<!-- Ingredient name: the recipe's own wording, free text -->
+	<div class="flex grow-3 flex-col">
+		<label class="label py-1" for="ingredient-name-{ingredient.id}">
+			<span class="flex items-center gap-1.5">
+				<span class="label-text text-xs">
+					{$_('recipe.ingredient_name', { default: 'Ingredient name' })}
+				</span>
+				<HelperTooltip
+					tip={$_('helpers.ingredient_name', {
+						default:
+							'The name as written in the recipe. It is never changed when you match the ingredient.'
+					})}
+					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
+				/>
+			</span>
+		</label>
+		<input
+			id="ingredient-name-{ingredient.id}"
+			type="text"
+			class="input input-bordered w-full"
+			placeholder={$_('recipe.ingredient_name_placeholder', { default: 'e.g. Tomato' })}
+			bind:value={ingredient.name}
+		/>
+	</div>
+
+	<!-- Match: the taxonomy ingredient used for the score ("environment match") -->
 	<div class="flex grow-3 flex-col">
 		<label class="label py-1" for="ingredient-codified-{ingredient.id}">
 			<span class="flex items-center gap-1.5">
 				<span class="label-text text-xs" class:text-error={isMissing}
-					>{$_('recipe.codified_ingredient', { default: 'Codified' })}</span
+					>{$_('recipe.codified_ingredient', { default: 'Environment match' })}</span
 				>
 				{#if isMissing}
 					<!-- Screen-reader status: the missing state is otherwise conveyed
@@ -140,7 +182,9 @@
 				{/if}
 				<HelperTooltip
 					tip={$_('helpers.codified_ingredient', {
-						default: 'Standardized ingredient from the Open Food Facts / Agribalyse database.'
+						default:
+							'The Open Food Facts / Agribalyse ingredient your recipe is matched against to compute the ' +
+							'impact. Matching changes this field only: your ingredient name stays as you wrote it.'
 					})}
 					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
 				/>
@@ -172,6 +216,7 @@
 			onChange={handleCodifiedIngredientChange}
 			single={true}
 			invalid={isMissing}
+			restrictToSuggestions={true}
 		>
 			{#snippet suggestionIcon(item)}
 				<!-- Show a leaf icon for ingredients that have an EF score (are scorable

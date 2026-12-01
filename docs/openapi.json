@@ -600,6 +600,40 @@
         "title": "AccountedWeights",
         "description": "Accounted weights for the ponderated sum.\n\n* scorable takes the ratio of each ingredient compared to the total weight of ingredients that have an EF score\n* total takes the ratio of each ingredient compared to the total weight of all ingredients, including unmatched ones"
       },
+      "CodifiedIngredient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Taxonomy id of the matched ingredient"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Display label in the current language"
+          },
+          "isInTaxonomy": {
+            "type": "boolean",
+            "title": "Isintaxonomy",
+            "description": "Whether the item comes from the taxonomy (true) or is custom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "isInTaxonomy"
+        ],
+        "title": "CodifiedIngredient",
+        "description": "An ingredient matched to a taxonomy node (\"environment match\").\n\nUnlike the generic :class:`TaxonomyItem` (which may describe a free-text\nlabel or origin), a codified ingredient always designates a real taxonomy\nnode: \"no match\" is expressed by the enclosing field being ``None``,\nnever by a free-text item.",
+        "examples": [
+          {
+            "id": "en:apple",
+            "isInTaxonomy": true,
+            "label": "Apple"
+          }
+        ]
+      },
       "ConvertQuantityResponse": {
         "properties": {
           "quantity_g": {
@@ -1063,6 +1097,14 @@
             ],
             "title": "Ingredientsnotes",
             "description": "Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientAgribalyse"
+            },
+            "type": "array",
+            "title": "Ingredients",
+            "description": "Per-ingredient results, echoing the user's name, the taxonomy ingredient scored and the Agribalyse row it resolved to"
           }
         },
         "type": "object",
@@ -1070,6 +1112,19 @@
         "description": "Response model for the green-score computation endpoint.",
         "examples": [
           {
+            "ingredients": [
+              {
+                "codeSource": "agribalyse_food_code",
+                "codifiedIngredient": {
+                  "id": "en:apple",
+                  "isInTaxonomy": true,
+                  "label": "Apple"
+                },
+                "id": "i1",
+                "matchedCode": "10001",
+                "name": "my grandma's apples"
+              }
+            ],
             "letterGrade": "A",
             "missingIngredientIds": [],
             "numericScore": 76.38
@@ -1088,6 +1143,94 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "IngredientAgribalyse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The frontend ingredient id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The ingredient name as written in the recipe"
+          },
+          "codifiedIngredient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodifiedIngredient"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The taxonomy ingredient this row was scored against, null if none"
+          },
+          "matchedCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matchedcode",
+            "description": "The code used to find the Agribalyse row, null if none"
+          },
+          "codeSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codesource",
+            "description": "The taxonomy property that yielded the code, null if none"
+          },
+          "agribalyse": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agribalyse",
+            "description": "The matching Agribalyse row as a dict, null if not found"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "IngredientAgribalyse",
+        "description": "Per-ingredient result of the green-score computation.\n\nIt echoes back the user's wording (``name``) next to the taxonomy\ningredient that was actually scored (``codified_ingredient``) and the\nAgribalyse row it resolved to, so any API client can show which match\nbacked the score.",
+        "examples": [
+          {
+            "agribalyse": {
+              "ciqual_code": "20001",
+              "code": "10001",
+              "name_fr": "Apple",
+              "score": 0.3
+            },
+            "codeSource": "agribalyse_food_code",
+            "codifiedIngredient": {
+              "id": "en:apple",
+              "isInTaxonomy": true,
+              "label": "Apple"
+            },
+            "id": "i1",
+            "matchedCode": "10001",
+            "name": "my grandma's apples"
+          }
+        ]
       },
       "IngredientsResponse": {
         "properties": {
@@ -1338,27 +1481,21 @@
       },
       "RecipeIngredient": {
         "properties": {
-          "taxonomy_id": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Ingredient name as written in the recipe (free text)"
+          },
+          "codified_ingredient": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/CodifiedIngredient"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Taxonomy Id",
-            "description": "Taxonomy id of the ingredient"
-          },
-          "is_in_taxonomy": {
-            "type": "boolean",
-            "title": "Is In Taxonomy",
-            "description": "Whether the ingredient is in the taxonomy"
-          },
-          "codified_ingredient": {
-            "type": "string",
-            "title": "Codified Ingredient",
-            "description": "Codified ingredient name"
+            "description": "Matched taxonomy ingredient, null when nothing matched"
           },
           "quantity_g": {
             "anyOf": [
@@ -1463,15 +1600,17 @@
         },
         "type": "object",
         "required": [
-          "is_in_taxonomy",
-          "codified_ingredient"
+          "name"
         ],
         "title": "RecipeIngredient",
-        "description": "Ingredient model for Score My Recipe API",
+        "description": "Ingredient model for Score My Recipe API.\n\nIt keeps the user's own wording (``name``, free text) separate from the\ntaxonomy ingredient scoring is based on (``codified_ingredient``, the\n\"environment match\"). ``codified_ingredient`` is ``None`` when nothing\nmatched; the name is never overwritten by a match.",
         "examples": [
           {
-            "codified_ingredient": "apple",
-            "is_in_taxonomy": true,
+            "codified_ingredient": {
+              "id": "en:apple",
+              "isInTaxonomy": true,
+              "label": "Apple"
+            },
             "labels": [
               {
                 "id": "en:organic",
@@ -1479,6 +1618,7 @@
                 "label": "Organic"
               }
             ],
+            "name": "apple",
             "origins": {
               "id": "en:france",
               "isInTaxonomy": true,
@@ -1490,8 +1630,7 @@
               "isInTaxonomy": true,
               "label": "kilogram"
             },
-            "quantity_value": 0.15,
-            "taxonomy_id": "en:apple"
+            "quantity_value": 0.15
           }
         ]
       },
@@ -1505,7 +1644,7 @@
           "name": {
             "type": "string",
             "title": "Name",
-            "description": "Display name of the ingredient"
+            "description": "Ingredient name as written in the recipe (free text)"
           },
           "weight": {
             "type": "number",
@@ -1513,8 +1652,15 @@
             "description": "Weight in grams"
           },
           "codifiedIngredient": {
-            "$ref": "#/components/schemas/TaxonomyItem",
-            "description": "Codified ingredient"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodifiedIngredient"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Matched taxonomy ingredient used for scoring, null when nothing matched"
           },
           "labels": {
             "items": {
@@ -1553,8 +1699,7 @@
         "required": [
           "id",
           "name",
-          "weight",
-          "codifiedIngredient"
+          "weight"
         ],
         "title": "RecipeIngredientInput",
         "description": "A single ingredient of a recipe",
@@ -1651,10 +1796,13 @@
             },
             "ingredients": [
               {
-                "codified_ingredient": "apple",
-                "is_in_taxonomy": true,
-                "quantity_g": 150.0,
-                "taxonomy_id": "en:apple"
+                "codified_ingredient": {
+                  "id": "en:apple",
+                  "isInTaxonomy": true,
+                  "label": "Apple"
+                },
+                "name": "apple",
+                "quantity_g": 150.0
               }
             ]
           }
@@ -1706,16 +1854,22 @@
           {
             "ingredients": [
               {
-                "codified_ingredient": "apple",
-                "is_in_taxonomy": true,
-                "quantity_g": 150.0,
-                "taxonomy_id": "en:apple"
+                "codified_ingredient": {
+                  "id": "en:apple",
+                  "isInTaxonomy": true,
+                  "label": "Apple"
+                },
+                "name": "apple",
+                "quantity_g": 150.0
               },
               {
-                "codified_ingredient": "wheat flour",
-                "is_in_taxonomy": true,
-                "quantity_g": 200.0,
-                "taxonomy_id": "en:wheat-flour"
+                "codified_ingredient": {
+                  "id": "en:wheat-flour",
+                  "isInTaxonomy": true,
+                  "label": "Wheat flour"
+                },
+                "name": "wheat flour",
+                "quantity_g": 200.0
               }
             ]
           }

@@ -54,6 +54,7 @@ async def match_ingredients_to_agribalyse(
         results[ingredient.id] = types.IngredientAgribalyse(
             id=ingredient.id,
             name=ingredient.name,
+            codified_ingredient=ingredient.codified_ingredient,
             matched_code=code,
             code_source=source,
             agribalyse=row,
@@ -63,13 +64,18 @@ async def match_ingredients_to_agribalyse(
 
 async def gather_ef_metrics(
     recipe: types.RecipeInput,
+    ingredients_agribalyse: Optional[dict[str, types.IngredientAgribalyse]] = None,
 ) -> score_types.RecipeMetrics:
     """Gather the per-ingredient EF score from Agribalyse.
 
     Negative weights are invalid and raise a ``ValueError``. A zero weight is
     tolerated (it does not perturb the computation).
+
+    ``ingredients_agribalyse`` lets the caller pass matches it already computed
+    (see :func:`compute_green_score`) to avoid a second Agribalyse lookup.
     """
-    ingredients_agribalyse = await match_ingredients_to_agribalyse(recipe)
+    if ingredients_agribalyse is None:
+        ingredients_agribalyse = await match_ingredients_to_agribalyse(recipe)
     metrics: list[score_types.IngredientMetrics] = []
     for ingredient in recipe:
         if ingredient.weight < 0:
@@ -401,7 +407,10 @@ async def compute_green_score(
     """
     # TODO handle exceptions
     # compute the EF score for the recipe
-    recipe_metrics = await gather_ef_metrics(recipe)
+    # Per-ingredient results echo the user's name, the scored taxonomy match
+    # and the Agribalyse row, so any client can display how the score was built.
+    ingredient_matches = await match_ingredients_to_agribalyse(recipe)
+    recipe_metrics = await gather_ef_metrics(recipe, ingredient_matches)
     compute_ratios(recipe_metrics, accounted_weights)
     await gather_labels_bonus(recipe, recipe_metrics)
     await gather_epi_modifiers(recipe, recipe_metrics)
@@ -449,6 +458,7 @@ async def compute_green_score(
         missing_ingredient_ids=missing_ingredient_ids,
         notes=notes,
         ingredients_notes=ingredients_notes,
+        ingredients=list(ingredient_matches.values()),
     )
 
 

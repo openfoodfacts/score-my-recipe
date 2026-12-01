@@ -103,6 +103,21 @@ function isStoredIngredient(value: unknown): value is Ingredient {
 	);
 }
 
+/**
+ * Normalise a stored ingredient written before names and matches were split.
+ *
+ * Older payloads stored the user's wording *as* the match: a `codifiedIngredient`
+ * that was not resolved to the taxonomy (`isInTaxonomy === false`) carried the
+ * typed text in its `id`. A match must now be a real taxonomy node, so such an
+ * entry is dropped to `null` ("not matched"), which is exactly what it was.
+ * The stored `name` is kept untouched.
+ */
+function normalizeStoredIngredient(ingredient: Ingredient): Ingredient {
+	const match = ingredient.codifiedIngredient;
+	if (!match || match.isInTaxonomy) return ingredient;
+	return { ...ingredient, codifiedIngredient: null };
+}
+
 /** Parse a stored score, returning null for missing or invalid values. */
 function parseSavedScore(value: unknown): SavedRecipeScore | null {
 	if (!isRecord(value)) return null;
@@ -137,7 +152,7 @@ function parseSavedRecipe(value: unknown): SavedRecipe | null {
 		id,
 		title,
 		description: description ?? '',
-		ingredients,
+		ingredients: ingredients.map(normalizeStoredIngredient),
 		country: typeof country === 'string' ? country : null,
 		createdAt,
 		updatedAt,

@@ -203,6 +203,62 @@ describe('saved recipe storage', () => {
 		expect(getSavedRecipe('missing', storage)).toBeNull();
 	});
 
+	it('drops a legacy free-text match to null when reading, keeping the name', () => {
+		// Older payloads stored the typed wording as the match: an item that is
+		// not in the taxonomy. A match must now be a real node, so it is cleared.
+		const legacyIngredient = makeIngredient({
+			name: 'grandma apples',
+			codifiedIngredient: { id: 'grandma apples', label: 'grandma apples', isInTaxonomy: false }
+		});
+		writeSavedRecipes(
+			[
+				{
+					id: 'r1',
+					title: 'Legacy',
+					description: '',
+					ingredients: [legacyIngredient],
+					country: null,
+					createdAt: '2024-01-01T00:00:00.000Z',
+					updatedAt: '2024-01-01T00:00:00.000Z',
+					score: null
+				}
+			],
+			storage
+		);
+
+		const [recipe] = readSavedRecipes(storage);
+		expect(recipe.ingredients[0].name).toBe('grandma apples');
+		expect(recipe.ingredients[0].codifiedIngredient).toBeNull();
+	});
+
+	it('keeps a real taxonomy match when reading', () => {
+		const matched = makeIngredient({
+			codifiedIngredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true }
+		});
+		writeSavedRecipes(
+			[
+				{
+					id: 'r2',
+					title: 'Matched',
+					description: '',
+					ingredients: [matched],
+					country: null,
+					createdAt: '2024-01-01T00:00:00.000Z',
+					updatedAt: '2024-01-01T00:00:00.000Z',
+					score: null
+				}
+			],
+			storage
+		);
+
+		const [recipe] = readSavedRecipes(storage);
+		expect(recipe.ingredients[0].codifiedIngredient).toEqual({
+			id: 'en:apple',
+			label: 'Apple',
+			isInTaxonomy: true
+		});
+	});
+
 	it('deletes a recipe and persists the remaining collection', () => {
 		const { recipe: first } = saveRecipeToStorage(makeInput(), { createNew: false }, storage);
 		const { recipe: second } = saveRecipeToStorage(

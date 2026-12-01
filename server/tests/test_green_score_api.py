@@ -50,6 +50,7 @@ def test_api_empty_recipe():
         "missingIngredientIds": [],
         "notes": None,
         "ingredientsNotes": None,
+        "ingredients": [],
     }
 
 

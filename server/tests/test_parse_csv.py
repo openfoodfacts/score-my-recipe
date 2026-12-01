@@ -170,6 +170,47 @@ def test_parse_csv_detects_header_columns_and_assembles_rows(mock_taxonomies):
     ingredient = body["ingredients"][0]
     assert ingredient["origins"] == {"id": "en:france", "label": "France", "isInTaxonomy": True}
     assert ingredient["labels"] == [{"id": "en:organic", "label": "organic", "isInTaxonomy": True}]
+    # the user's wording and the environment match are separate fields
+    assert ingredient["name"] == "apple"
+    assert ingredient["codified_ingredient"] == {
+        "id": "en:apple",
+        "label": "apple",
+        "isInTaxonomy": True,
+    }
+
+
+def test_parse_csv_name_is_off_ingredient_text(mock_taxonomies):
+    """The name is OFF's per-ingredient text, not the raw spreadsheet cell.
+
+    Parsing belongs to Product Opener: this service only forwards what it
+    detected, so a name OFF normalized is not re-derived from the pasted cell.
+    """
+    text = "Ingredient\tQuantity\nMy Grandmas Apples\t150"
+    with patch("api.recipes.off.parse_text", new_callable=AsyncMock) as mock_parse:
+        mock_parse.return_value = [off_ingredient("en:apple", "apples", "150 g", 150.0)]
+
+        response = post_csv(text)
+
+    assert response.status_code == 200
+    ingredient = response.json()["ingredients"][0]
+    assert ingredient["name"] == "apples"
+    assert ingredient["codified_ingredient"]["id"] == "en:apple"
+
+
+def test_parse_csv_unmatched_ingredient_has_no_match(mock_taxonomies):
+    """An unmatched ingredient keeps OFF's text but has no codified ingredient."""
+    text = "Ingredient\tQuantity\nsecret sauce\t150"
+    with patch("api.recipes.off.parse_text", new_callable=AsyncMock) as mock_parse:
+        mock_parse.return_value = [
+            off_ingredient("en:secret-sauce", "secret sauce", "150 g", 150.0)
+        ]
+
+        response = post_csv(text)
+
+    assert response.status_code == 200
+    ingredient = response.json()["ingredients"][0]
+    assert ingredient["name"] == "secret sauce"
+    assert ingredient["codified_ingredient"] is None
 
 
 def test_parse_csv_accepts_decimal_comma_in_french(mock_taxonomies):

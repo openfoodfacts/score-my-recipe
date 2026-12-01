@@ -7,7 +7,9 @@ origins/labels/countries/ingredients taxonomies.
 import datetime
 import logging
 import re
+from typing import Optional
 
+import openfoodfacts.taxonomy as taxonomy
 from async_lru import alru_cache as async_lru_cache
 
 import api.agribalyse as agribalyse
@@ -24,6 +26,24 @@ logger = logging.getLogger(__name__)
 
 # A numeric value (with an eventual dot) and a eventual unit
 QUANTITY_UNIT_REGEX = re.compile(r"^\s*(?P<value>\d+(\.\d+)?)\s*(?P<unit>.+)?\s*$")
+
+
+async def _codified_ingredient(
+    off_ingredient: types.OFFIngredient,
+    lang: str,
+    taxonomy_node: Optional[taxonomy.TaxonomyNode],
+) -> Optional[types.CodifiedIngredient]:
+    """Build the "environment match" of an OFF ingredient, or ``None``.
+
+    The match is the taxonomy node OFF resolved the ingredient to,
+    labelled in the requested language.
+    It is independent from the user's wording (``RecipeIngredient.name``),
+    which never depends on a match.
+    """
+    if taxonomy_node is None:
+        return None
+    label = off.taxonomy_lang_label_and_synonyms(lang, [taxonomy_node])[0][1]
+    return types.CodifiedIngredient(id=taxonomy_node.id, label=label, is_in_taxonomy=True)
 
 
 async def off_ingredient_to_recipe_ingredient(
@@ -83,17 +103,20 @@ async def off_ingredient_to_recipe_ingredient(
     # ingredient's name (e.g. "3 eggs" rather than "3 item").
     quantity_unit = await units.resolve_unit_to_taxonomy_item(raw_unit, lang, off_ingredient.id)
 
-    # fetch seasonality
+    # resolve the taxonomy node (the "environment match") and its seasonality
     is_fresh_plant, is_in_season = None, None
+    taxonomy_node = None
     if off_ingredient.id:
         ingredients_taxonomy = await off.get_ingredients_taxonomy()
         if off_ingredient.id in ingredients_taxonomy:
-            node = ingredients_taxonomy[off_ingredient.id]
-            is_fresh_plant, is_in_season = get_seasonality_info(node)
+            taxonomy_node = ingredients_taxonomy[off_ingredient.id]
+            is_fresh_plant, is_in_season = get_seasonality_info(taxonomy_node)
+    codified_ingredient = await _codified_ingredient(off_ingredient, lang, taxonomy_node)
     ingredient = types.RecipeIngredient(
-        taxonomy_id=off_ingredient.id,
-        codified_ingredient=off_ingredient.text,
-        is_in_taxonomy=bool(off_ingredient.is_in_taxonomy),
+        # we use the name OFF returned, it normally matches the user's text
+        # without labels, origins and quantity
+        name=off_ingredient.text,
+        codified_ingredient=codified_ingredient,
         quantity_g=off_ingredient.quantity_g,
         origins=origins_obj[0] if origins_obj else None,
         labels=labels_obj,
@@ -151,6 +174,9 @@ async def parse_csv(text: str, lang: str) -> types.RecipeParseCsvResponse:
     label columns are merged with OFF-detected labels; an explicit origin
     column overrides the OFF-detected origin.
 
+    Ingredient names are left as OFF returned them:
+    the pasted cell is input to the parser, not a second source of naming.
+
     :raises exceptions.CsvParseError: when the paste cannot be used.
     """
     lang = two_letter_lang_code(lang)
@@ -180,10 +206,15 @@ async def parse_csv(text: str, lang: str) -> types.RecipeParseCsvResponse:
         )
 
     aligned_ingredients = ingredients[: len(plan.rows)]
-    for row, ingredient in zip(plan.rows, aligned_ingredients):
-        if row.origin is not None:
-            ingredient.origins = row.origin
-        ingredient.labels = _merge_labels(ingredient.labels or [], row.labels)
+    for index, (row, ingredient) in enumerate(zip(plan.rows, aligned_ingredients)):
+        # The name is left untouched: it comes from OFF's per-ingredient text.
+        # Origins and labels are overlaid from the dedicated table columns.
+        origins = row.origin if row.origin is not None else ingredient.origins
+        labels = _merge_labels(ingredient.labels or [], row.labels)
+        if origins is not ingredient.origins or labels != ingredient.labels:
+            aligned_ingredients[index] = ingredient.model_copy(
+                update={"origins": origins, "labels": labels}
+            )
 
     detection = types.CsvDetection(
         separator=plan.separator,
