@@ -14,7 +14,8 @@
 		"step3_desc": "Get your score from A to F, see missing matches, and optimise your recipe's impact."
 	},
 	"helpers": {
-		"codified_ingredient": "Standardised ingredient from the Open Food Facts / Agribalyse database."
+		"codified_ingredient": "The Open Food Facts / Agribalyse ingredient your recipe is matched against to compute the impact. It must be as close as possible to your real ingredient.",
+		"ingredient_name": "The name as written in the recipe. If you modify it, consider if you need to change the environmental match."
 	},
 	"recipes": {
 		"quiche": {

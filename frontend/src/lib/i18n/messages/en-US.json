@@ -216,8 +216,8 @@
 	"helpers": {
 		"more_info": "More information",
 		"recipe_text": "Enter each ingredient on a new line with its quantity (e.g. 200g flour, 3 eggs, 100g sugar).",
-		"ingredient_name": "The name as written in the recipe. It is never changed when you match the ingredient.",
-		"codified_ingredient": "The Open Food Facts / Agribalyse ingredient your recipe is matched against to compute the impact. Matching changes this field only: your ingredient name stays as you wrote it.",
+		"ingredient_name": "The name as written in the recipe. If you modify it, consider if you need to change the environmental match.",
+		"codified_ingredient": "The Open Food Facts / Agribalyse ingredient your recipe is matched against to compute the impact. It must be as close as possible to your real ingredient.",
 		"weight": "Net quantity of the ingredient in grams.",
 		"grams": "Quantity in grams, used for the green-score computation (computed)",
 		"labels": "Official certifications (e.g. Organic, Label Rouge, Fair Trade) that grant Green-Score bonuses.",

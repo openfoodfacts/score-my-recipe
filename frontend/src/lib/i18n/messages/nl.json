@@ -106,9 +106,9 @@
 	},
 	"helpers": {
 		"more_info": "Meer informatie",
-		"ingredient_name": "De naam zoals in het recept geschreven. Die wordt nooit gewijzigd wanneer je het ingrediënt koppelt.",
+		"ingredient_name": "De naam zoals in het recept geschreven. Als je die wijzigt, bedenk dan of de milieukoppeling moet worden aangepast.",
 		"recipe_text": "Voer elk ingrediënt op een nieuwe regel in met de hoeveelheid (bijv. 200g bloem, 3 eieren, 100g suiker).",
-		"codified_ingredient": "Het Open Food Facts-/Agribalyse-ingrediënt waarmee je recept wordt vergeleken om de impact te berekenen. De koppeling wijzigt alleen dit veld: de naam van je ingrediënt blijft zoals je die schreef.",
+		"codified_ingredient": "Het Open Food Facts-/Agribalyse-ingrediënt waarmee je recept wordt vergeleken om de impact te berekenen. Het moet zo dicht mogelijk bij je echte ingrediënt liggen.",
 		"weight": "Netto gewicht van het ingrediënt in grammen.",
 		"labels": "Officiële keurmerken (bijv. Biologisch, Fair Trade) die bonussen opleveren voor de Green-Score.",
 		"seasonality": "Vink aan als seizoensgebonden groenten en fruit in het seizoen geteeld zijn voor een milieubonus.",

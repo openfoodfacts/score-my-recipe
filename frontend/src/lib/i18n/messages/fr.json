@@ -189,9 +189,9 @@
 	},
 	"helpers": {
 		"more_info": "Plus d'informations",
-		"ingredient_name": "Le nom tel qu'écrit dans la recette. Il n'est jamais modifié lorsque vous associez l'ingrédient.",
+		"ingredient_name": "Le nom tel qu'écrit dans la recette. Si vous le modifiez, demandez-vous si la correspondance environnementale doit être changée.",
 		"recipe_text": "Entrez chaque ingrédient sur une nouvelle ligne avec sa quantité (ex. 200g de farine, 3 œufs, 100g de sucre).",
-		"codified_ingredient": "L'ingrédient Open Food Facts / Agribalyse auquel votre recette est associée pour calculer l'impact. Cette association ne modifie que ce champ : le nom de votre ingrédient reste tel que vous l'avez écrit.",
+		"codified_ingredient": "L'ingrédient Open Food Facts / Agribalyse auquel votre recette est associée pour calculer l'impact. Il doit être aussi proche que possible de votre ingrédient réel.",
 		"weight": "Quantité nette de l'ingrédient en grammes.",
 		"grams": "Quantité en grammes, utilisée pour le calcul du green-score (recalculée automatiquement).",
 		"labels": "Certifications officielles (ex. Bio, Label Rouge, Commerce Équitable) apportant des bonus au Green-Score.",

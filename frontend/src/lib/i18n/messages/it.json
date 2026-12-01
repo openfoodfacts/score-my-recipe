@@ -107,9 +107,9 @@
 	},
 	"helpers": {
 		"more_info": "Maggiori informazioni",
-		"ingredient_name": "Il nome così come scritto nella ricetta. Non viene mai modificato quando associ l'ingrediente.",
+		"ingredient_name": "Il nome così come scritto nella ricetta. Se lo modifichi, valuta se devi cambiare la corrispondenza ambientale.",
 		"recipe_text": "Inserisci ogni ingrediente su una nuova riga con la sua quantità (es. 200g di farina, 3 uova, 100g di zucchero).",
-		"codified_ingredient": "L'ingrediente Open Food Facts / Agribalyse con cui viene confrontata la tua ricetta per calcolare l'impatto. Il confronto modifica solo questo campo: il nome del tuo ingrediente resta come l'hai scritto.",
+		"codified_ingredient": "L'ingrediente Open Food Facts / Agribalyse con cui viene confrontata la tua ricetta per calcolare l'impatto. Deve essere il più vicino possibile al tuo ingrediente reale.",
 		"weight": "Quantità netta dell'ingrediente in grammi.",
 		"labels": "Certificazioni ufficiali (es. Biologico, Fair Trade) che conferiscono bonus al Green-Score.",
 		"seasonality": "Indica se frutta e verdura sono di stagione per ottenere un bonus ambientale.",

@@ -111,9 +111,9 @@
 	},
 	"helpers": {
 		"more_info": "Més informació",
-		"ingredient_name": "El nom tal com està escrit a la recepta. No canvia mai quan associes l'ingredient.",
+		"ingredient_name": "El nom tal com està escrit a la recepta. Si el modifiques, planteja't si cal canviar la correspondència ambiental.",
 		"recipe_text": "Introdueix cada ingredient en una línia nova amb la seva quantitat (ex. 200g de farina, 3 ous, 100g de sucre).",
-		"codified_ingredient": "L'ingredient d'Open Food Facts / Agribalyse amb què es compara la teva recepta per calcular l'impacte. La comparació només canvia aquest camp: el nom del teu ingredient es manté tal com el vas escriure.",
+		"codified_ingredient": "L'ingredient d'Open Food Facts / Agribalyse amb què es compara la teva recepta per calcular l'impacte. Ha de ser tan a prop com sigui possible del teu ingredient real.",
 		"weight": "Quantitat neta de l'ingredient en grams.",
 		"labels": "Certificacions oficials (ex. Ecològic, Label Rouge, Comerç Just) que atorguen bonificacions al Green-Score.",
 		"seasonality": "Marca si les fruites i verdures són de temporada per obtenir una bonificació ambiental.",

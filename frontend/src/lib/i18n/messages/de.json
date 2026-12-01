@@ -108,9 +108,9 @@
 	},
 	"helpers": {
 		"more_info": "Weitere Informationen",
-		"ingredient_name": "Der Name wie im Rezept geschrieben. Er wird beim Zuordnen der Zutat nie geändert.",
+		"ingredient_name": "Der Name wie im Rezept geschrieben. Wenn du ihn änderst, überlege, ob die Umwelt-Zuordnung angepasst werden muss.",
 		"recipe_text": "Gib jede Zutat in einer neuen Zeile mit Mengenangabe ein (z. B. 200g Mehl, 3 Eier, 100g Zucker).",
-		"codified_ingredient": "Die Open-Food-Facts-/Agribalyse-Zutat, mit der dein Rezept zur Berechnung der Auswirkung abgeglichen wird. Der Abgleich ändert nur dieses Feld: der Name deiner Zutat bleibt, wie du ihn geschrieben hast.",
+		"codified_ingredient": "Die Open-Food-Facts-/Agribalyse-Zutat, mit der dein Rezept zur Berechnung der Auswirkung abgeglichen wird. Sie sollte deiner echten Zutat so nah wie möglich kommen.",
 		"weight": "Nettogewicht der Zutat in Gramm.",
 		"labels": "Offizielle Siegel (z. B. Bio, Fair Trade), die Boni für den Green-Score einbringen.",
 		"seasonality": "Gib an, ob Obst und Gemüse saisonal angebaut wurden, um einen Umweltbonus zu erhalten.",

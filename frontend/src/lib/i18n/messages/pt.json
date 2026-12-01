@@ -111,9 +111,9 @@
 	},
 	"helpers": {
 		"more_info": "Mais informações",
-		"ingredient_name": "O nome tal como está escrito na receita. Nunca é alterado ao associar o ingrediente.",
+		"ingredient_name": "O nome tal como está escrito na receita. Se o modificar, considere se precisa de alterar a correspondência ambiental.",
 		"recipe_text": "Insira cada ingrediente numa nova linha com a sua quantidade (ex.: 200g de farinha, 3 ovos, 100g de açúcar).",
-		"codified_ingredient": "O ingrediente Open Food Facts / Agribalyse com que a sua receita é comparada para calcular o impacto. A correspondência altera apenas este campo: o nome do seu ingrediente mantém-se como o escreveu.",
+		"codified_ingredient": "O ingrediente Open Food Facts / Agribalyse com que a sua receita é comparada para calcular o impacto. Deve ser o mais próximo possível do seu ingrediente real.",
 		"weight": "Quantidade líquida do ingrediente em gramas.",
 		"labels": "Certificações oficiais (ex.: Biológico, Comércio Justo) que concedem bónus ao Green-Score.",
 		"seasonality": "Marque se as frutas e legumes são da época para obter um bónus ambiental.",
