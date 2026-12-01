@@ -93,7 +93,9 @@ test.describe('Recipe green-score integration', () => {
 		//     This is what prevents "hiding" a match behind a different name.
 		const firstRow = page.locator('[id^="ingredient-name-"]').first().locator('..').locator('..');
 		await expect(firstRow.locator('[id^="ingredient-name-"]')).toHaveValue('pâte brisée');
-		await expect(firstRow.getByText('Correspondance environnementale', { exact: true })).toBeVisible();
+		await expect(
+			firstRow.getByText('Correspondance environnementale', { exact: true })
+		).toBeVisible();
 
 		// 8. Wait for the green-score logo to render.
 		//    The GreenScore component renders an <img> whose alt attribute is the
