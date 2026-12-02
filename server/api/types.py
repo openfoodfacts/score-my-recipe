@@ -2,7 +2,14 @@ import functools
 from enum import StrEnum
 from typing import Annotated, Any, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 from pydantic.alias_generators import to_camel
 from pydantic_core import ValidationError
 from pydantic_async_validation import AsyncValidationModelMixin, async_field_validator
@@ -837,7 +844,30 @@ class RecipeIngredientInput(CamelModel):
     ] = None
 
 
-RecipeInput = list[RecipeIngredientInput]
+def validate_unique_ingredient_ids(
+    ingredients: list[RecipeIngredientInput],
+) -> list[RecipeIngredientInput]:
+    """Ensure that ingredient ids are unique within a recipe.
+
+    Ingredient ids are the key used to correlate per-ingredient results
+    (``missingIngredientIds``, ``ingredientsNotes``...) back to the input rows,
+    so a duplicate id would silently conflate two distinct ingredients.
+    """
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for ingredient in ingredients:
+        if ingredient.id in seen and ingredient.id not in duplicates:
+            duplicates.append(ingredient.id)
+        seen.add(ingredient.id)
+    if duplicates:
+        raise ValueError(f"Duplicate ingredient ids: {', '.join(duplicates)}")
+    return ingredients
+
+
+RecipeInput = Annotated[
+    list[RecipeIngredientInput],
+    AfterValidator(validate_unique_ingredient_ids),
+]
 
 
 class GreenScoreRequest(CamelModel):
