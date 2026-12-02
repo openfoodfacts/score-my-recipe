@@ -44,6 +44,10 @@ ALLOWED_DELIMITERS = ("\t", ",", ";", "|")
 # Field separators used inside multi-value label/origin cells.
 MULTI_VALUE_SEPARATOR = re.compile(r"[,;|\n]")
 
+# Separators OFF treats as ingredient boundaries inside an assembled line.
+# A decimal `,`/`.` between two digits is kept (e.g. "12,5°").
+SEPARATOR_RUN = re.compile(r"(\d[.,](?=\d))|[ \-−,.;\n]+")
+
 # Row templates used to rebuild an ingredient line from the detected columns.
 # Labels and origins are deliberately absent: they are resolved directly from
 # the taxonomies and overlaid after OFF parsing.
@@ -137,6 +141,18 @@ def normalize_value(value: str) -> str:
 def _split_multi_value(value: str) -> list[str]:
     """Split a label/origin cell into its trimmed non-empty values."""
     return [part.strip() for part in MULTI_VALUE_SEPARATOR.split(value) if part.strip()]
+
+
+def purge_separators(text: str) -> str:
+    """Replace separators that OFF would read as ingredient boundaries with spaces.
+
+    Commas, periods, semicolons, hyphens, minus signs and newlines inside an
+    ingredient cell would otherwise split the assembled line into several
+    ingredients and shift the row-to-result alignment. Runs are collapsed into
+    a single space, so ``"a..b"`` becomes ``"a b"`` rather than an empty token.
+    A ``","`` or ``"."`` between two digits is a decimal separator and is kept.
+    """
+    return " ".join(SEPARATOR_RUN.sub(lambda match: match.group(1) or " ", text).split())
 
 
 def _parse_number_text(text: str, lang: str) -> Optional[float]:
@@ -537,7 +553,12 @@ def _render_row_line(
     quantity_unit: Optional[str],
     ingredient: str,
 ) -> str:
-    """Render one row with the language template."""
+    """Render one row with the language template.
+
+    Separators are purged here, at the boundary with OFF: the stored
+    ``RowPlan.ingredient`` keeps the user's wording for the displayed name.
+    """
+    ingredient = purge_separators(ingredient)
     quantity = _format_number(quantity_value)
     if quantity_unit:
         template = ROW_TEMPLATES.get(lang, ROW_TEMPLATES["xx"])
@@ -753,7 +774,9 @@ async def detect_and_assemble(text: str, lang: str) -> TablePlan:
             continue
 
         ingredient = " ".join(row[ingredient_index].split())
-        if not ingredient:
+        # A cell made only of separators ("...", "- - -") has no usable name,
+        # even though it is not empty before purging.
+        if not purge_separators(ingredient):
             missing_ingredient_rows.append(row_number)
             continue
 

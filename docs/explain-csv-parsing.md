@@ -77,8 +77,10 @@ decides which separator is decimal using the request language, falling back to E
 - **Ingredient names unknown to OFF** and not shaped like ingredients:
   the parser falls back to the "widest text column" heuristic (`_best_shape_column`) and warns,
   so check the result.
-- **Merged cells or multiple ingredients per cell** — a cell like `"apple, sugar"` is read as two ingredients
-  by OFF, so row-to-result alignment shifts and you get the `extra_ingredients`/`missing_ingredients` warnings.
+- **Merged cells or multiple ingredients per cell** — a cell like `"apple, sugar"` would be read as two ingredients by OFF,
+  so separators (`,` `.` `;` `-` `−`, newlines) are replaced by spaces in the assembled line before parsing.
+  A decimal `,`/`.` between two digits is kept. The displayed name keeps the original wording.
+  Separator-like characters outside that set (`—`, `/`, `…`) could still split and shift alignment.
 - **Free-form text pasted into one column** (`"150 g apples"` on a single line) — no delimiter, so sniffing fails.
 - **Semicolon/comma used as both field and decimal separator** — decimal comma with `;` works in French,
   but a comma-separated table with decimal commas is ambiguous and misreads values.
