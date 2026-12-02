@@ -166,6 +166,10 @@ jobs:
             docker compose pull
             # fetch agribalyse data if needed
             docker compose run --rm recipe_server typer api/cli.py run fetch-agribalyse
+            # cleanup taxonomies caches to catch up with recent one in product opener
+            # if they are older than 2 days
+            find server/data/cache -name "*.json" -type f -mtime +2 -delete
+            
 
       - name: Re-start services
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
