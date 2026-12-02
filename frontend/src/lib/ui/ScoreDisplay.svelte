@@ -11,6 +11,9 @@
   - ignoredWeight: The total weight (in grams) of the ignored ingredients.
   - totalWeight: The total weight (in grams) of all sent ingredients.
   - isLoading: Whether the score is currently being computed.
+  - isPending: Whether the displayed score would no longer match the current
+    recipe (the content changed since the last computation). A score is never
+    shown while pending, so the page and the displayed score always agree.
   - error: An error message, if the computation failed.
 -->
 <script lang="ts">
@@ -24,6 +27,7 @@
 		ignoredWeight?: number;
 		totalWeight?: number;
 		isLoading?: boolean;
+		isPending?: boolean;
 		error?: string | null;
 	};
 
@@ -33,6 +37,7 @@
 		ignoredWeight = 0,
 		totalWeight = 0,
 		isLoading = false,
+		isPending = false,
 		error = null
 	}: Props = $props();
 
@@ -59,6 +64,12 @@
 		<div class="alert alert-error mt-2">
 			<span>{error}</span>
 		</div>
+	{:else if isPending}
+		<!-- The recipe changed since the last computation: hide the stale score
+		     so a screenshot can never pair a score with the wrong recipe. -->
+		<p class="text-base-content/70 mt-2 text-sm" aria-live="polite">
+			{$_('recipe.score_pending', { default: 'Score will update soon…' })}
+		</p>
 	{:else if score?.letterGrade}
 		<!-- Score logo + numeric score -->
 		<div class="mt-2">

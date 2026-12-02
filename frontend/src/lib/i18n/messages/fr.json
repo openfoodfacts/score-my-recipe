@@ -65,7 +65,19 @@
 		"ingredient_scorable": "Cet ingrédient peut être comptabilisé dans le green-score",
 		"ingredient_labels_not_scored": "This ingredient can be counted in the green score",
 		"save_recipe": "Enregistrer la recette",
-		"saved_not_found": "Cette recette enregistrée est introuvable. Elle a peut-être été supprimée."
+		"saved_not_found": "Cette recette enregistrée est introuvable. Elle a peut-être été supprimée.",
+		"score_pending": "Le score sera mis à jour sous peu…",
+		"summary_table": {
+			"untitled": "Recette sans titre",
+			"no_description": "Aucune description",
+			"ingredient": "Ingrédient",
+			"weight": "Poids",
+			"qualifiers": "Qualificatifs",
+			"none": "—",
+			"no_ingredients": "Aucun ingrédient pour l'instant",
+			"item": "pièce",
+			"items": "pièces"
+		}
 	},
 	"save_recipe": {
 		"title": "Enregistrer la recette",
