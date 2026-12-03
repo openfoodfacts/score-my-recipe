@@ -19,6 +19,7 @@
 <script lang="ts">
 	import { _ } from '$lib/i18n';
 	import GreenScore from './GreenScore.svelte';
+	import { buildScoreBreakdown } from './scoreDetails';
 	import type { GreenScoreResponse } from '$lib/api/recipe';
 
 	type Props = {
@@ -48,6 +49,17 @@
 	let ignoredWeightPercent = $derived(
 		totalWeight > 0 ? Math.round((ignoredWeight / totalWeight) * 100) : 0
 	);
+
+	/** Sentence explaining the score computation, null when it cannot be built. */
+	let breakdown = $derived(score ? buildScoreBreakdown(score) : null);
+
+	/** Recipe-level notes, in backend order (empty when none). */
+	let notes = $derived(score?.notes ?? []);
+
+	let ignoredInfoCount = $derived(ignoredCount > 0 ? 1 : 0);
+
+	/** Number of infos in the foldable section: the sentence plus each note. */
+	let infoCount = $derived(notes.length + 1 + ignoredInfoCount);
 </script>
 
 <div class="bg-base-200 rounded-lg p-4">
@@ -76,19 +88,38 @@
 			<GreenScore letterGrade={score.letterGrade} numericScore={score.numericScore} />
 		</div>
 
-		<!-- Ignored ingredients summary -->
-		{#if totalIngredientCount > 0}
-			<div class="text-base-content/70 mt-3 text-sm">
-				<p>
-					<strong>{ignoredCount}</strong>
-					{$_('recipe.ignored_ingredients', { default: 'ingredient(s) ignored' })}
-				</p>
-				<p>
-					<strong>{ignoredWeightPercent}%</strong>
-					{$_('recipe.ignored_weight', { default: 'of total weight' })}
-				</p>
-			</div>
+		<!-- Score computation details: folded by default -->
+		{#if breakdown}
+			<details class="group collapse-arrow bg-base-200 collapse mt-3">
+				<summary class="collapse-title font-medium">
+					{$_('recipe.score_details.title', {
+						default: 'Additional information ({count})',
+						values: { count: infoCount }
+					})}
+				</summary>
+				<div class="collapse-content space-y-2">
+					<ul class="list-disc space-y-1 pl-5 text-sm">
+						<li>{breakdown}</li>
+						{#if notes.length > 0}
+							{#each notes as note, index (index)}
+								{#if note.message}
+									<li>{note.message}</li>
+								{/if}
+							{/each}
+						{/if}
+								<!-- Ignored ingredients summary -->
+						{#if ignoredInfoCount > 0}
+							<li>
+								<strong>{ignoredCount}</strong> {$_('recipe.ignored_ingredients', { default: 'ingredient(s) ignored' })}
+							    (<strong>{ignoredWeightPercent}%</strong> {$_('recipe.ignored_weight', { default: 'of total weight' })})
+							</li>
+						{/if}
+
+					</ul>
+				</div>
+			</details>
 		{/if}
+
 	{:else}
 		<p class="text-base-content/70 mt-2 text-sm">
 			{$_('recipe.no_score', {

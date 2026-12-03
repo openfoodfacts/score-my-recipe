@@ -197,7 +197,7 @@
 								{#if warnings.length > 0}
 									<ul class="flex flex-col gap-1">
 										{#each warnings as warning (warning)}
-										    <MaterialSymbolsBrightnessAlertOutline class="h-4 w-4" aria-hidden="true" />
+											<MaterialSymbolsBrightnessAlertOutline class="h-4 w-4" aria-hidden="true" />
 											<li><b>{warningLabel(warning)}</b></li>
 										{/each}
 									</ul>

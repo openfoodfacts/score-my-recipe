@@ -46,6 +46,14 @@
 		"origin": "Origine",
 		"unknown": "Inconnu",
 		"delete_ingredient": "Supprimer l'ingrédient",
+		"score_details": {
+			"title": "Informations complémentaires ({count})",
+			"summary": "Score d'empreinte environnementale (EF) : {ef}",
+			"labels_bonus": " {value} bonification labels",
+			"epi_modifier": " {value} modificateur IAE",
+			"distance_modifier": " {value} modificateur de distance",
+			"seasonality_modifier": " {value} modificateur de saisonnalité"
+		},
 		"computing": "Calcul du score...",
 		"ignored_ingredients": "ingrédient(s) ignoré(s)",
 		"ignored_weight": "du poids total",

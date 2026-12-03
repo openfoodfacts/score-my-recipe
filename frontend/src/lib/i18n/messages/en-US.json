@@ -67,6 +67,14 @@
 		"delete_ingredient": "Delete ingredient",
 		"action": "Action",
 		"green_score": "Green Score",
+		"score_details": {
+			"title": "Additional information ({count})",
+			"summary": "Environmental footprint (EF) score: {ef}",
+			"labels_bonus": " {value} labels bonus",
+			"epi_modifier": " {value} EPI modifier",
+			"distance_modifier": " {value} distance modifier",
+			"seasonality_modifier": " {value} seasonality modifier"
+		},
 		"computing": "Computing score...",
 		"numeric_score": "Score",
 		"ignored_ingredients": "ingredient(s) ignored",
