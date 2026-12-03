@@ -349,7 +349,7 @@
 
 			<!-- Left half: read-only title, description and ingredients table -->
 			<div class="order-1 lg:order-1 lg:w-1/2">
-				<RecipeSummary {title} {description} {ingredients} />
+				<RecipeSummary {title} {description} {ingredients} {missingIngredientIds} />
 			</div>
 		</div>
 

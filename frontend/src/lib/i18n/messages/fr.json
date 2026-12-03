@@ -73,10 +73,13 @@
 			"ingredient": "Ingrédient",
 			"weight": "Poids",
 			"qualifiers": "Qualificatifs",
+			"warnings": "Avertissements",
 			"none": "—",
 			"no_ingredients": "Aucun ingrédient pour l'instant",
 			"item": "pièce",
-			"items": "pièces"
+			"items": "pièces",
+			"zero_quantity": "Quantité nulle",
+			"no_environmental_score": "Aucun score environnemental"
 		}
 	},
 	"save_recipe": {

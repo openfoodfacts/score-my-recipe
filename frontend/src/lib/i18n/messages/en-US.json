@@ -95,10 +95,13 @@
 			"ingredient": "Ingredient",
 			"weight": "Weight",
 			"qualifiers": "Qualifiers",
+			"warnings": "Warnings",
 			"none": "—",
 			"no_ingredients": "No ingredients yet",
 			"item": "item",
-			"items": "items"
+			"items": "items",
+			"zero_quantity": "Zero quantity",
+			"no_environmental_score": "No environmental score"
 		}
 	},
 	"save_recipe": {
