@@ -126,6 +126,15 @@ test.describe('Recipe green-score integration', () => {
 		// 9. Assert the numeric score is also displayed (format: "XX.X/100").
 		await expect(page.getByText(/\d+\.\d+\/100/)).toBeVisible();
 
+		// 9b. The read-only summary table lists every non-empty ingredient
+		//     with its name and weight (quantity as entered, unit label
+		//     included; the gram unit is localized as "gramme" in French).
+		const summaryTable = page.getByRole('table');
+		await expect(
+			summaryTable.getByRole('cell', { name: 'pâte brisée', exact: true })
+		).toBeVisible();
+		await expect(summaryTable.getByRole('cell', { name: '50 gramme', exact: true })).toBeVisible();
+
 		// 11. Verify the metadata is still editable on the edit view and that the
 		//     tab title follows the edited value.
 		const editedTitle = `${RECIPE_TITLE} (éditée)`;

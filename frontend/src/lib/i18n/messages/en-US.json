@@ -87,7 +87,22 @@
 		"ingredient_scorable": "This ingredient can be counted in the green score",
 		"ingredient_labels_not_scored": "Some labels are not included in the Green-Score",
 		"save_recipe": "Save recipe",
-		"saved_not_found": "This saved recipe could not be found. It may have been deleted."
+		"saved_not_found": "This saved recipe could not be found. It may have been deleted.",
+		"score_pending": "Score will update soon…",
+		"summary_table": {
+			"untitled": "Untitled recipe",
+			"no_description": "No description",
+			"ingredient": "Ingredient",
+			"weight": "Weight",
+			"qualifiers": "Qualifiers",
+			"warnings": "Warnings",
+			"none": "—",
+			"no_ingredients": "No ingredients yet",
+			"item": "item",
+			"items": "items",
+			"zero_quantity": "Zero quantity",
+			"no_environmental_score": "No environmental score"
+		}
 	},
 	"save_recipe": {
 		"title": "Save recipe",
