@@ -66,8 +66,6 @@
 		"unknown": "Unknown",
 		"delete_ingredient": "Delete ingredient",
 		"action": "Action",
-		"summary": "Summary",
-		"ingredients_count": "ingredient(s) added",
 		"green_score": "Green Score",
 		"computing": "Computing score...",
 		"numeric_score": "Score",

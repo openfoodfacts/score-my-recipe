@@ -46,8 +46,6 @@
 		"origin": "Origine",
 		"unknown": "Inconnu",
 		"delete_ingredient": "Supprimer l'ingrédient",
-		"summary": "Résumé",
-		"ingredients_count": "ingrédient(s) ajouté(s)",
 		"computing": "Calcul du score...",
 		"ignored_ingredients": "ingrédient(s) ignoré(s)",
 		"ignored_weight": "du poids total",

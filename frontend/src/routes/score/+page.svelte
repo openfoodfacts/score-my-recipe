@@ -327,7 +327,7 @@
 		     On mobile the summary column comes first (see the order utilities) so
 		     the user can check the parsed ingredients before reading the score. -->
 		<div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-start">
-			<!-- Right half: score, then the (for now placeholder) summary box -->
+			<!-- Right half: score -->
 			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
 				<ScoreDisplay
 					score={greenScore}
@@ -338,13 +338,6 @@
 					isPending={isScoreStale}
 					error={scoreError}
 				/>
-				<div class="bg-base-200 rounded-lg p-4">
-					<h2 class="text-lg font-semibold">{$_('recipe.summary', { default: 'Summary' })}</h2>
-					<p class="text-base-content/70 mt-1">
-						{nonEmptyIngredientCount}
-						{$_('recipe.ingredients_count', { default: 'ingredient(s) added' })}
-					</p>
-				</div>
 			</div>
 
 			<!-- Left half: read-only title, description and ingredients table -->

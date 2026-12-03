@@ -47,8 +47,6 @@
 		"unknown": "Onbekend",
 		"delete_ingredient": "Ingrediënt verwijderen",
 		"action": "Actie",
-		"summary": "Samenvatting",
-		"ingredients_count": "ingrediënt(en) toegevoegd",
 		"computing": "Score berekenen...",
 		"ignored_ingredients": "genegeerd(e) ingrediënt(en)",
 		"ignored_weight": "van het totale gewicht",
