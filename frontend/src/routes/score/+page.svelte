@@ -331,7 +331,6 @@
 			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
 				<ScoreDisplay
 					score={greenScore}
-					totalIngredientCount={nonEmptyIngredientCount}
 					{totalWeight}
 					{ignoredWeight}
 					isLoading={isScoreLoading}

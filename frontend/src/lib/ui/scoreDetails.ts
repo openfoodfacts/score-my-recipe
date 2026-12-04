@@ -42,7 +42,7 @@ export function formatScoreValue(value: number, signed: boolean): string {
 /** The subset of a green-score response used to build the sentence. */
 type ScoreBreakdown = Pick<
 	GreenScoreResponse,
-	'globalEfScore' | 'labelsBonus' | 'epiModifier' | 'distancesModifier' | 'seasonalityModifier'
+	'globalEfScore' | 'normalizedEfScore' |'labelsBonus' | 'epiModifier' | 'distancesModifier' | 'seasonalityModifier'
 >;
 
 /**
@@ -61,7 +61,10 @@ export function buildScoreBreakdown(score: ScoreBreakdown): string | null {
 	}
 
 	let sentence = format('recipe.score_details.summary', {
-		values: { ef: formatScoreValue(score.globalEfScore, false) }
+		values: {
+			ef: formatScoreValue(score.globalEfScore, false),
+			normalized: formatScoreValue(score.normalizedEfScore ?? 0, false)
+		}
 	});
 
 	// Each part is only appended when it actually applied (non-null value).

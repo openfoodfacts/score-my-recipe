@@ -69,7 +69,7 @@
 		"green_score": "Green Score",
 		"score_details": {
 			"title": "Additional information ({count})",
-			"summary": "Environmental footprint (EF) score: {ef}",
+			"summary": "Environmental footprint (EF) score: {ef} (normalized: {normalized})",
 			"labels_bonus": " {value} labels bonus",
 			"epi_modifier": " {value} EPI modifier",
 			"distance_modifier": " {value} distance modifier",

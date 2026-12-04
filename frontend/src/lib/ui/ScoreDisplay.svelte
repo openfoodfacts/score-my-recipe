@@ -24,7 +24,6 @@
 
 	type Props = {
 		score?: GreenScoreResponse | null;
-		totalIngredientCount?: number;
 		ignoredWeight?: number;
 		totalWeight?: number;
 		isLoading?: boolean;
@@ -34,7 +33,6 @@
 
 	let {
 		score = null,
-		totalIngredientCount = 0,
 		ignoredWeight = 0,
 		totalWeight = 0,
 		isLoading = false,

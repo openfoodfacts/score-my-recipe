@@ -984,6 +984,18 @@
             "title": "Globalefscore",
             "description": "The computed global EF score of the recipe, null if no ingredients have a score"
           },
+          "normalizedEfScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalizedefscore",
+            "description": "The normalized global EF score of the recipe (0-100 higher is better), null if no ingredients have a score"
+          },
           "labelsBonus": {
             "anyOf": [
               {

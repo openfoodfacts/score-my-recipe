@@ -234,6 +234,7 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
     )
     response = types.GreenScoreResponse(
         global_ef_score=result.global_ef_score,
+        normalized_ef_score=result.normalized_ef_score,
         labels_bonus=result.labels_bonus,
         epi_modifier=result.epi_modifier,
         distances_modifier=result.distances_modifier,

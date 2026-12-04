@@ -1085,6 +1085,13 @@ class GreenScoreResponse(CamelModel):
             description="The computed global EF score of the recipe, null if no ingredients have a score"
         ),
     ] = None
+    normalized_ef_score: Annotated[
+        Optional[float],
+        Field(
+            description="The normalized global EF score of the recipe (0-100 higher is better), "
+            "null if no ingredients have a score"
+        ),
+    ] = None
     labels_bonus: Annotated[
         Optional[float],
         Field(

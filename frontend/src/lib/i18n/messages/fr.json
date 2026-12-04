@@ -48,7 +48,7 @@
 		"delete_ingredient": "Supprimer l'ingrédient",
 		"score_details": {
 			"title": "Informations complémentaires ({count})",
-			"summary": "Score d'empreinte environnementale (EF) : {ef}",
+			"summary": "Score d'empreinte environnementale (EF) : {ef} (normalisé : {normalized})",
 			"labels_bonus": " {value} bonification labels",
 			"epi_modifier": " {value} modificateur IAE",
 			"distance_modifier": " {value} modificateur de distance",

@@ -449,6 +449,7 @@ async def compute_green_score(
         ingredients_notes = None
     return types.GreenScoreResponse(
         global_ef_score=ef_score,
+        normalized_ef_score=normalized_ef_score,
         labels_bonus=labels_bonus,
         epi_modifier=epi_modifier,
         distances_modifier=distances_modifier,

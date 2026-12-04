@@ -572,6 +572,11 @@ export interface components {
 			 */
 			globalEfScore?: number | null;
 			/**
+			 * Normalizedefscore
+			 * @description The normalized global EF score of the recipe (0-100 higher is better), null if no ingredients have a score
+			 */
+			normalizedEfScore?: number | null;
+			/**
 			 * Labelsbonus
 			 * @description The bonus from ingredient labels, null if no ingredients have a score, 0 if no labels
 			 */
