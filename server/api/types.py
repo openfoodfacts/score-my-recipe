@@ -42,8 +42,8 @@ class Note(BaseModel):
                     "id": "notes.epi.not_found",
                     "icu_template": "EPI modifier: EPI score for origin {origin} not found, "
                     "defaulting to world",
-                    "params": {"origin": "en:france"},
-                    "message": "EPI modifier: EPI score for origin en:france not found, "
+                    "params": {"origin": "France", "origin_id": "en:france"},
+                    "message": "EPI modifier: EPI score for origin France not found, "
                     "defaulting to world",
                 }
             ]
@@ -1153,20 +1153,24 @@ class GreenScoreResponse(CamelModel):
             "null if no ingredients have a score. "
             "Known ``id`` values, with their ``params``:\n\n"
             "- ``notes.label_not_scored``: a label does not contribute to the Green-Score "
-            "(``label``: label display name).\n"
+            "(``label``: localized label name, ``label_id``: label taxonomy id).\n"
             "- ``notes.label_restricted``: a label bonus does not apply to this ingredient type "
-            "(``label``: label display name, ``ingredient_id``: codified ingredient taxonomy id).\n"
+            "(``label``: localized label name, ``label_id``: label taxonomy id, "
+            "``ingredient``: localized ingredient name, "
+            "``ingredient_id``: codified ingredient taxonomy id).\n"
             "- ``notes.epi.label_bonus``: the EPI modifier is skipped because the ingredient already "
             "has a label bonus (they are not cumulative; no ``params``).\n"
             "- ``notes.epi.no_origin``: no origin, the EPI modifier defaults to world (no ``params``).\n"
             "- ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world "
-            "(``origin``: origin taxonomy id).\n"
+            "(``origin``: localized origin name, ``origin_id``: origin taxonomy id).\n"
             "- ``notes.distance.no_country``: the request had no country, "
             "the distance modifier defaults to world (no ``params``).\n"
             "- ``notes.distance.no_origin``: the ingredient has no origin, "
             "the distance modifier defaults to world (no ``params``).\n"
             "- ``notes.distance.not_found``: no distance score for this origin and country, "
-            "the modifier defaults to world (``origin``: origin taxonomy id, ``country``: country code)."
+            "the modifier defaults to world (``origin``: localized origin name, "
+            "``origin_id``: origin taxonomy id, ``country``: localized country name, "
+            "``country_id``: ISO-2 country code)."
         ),
     ] = None
     ingredients: Annotated[

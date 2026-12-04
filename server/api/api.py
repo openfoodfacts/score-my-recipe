@@ -106,7 +106,7 @@ async def health() -> dict:
 async def parse_text(request: types.RecipeParseRequest) -> types.RecipeParseResponse:
     """Parse a text and return a list of ingredients with quantities and eventual modifiers"""
     ingredients = await recipes.parse_text(request.text, request.lang)
-    api_i18n.translate_ingredients(ingredients, request.lang)
+    await api_i18n.translate_ingredients(ingredients, request.lang)
     return types.RecipeParseResponse(ingredients=ingredients)
 
 
@@ -123,8 +123,8 @@ async def parse_csv(request: types.RecipeParseCsvRequest) -> types.RecipeParseCs
     except exceptions.CsvParseError as exc:
         _, message = i18n.translate(exc.message_id, exc.params, request.lang)
         raise HTTPException(status_code=422, detail=message)
-    api_i18n.translate_ingredients(response.ingredients, request.lang)
-    api_i18n.translate_notes(response.detection.warnings, request.lang)
+    await api_i18n.translate_ingredients(response.ingredients, request.lang)
+    await api_i18n.translate_notes(response.detection.warnings, request.lang)
     return response
 
 
@@ -246,7 +246,7 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
         ingredients_notes=result.ingredients_notes,
         ingredients=result.ingredients,
     )
-    return api_i18n.translate_green_score(response, request.lang)
+    return await api_i18n.translate_green_score(response, request.lang)
 
 
 @app.get("/v1/convert-quantity", response_model_exclude_none=True)

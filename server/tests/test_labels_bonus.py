@@ -188,7 +188,7 @@ async def test_gather_labels_bonus_unknown_label_keeps_none(agribalyse_index):
     metric = recipe_metrics.metrics[0]
     assert metric.labels_bonus is None
     assert metric.notes is not None
-    assert [(note.id, note.params["label"]) for note in metric.notes] == [
+    assert [(note.id, note.params["label_id"]) for note in metric.notes] == [
         ("notes.label_not_scored", "en:unknown-label"),
     ]
 
@@ -214,7 +214,7 @@ async def test_gather_labels_bonus_restricted_label_adds_note(agribalyse_index):
     assert metric.labels_bonus is None
     assert metric.notes is not None
     assert [(note.id, note.params) for note in metric.notes] == [
-        ("notes.label_restricted", {"ingredient_id": "en:apple", "label": "fr:label-rouge"}),
+        ("notes.label_restricted", {"ingredient_id": "en:apple", "label_id": "fr:label-rouge"}),
     ]
 
 
