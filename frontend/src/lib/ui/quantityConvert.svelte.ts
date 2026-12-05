@@ -55,6 +55,18 @@ export function createQuantityConvert(ingredient: Ingredient) {
 	let convertController: AbortController | null = null;
 	let convertTimer: ReturnType<typeof setTimeout> | null = null;
 
+	/** Cancel pending work before handling newer quantity inputs or unmounting. */
+	function cancelConversion() {
+		if (convertTimer !== null) {
+			clearTimeout(convertTimer);
+			convertTimer = null;
+		}
+		const controller = convertController;
+		convertController = null;
+		controller?.abort();
+		isConverting = false;
+	}
+
 	/**
 	 * Keep the grams (weight) in sync with the quantity value when the unit
 	 * is the gram unit. This is the only live conversion (no API call): for
@@ -93,6 +105,10 @@ export function createQuantityConvert(ingredient: Ingredient) {
 		const currentUnitStr = unitToApiString(currentUnit);
 		const currentIngredientId = ingredient.codifiedIngredient?.id ?? null;
 
+		// The old response no longer belongs to the current inputs, even if
+		// there is no replacement request (cleared quantity or grams).
+		cancelConversion();
+
 		// Empty placeholder lines are skipped:
 		// writing the weight would make the line count as "non-empty"
 		// which in turn would trigger the addition of a new empty line
@@ -100,14 +116,13 @@ export function createQuantityConvert(ingredient: Ingredient) {
 		if (isIngredientEmpty(ingredient)) return;
 
 		// Skip the gram-unit shortcut (handled by the local $effect above)
-		if (isGramUnit(currentUnit)) return;
+		if (isGramUnit(currentUnit)) {
+			convertError = false;
+			return;
+		}
 
 		// Cleared quantity: skip the API call, set grams to null
 		if (currentValue == null || currentUnitStr == null) {
-			if (convertTimer) {
-				clearTimeout(convertTimer);
-				convertTimer = null;
-			}
 			ingredient.weight = null;
 			lastValue = currentValue;
 			lastUnit = currentUnitStr;
@@ -125,7 +140,6 @@ export function createQuantityConvert(ingredient: Ingredient) {
 			return;
 
 		// Debounce the conversion
-		if (convertTimer) clearTimeout(convertTimer);
 		convertTimer = setTimeout(() => {
 			convertTimer = null;
 			void doConvert();
@@ -135,15 +149,11 @@ export function createQuantityConvert(ingredient: Ingredient) {
 	/**
 	 * Perform the convert-quantity API call.
 	 *
-	 * Aborts any in-flight request, sends the current ``(value, unit,
-	 * ingredient_id)`` to the stateless convert-to-g endpoint. On success,
-	 * updates the grams and the last-converted guard. On 422 (unsupported
-	 * conversion), sets the error indicator and keeps grams frozen at the
-	 * last good value. On abort (superseded by a newer request), does nothing.
+	 * Sends the current value, unit and ingredient ID to the convert-to-g endpoint.
+	 * If the request is still current, success updates grams and the conversion guard;
+	 * errors clear grams and show the error indicator.
 	 */
 	async function doConvert() {
-		convertController?.abort();
-
 		const value = ingredient.quantityValue ?? 0;
 		const unit = unitToApiString(ingredient.quantityUnit);
 		const ingredientId = ingredient.codifiedIngredient?.id ?? null;
@@ -188,12 +198,7 @@ export function createQuantityConvert(ingredient: Ingredient) {
 	// Clean up pending timers and in-flight requests on component destroy.
 	// This $effect has no tracked dependencies, so it runs once on mount
 	// and the returned cleanup function fires on destroy.
-	$effect(() => {
-		return () => {
-			if (convertTimer) clearTimeout(convertTimer);
-			convertController?.abort();
-		};
-	});
+	$effect(() => cancelConversion);
 
 	return {
 		get isConverting() {
