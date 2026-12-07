@@ -73,8 +73,13 @@
 			{$_('api_page.hero_description')}
 		</p>
 		<div class="flex flex-wrap items-center justify-center gap-4">
-			<a href="#quickstart" class="btn btn-primary btn-lg">
-				{$_('api_page.cta_docs')}
+			<a
+				href="https://github.com/openfoodfacts/score-my-recipe/blob/main/docs/tutorial-integrate-green-score.md"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="btn btn-primary btn-lg"
+			>
+				{$_('api_page.cta_tutorial')}
 			</a>
 			<a href={resolve('/add')} class="btn btn-outline btn-lg">
 				{$_('api_page.cta_demo')}
@@ -233,10 +238,10 @@
 				{$_('api_page.cta_github')}
 			</a>
 			<a
-				href="mailto:contact@openfoodfacts.org"
+				href={resolve('/partners')}
 				class="btn btn-outline border-primary-content/40 text-primary-content hover:bg-primary-content hover:text-primary btn-lg"
 			>
-				{$_('api_page.cta_contact')}
+				{$_('api_page.cta_support')}
 			</a>
 		</div>
 	</div>

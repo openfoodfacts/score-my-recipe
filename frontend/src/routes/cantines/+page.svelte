@@ -170,10 +170,10 @@
 				{$_('cantines.cta_calculator')}
 			</a>
 			<a
-				href="mailto:contact@openfoodfacts.org"
+				href={resolve('/partners')}
 				class="btn btn-outline border-primary-content/40 text-primary-content hover:bg-primary-content hover:text-primary btn-lg"
 			>
-				{$_('cantines.cta_contact')}
+				{$_('cantines.cta_support')}
 			</a>
 		</div>
 	</div>

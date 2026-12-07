@@ -9,6 +9,7 @@
 		{ name: 'navbar.score_recipe', href: resolve('/add') },
 		{ name: 'navbar.cantines', href: resolve('/cantines') },
 		{ name: 'navbar.api', href: resolve('/api') },
+		{ name: 'navbar.partners', href: resolve('/partners') },
 		{ name: 'navbar.methodology', href: `${offLinks.website}/green-score` }
 	]);
 </script>

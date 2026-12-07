@@ -4,6 +4,7 @@
 		"score_recipe": "Beoordeel een recept",
 		"cantines": "Canteens",
 		"api": "API & Startups",
+		"partners": "Support the Commons",
 		"join_community": "Word lid van de community",
 		"open_food_facts": "Open Food Facts",
 		"methodology": "Over de Green-Score"
@@ -144,7 +145,7 @@
 		"benefit4_desc": "Co-build the roadmap with chefs, municipalities (AGORES network), and public actors through Open Food Facts and ADEME workshops.",
 		"cta_bottom_title": "Ready to test it on your canteen menus?",
 		"cta_bottom_desc": "Try the live calculator with one of your recipes, or reach out to join the ADEME & Open Food Facts Community of Practice.",
-		"cta_contact": "Contact the project team"
+		"cta_support": "Support the Commons"
 	},
 	"api_page": {
 		"title": "Recipes Green-Score API for Startups & Platforms - Open Food Facts",
@@ -152,7 +153,7 @@
 		"hero_title": "Add recipe Green-Score calculation to your product",
 		"hero_highlight": "in a few API calls.",
 		"hero_description": "A neutral, open-source infrastructure built on Agribalyse (ADEME/INRAE) and Open Food Facts taxonomies. Parse free-form recipes, normalize ingredients, and compute A+ to F Green-Scores at scale.",
-		"cta_docs": "See quickstart & endpoints",
+		"cta_tutorial": "Read the API tutorial",
 		"cta_demo": "Try the live web app",
 		"who_title": "Built for FoodTech, media & catering software",
 		"who1_title": "FoodTech & meal-planning startups",
@@ -184,7 +185,33 @@
 		"cta_bottom_title": "Build on an open food commons",
 		"cta_bottom_desc": "Explore the codebase, generate your TypeScript or Python client from our OpenAPI schema, or talk to our team about high-volume integrations.",
 		"cta_github": "View on GitHub",
-		"cta_contact": "Talk to the team"
+		"cta_support": "Support the Commons"
+	},
+	"partners": {
+		"title": "Support the Commons - Score My Recipe - Open Food Facts",
+		"badge": "Open Food Facts • French Non-Profit (Association loi 1901)",
+		"hero_title": "Support the Score My Recipe Commons",
+		"hero_highlight": "and help steer its future.",
+		"hero_description": "Score My Recipe is a free, open-source digital commons carried by Open Food Facts (association loi 1901). If you like and use it, consider recurring support to keep this infrastructure open, neutral, and thriving.",
+		"cta_donate": "Support Open Food Facts",
+		"cta_try": "Try the calculator",
+		"who_title": "Who can support the Commons?",
+		"startup_title": "Startups & FoodTech",
+		"startup_desc": "You use the Green-Score API in your app, media platform, or SaaS. Recurring support helps sustain the open API, keep taxonomies up to date, and fund ongoing maintenance.",
+		"collectivity_title": "Territorial Collectivities",
+		"collectivity_desc": "Municipalities, regions, and central kitchens using Score My Recipe for collective catering can provide recurring support to accelerate public-interest food transition tools.",
+		"steer_title": "Supporters help steer the Commons",
+		"steer_desc": "Recurring supporters of the commons don't just fund hosting—they take part in steering priorities, sharing field needs, and shaping the public roadmap alongside Open Food Facts.",
+		"roadmap_title": "What we're considering next",
+		"roadmap_subtitle": "Today Score My Recipe focuses on the Green-Score. With community and partner support, we are considering expanding to:",
+		"roadmap_nutriscore": "Nutri-Score",
+		"roadmap_nutriscore_desc": "Evaluate the nutritional quality of recipes alongside their environmental footprint.",
+		"roadmap_nova": "Ultra-processing (NOVA)",
+		"roadmap_nova_desc": "Surface processing levels of ingredients and prepared dishes.",
+		"roadmap_more": "And possibly more",
+		"roadmap_more_desc": "Additional public-interest indicators co-prioritized with supporters of the commons.",
+		"cta_bottom_title": "Keep food transparency open to everyone",
+		"cta_bottom_desc": "Every recurring contribution to the Open Food Facts association (loi 1901) strengthens an independent, open-source alternative for kitchens, canteens, and developers."
 	},
 	"add": {
 		"title": "Recept toevoegen",
