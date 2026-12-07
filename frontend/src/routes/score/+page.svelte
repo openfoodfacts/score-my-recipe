@@ -25,7 +25,7 @@
 	import RecipeDetailsFields from '$lib/ui/RecipeDetailsFields.svelte';
 	import SaveRecipeAction from '$lib/ui/SaveRecipeAction.svelte';
 	import { createEmptyIngredient } from '$lib/types/ingredient';
-	import { addEmptyIngredientIfNeeded, countNonEmptyIngredients } from '$lib/types/ingredientsList';
+	import { addEmptyIngredientIfNeeded } from '$lib/types/ingredientsList';
 	import type { IngredientsList } from '$lib/types/ingredientsList';
 	import type { RecipeDraft } from '$lib/types/recipe';
 	import type { SavedRecipe } from '$lib/types/savedRecipe';
@@ -101,9 +101,6 @@
 			.reduce((sum, i) => sum + (i.weight ?? 0), 0);
 	});
 
-	/** Number of non-empty ingredients currently in the editor. */
-	let nonEmptyIngredientCount = $derived(countNonEmptyIngredients(ingredients));
-
 	/**
 	 * Ingredient ids flagged as missing in the last computed score.
 	 *
@@ -113,6 +110,13 @@
 	let missingIngredientIds = $derived(
 		isScoreLoading || !greenScore ? [] : greenScore.missingIngredientIds
 	);
+
+	/**
+	 * Per-ingredient notes of the last computed score, kept on display (not
+	 * cleared while recomputing) so the greyed labels and additional info stay
+	 * in sync with the score they explain. Null when no score is available yet.
+	 */
+	let ingredientsNotes = $derived(greenScore?.ingredientsNotes ?? null);
 
 	/**
 	 * Signature of the last successful score computation. Used by the
@@ -333,6 +337,8 @@
 					score={greenScore}
 					{totalWeight}
 					{ignoredWeight}
+					{ingredientsNotes}
+					{ingredients}
 					isLoading={isScoreLoading}
 					isPending={isScoreStale}
 					error={scoreError}
@@ -341,7 +347,13 @@
 
 			<!-- Left half: read-only title, description and ingredients table -->
 			<div class="order-1 lg:order-1 lg:w-1/2">
-				<RecipeSummary {title} {description} {ingredients} {missingIngredientIds} />
+				<RecipeSummary
+					{title}
+					{description}
+					{ingredients}
+					{missingIngredientIds}
+					{ingredientsNotes}
+				/>
 			</div>
 		</div>
 

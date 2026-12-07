@@ -20,6 +20,9 @@
   - missingIngredientIds: Ingredient ids flagged as missing by the last computed
     score (empty while loading or before the first score). Used to render the
     "no environmental score" warning.
+  - ingredientsNotes: Per-ingredient notes of the last computed score, keyed by
+    ingredient id. Label notes are shown as greyed label names next to the
+    normal ones, with the explanation as a tooltip.
 -->
 <script lang="ts">
 	import { _ } from '$lib/i18n';
@@ -28,23 +31,27 @@
 	import MaterialSymbolsLocationOnOutline from '@iconify-svelte/material-symbols/location-on-outline';
 	import MaterialSymbolsLabelOutline from '@iconify-svelte/material-symbols/label-outline';
 	import MaterialSymbolsBrightnessAlertOutline from '@iconify-svelte/material-symbols/brightness-alert-outline';
+	import type { components } from '../../api-schema';
 	import type { Ingredient, TaxonomyItem } from '$lib/types/ingredient';
 	import type { IngredientsList } from '$lib/types/ingredientsList';
 	import { isIngredientNotEmpty } from '$lib/types/ingredient';
 	import { getSummaryWarnings, type SummaryWarning } from './recipeSummaryWarnings';
+	import { getLabelNoteMessages } from './summaryLabelNotes';
 
 	type Props = {
 		title?: string;
 		description?: string;
 		ingredients?: IngredientsList;
 		missingIngredientIds?: string[];
+		ingredientsNotes?: Record<string, components['schemas']['Note'][]> | null;
 	};
 
 	let {
 		title = '',
 		description = '',
 		ingredients = [],
-		missingIngredientIds = []
+		missingIngredientIds = [],
+		ingredientsNotes = null
 	}: Props = $props();
 
 	/**
@@ -102,12 +109,41 @@
 		return $_('recipe.summary_table.none', { default: '—' });
 	}
 
+	/**
+	 * Label to explanation messages for an ingredient, from its label notes.
+	 *
+	 * @param ingredientId - The ingredient id.
+	 * @returns A map of label name to the messages explaining why it is greyed.
+	 */
+	function labelNotes(ingredientId: string): Map<string, string[]> {
+		return getLabelNoteMessages(ingredientsNotes?.[ingredientId]);
+	}
+
+	/**
+	 * Label names to display for an ingredient.
+	 *
+	 * The editor's labels come first, in their order. Labels reported by a note
+	 * but no longer present in the editor are appended, so a note is never
+	 * silently dropped. Names are deduplicated.
+	 *
+	 * @param ingredient - The ingredient row.
+	 * @returns The label names to render, in display order.
+	 */
+	function labelNames(ingredient: Ingredient): string[] {
+		const names = ingredient.labels.map((label) => label.label);
+		for (const name of labelNotes(ingredient.id).keys()) {
+			if (!names.includes(name)) names.push(name);
+		}
+		return names;
+	}
+
 	/** Whether an ingredient has any qualifier to show. */
 	function hasQualifiers(ingredient: Ingredient): boolean {
 		return (
 			ingredient.origin !== null ||
 			ingredient.labels.length > 0 ||
-			(ingredient.isFreshPlant && true)
+			(ingredient.isFreshPlant && true) ||
+			labelNotes(ingredient.id).size > 0
 		);
 	}
 
@@ -169,10 +205,23 @@
 												{ingredient.origin.label}</span
 											>
 										{/if}
-										{#if ingredient.labels.length > 0}
+										{#if labelNames(ingredient).length > 0}
 											<MaterialSymbolsLabelOutline class="h-4 w-4" aria-hidden="true" />
-											{#each ingredient.labels as label (label.id ?? label.label)}
-												<span>{label.label}</span>
+											{@const noteMsgs = labelNotes(ingredient.id)}
+											{#each labelNames(ingredient) as labelName (labelName)}
+												{@const messages = noteMsgs.get(labelName)}
+												{#if messages?.length}
+													<!-- This label did not contribute to the score: the existing
+													     label, greyed, with the explanation shown on hover. -->
+													<span
+														class="tooltip tooltip-top text-base-content/70 cursor-help whitespace-normal [&:before]:max-w-[160px] [&:before]:p-1.5 [&:before]:text-[0.65rem] [&:before]:leading-tight [&:before]:break-words [&:before]:whitespace-pre-wrap sm:[&:before]:max-w-[180px] sm:[&:before]:p-2 sm:[&:before]:text-xs"
+														data-tip={messages.join('\n')}
+													>
+														{labelName}
+													</span>
+												{:else}
+													<span>{labelName}</span>
+												{/if}
 											{/each}
 										{/if}
 										{#if ingredient.isFreshPlant}

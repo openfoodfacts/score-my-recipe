@@ -10,6 +10,11 @@
   - totalIngredientCount: The total number of ingredients sent to the backend.
   - ignoredWeight: The total weight (in grams) of the ignored ingredients.
   - totalWeight: The total weight (in grams) of all sent ingredients.
+  - ingredientsNotes: Per-ingredient notes of the last computed score, keyed by
+    ingredient id. Some (EPI/distance origin fallbacks) are aggregated into one
+    line per note type, listing the affected ingredients.
+  - ingredients: The editor ingredient list, used to resolve the names of the
+    ingredients referenced by the aggregated notes.
   - isLoading: Whether the score is currently being computed.
   - isPending: Whether the displayed score would no longer match the current
     recipe (the content changed since the last computation). A score is never
@@ -20,12 +25,17 @@
 	import { _ } from '$lib/i18n';
 	import GreenScore from './GreenScore.svelte';
 	import { buildScoreBreakdown } from './scoreDetails';
+	import { getAggregatedNotes } from './aggregatedNotes';
 	import type { GreenScoreResponse } from '$lib/api/recipe';
+	import type { IngredientsList } from '$lib/types/ingredientsList';
+	import type { components } from '../../api-schema';
 
 	type Props = {
 		score?: GreenScoreResponse | null;
 		ignoredWeight?: number;
 		totalWeight?: number;
+		ingredientsNotes?: Record<string, components['schemas']['Note'][]> | null;
+		ingredients?: IngredientsList;
 		isLoading?: boolean;
 		isPending?: boolean;
 		error?: string | null;
@@ -35,6 +45,8 @@
 		score = null,
 		ignoredWeight = 0,
 		totalWeight = 0,
+		ingredientsNotes = null,
+		ingredients = [],
 		isLoading = false,
 		isPending = false,
 		error = null
@@ -54,10 +66,16 @@
 	/** Recipe-level notes, in backend order (empty when none). */
 	let notes = $derived(score?.notes ?? []);
 
+	/** Ingredient id to display name, for the aggregated notes. */
+	let ingredientNames = $derived(new Map(ingredients.map((i) => [i.id, i.name])));
+
+	/** Aggregated EPI/distance notes: one line per type, with affected ingredients. */
+	let aggregatedNotes = $derived(getAggregatedNotes(ingredientsNotes, ingredientNames));
+
 	let ignoredInfoCount = $derived(ignoredCount > 0 ? 1 : 0);
 
-	/** Number of infos in the foldable section: the sentence plus each note. */
-	let infoCount = $derived(notes.length + 1 + ignoredInfoCount);
+	/** Number of infos in the foldable section: the sentence, each note, and each aggregated note. */
+	let infoCount = $derived(notes.length + aggregatedNotes.length + 1 + ignoredInfoCount);
 </script>
 
 <div class="bg-base-200 rounded-lg p-4">
@@ -105,19 +123,26 @@
 								{/if}
 							{/each}
 						{/if}
-								<!-- Ignored ingredients summary -->
+						<!-- Aggregated per-type notes: message + affected ingredients in parentheses -->
+						{#each aggregatedNotes as aggregated (aggregated.id)}
+							<li>
+								{aggregated.message}
+								<span class="text-base-content/70">({aggregated.ingredientNames.join(', ')})</span>
+							</li>
+						{/each}
+						<!-- Ignored ingredients summary -->
 						{#if ignoredInfoCount > 0}
 							<li>
-								<strong>{ignoredCount}</strong> {$_('recipe.ignored_ingredients', { default: 'ingredient(s) ignored' })}
-							    (<strong>{ignoredWeightPercent}%</strong> {$_('recipe.ignored_weight', { default: 'of total weight' })})
+								<strong>{ignoredCount}</strong>
+								{$_('recipe.ignored_ingredients', { default: 'ingredient(s) ignored' })}
+								(<strong>{ignoredWeightPercent}%</strong>
+								{$_('recipe.ignored_weight', { default: 'of total weight' })})
 							</li>
 						{/if}
-
 					</ul>
 				</div>
 			</details>
 		{/if}
-
 	{:else}
 		<p class="text-base-content/70 mt-2 text-sm">
 			{$_('recipe.no_score', {

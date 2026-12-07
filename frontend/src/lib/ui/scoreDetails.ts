@@ -42,7 +42,12 @@ export function formatScoreValue(value: number, signed: boolean): string {
 /** The subset of a green-score response used to build the sentence. */
 type ScoreBreakdown = Pick<
 	GreenScoreResponse,
-	'globalEfScore' | 'normalizedEfScore' |'labelsBonus' | 'epiModifier' | 'distancesModifier' | 'seasonalityModifier'
+	| 'globalEfScore'
+	| 'normalizedEfScore'
+	| 'labelsBonus'
+	| 'epiModifier'
+	| 'distancesModifier'
+	| 'seasonalityModifier'
 >;
 
 /**
@@ -76,7 +81,7 @@ export function buildScoreBreakdown(score: ScoreBreakdown): string | null {
 	];
 	for (const [value, key] of parts) {
 		if (value == null) continue;
-		sentence += " / " + format(key, { values: { value: formatScoreValue(value, true) } });
+		sentence += ' / ' + format(key, { values: { value: formatScoreValue(value, true) } });
 	}
 
 	return sentence;

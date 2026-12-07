@@ -624,14 +624,14 @@ export interface components {
 			 * Ingredientsnotes
 			 * @description Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score. Known ``id`` values, with their ``params``:
 			 *
-			 *     - ``notes.label_not_scored``: a label does not contribute to the Green-Score (``label``: label display name).
-			 *     - ``notes.label_restricted``: a label bonus does not apply to this ingredient type (``label``: label display name, ``ingredient_id``: codified ingredient taxonomy id).
+			 *     - ``notes.label_not_scored``: a label does not contribute to the Green-Score (``label``: localized label name, ``label_id``: label taxonomy id).
+			 *     - ``notes.label_restricted``: a label bonus does not apply to this ingredient type (``label``: localized label name, ``label_id``: label taxonomy id, ``ingredient``: localized ingredient name, ``ingredient_id``: codified ingredient taxonomy id).
 			 *     - ``notes.epi.label_bonus``: the EPI modifier is skipped because the ingredient already has a label bonus (they are not cumulative; no ``params``).
 			 *     - ``notes.epi.no_origin``: no origin, the EPI modifier defaults to world (no ``params``).
-			 *     - ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world (``origin``: origin taxonomy id).
+			 *     - ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id).
 			 *     - ``notes.distance.no_country``: the request had no country, the distance modifier defaults to world (no ``params``).
 			 *     - ``notes.distance.no_origin``: the ingredient has no origin, the distance modifier defaults to world (no ``params``).
-			 *     - ``notes.distance.not_found``: no distance score for this origin and country, the modifier defaults to world (``origin``: origin taxonomy id, ``country``: country code).
+			 *     - ``notes.distance.not_found``: no distance score for this origin and country, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id, ``country``: localized country name, ``country_id``: ISO-2 country code).
 			 */
 			ingredientsNotes?: {
 				[key: string]: components['schemas']['Note'][];
@@ -784,9 +784,10 @@ export interface components {
 		 * @example {
 		 *       "icu_template": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
 		 *       "id": "notes.epi.not_found",
-		 *       "message": "EPI modifier: EPI score for origin en:france not found, defaulting to world",
+		 *       "message": "EPI modifier: EPI score for origin France not found, defaulting to world",
 		 *       "params": {
-		 *         "origin": "en:france"
+		 *         "origin": "France",
+		 *         "origin_id": "en:france"
 		 *       }
 		 *     }
 		 */

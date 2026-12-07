@@ -4,7 +4,8 @@ import { buildScoreBreakdown, formatScoreValue } from './scoreDetails';
 /** Build a score breakdown, overriding only the tested fields. */
 function score(overrides: Partial<Parameters<typeof buildScoreBreakdown>[0]> = {}) {
 	return {
-		globalEfScore: 45.23,
+		globalEfScore: 0.4,
+		normalizedEfScore: 62.0,
 		labelsBonus: null,
 		epiModifier: null,
 		distancesModifier: null,
@@ -19,24 +20,24 @@ describe('buildScoreBreakdown', () => {
 	});
 
 	it('shows only the EF score when no modifier applied', () => {
-		expect(buildScoreBreakdown(score())).toBe('Environmental footprint (EF) score: 45.2');
+		expect(buildScoreBreakdown(score())).toBe('Environmental footprint (EF) score: 0.4 (normalized: 62.0)');
 	});
 
 	it('includes a positive labels bonus with a forced sign', () => {
 		expect(buildScoreBreakdown(score({ labelsBonus: 3 }))).toBe(
-			'Environmental footprint (EF) score: 45.2 +3.0 labels bonus'
+			'Environmental footprint (EF) score: 0.4 (normalized: 62.0) /  +3.0 labels bonus'
 		);
 	});
 
 	it('includes a negative EPI modifier with a forced sign', () => {
 		expect(buildScoreBreakdown(score({ epiModifier: -1.5 }))).toBe(
-			'Environmental footprint (EF) score: 45.2 -1.5 EPI modifier'
+			'Environmental footprint (EF) score: 0.4 (normalized: 62.0) /  -1.5 EPI modifier'
 		);
 	});
 
 	it('renders distance and seasonality modifiers', () => {
 		expect(buildScoreBreakdown(score({ distancesModifier: -0.4, seasonalityModifier: 5 }))).toBe(
-			'Environmental footprint (EF) score: 45.2 -0.4 distance modifier +5.0 seasonality modifier'
+			'Environmental footprint (EF) score: 0.4 (normalized: 62.0) /  -0.4 distance modifier /  +5.0 seasonality modifier'
 		);
 	});
 
@@ -51,15 +52,15 @@ describe('buildScoreBreakdown', () => {
 				})
 			)
 		).toBe(
-			'Environmental footprint (EF) score: 45.2 +3.0 labels bonus -1.5 EPI modifier ' +
-				'-0.4 distance modifier +5.0 seasonality modifier'
+			'Environmental footprint (EF) score: 0.4 (normalized: 62.0) /  +3.0 labels bonus /  -1.5 EPI modifier ' +
+				'/  -0.4 distance modifier /  +5.0 seasonality modifier'
 		);
 	});
 
 	it('omits zero-valued modifiers that were explicitly provided', () => {
-		// A zero modifier is a real value and is still shown (only null is omitted).
+		//  A zero modifier is a real value and is still shown (only null is omitted).
 		expect(buildScoreBreakdown(score({ labelsBonus: 0 }))).toBe(
-			'Environmental footprint (EF) score: 45.2 +0.0 labels bonus'
+			'Environmental footprint (EF) score: 0.4 (normalized: 62.0) /  +0.0 labels bonus'
 		);
 	});
 });
