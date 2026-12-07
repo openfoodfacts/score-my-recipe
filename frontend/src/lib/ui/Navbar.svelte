@@ -1,11 +1,14 @@
 <script>
+	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
 	import Logo from '$lib/ui/Logo.svelte';
 	import { offLinks } from '$lib/offLink';
 	import LanguageButton from './LanguageButton.svelte';
 
 	const navItems = $state([
-		{ name: 'navbar.score_recipe', href: '/add' },
+		{ name: 'navbar.score_recipe', href: resolve('/add') },
+		{ name: 'navbar.cantines', href: resolve('/cantines') },
+		{ name: 'navbar.api', href: resolve('/api') },
 		{ name: 'navbar.methodology', href: `${offLinks.website}/green-score` }
 	]);
 </script>

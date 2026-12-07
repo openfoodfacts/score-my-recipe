@@ -86,6 +86,50 @@
 	</div>
 </section>
 
+<section class="bg-base-200/60 border-base-300 border-t px-6 py-20">
+	<div class="mx-auto max-w-6xl">
+		<div class="mb-12 text-center">
+			<h2 class="text-3xl font-extrabold">{$_('homepage.audiences_title')}</h2>
+		</div>
+
+		<div class="grid gap-8 md:grid-cols-2">
+			<div class="card bg-base-100 border-base-300 border shadow-sm">
+				<div class="card-body justify-between gap-4">
+					<div>
+						<h3 class="card-title mb-2 text-2xl font-bold">
+							{$_('homepage.audience_cantines_title')}
+						</h3>
+						<p class="text-base-content/75 leading-relaxed">
+							{$_('homepage.audience_cantines_desc')}
+						</p>
+					</div>
+					<div class="card-actions">
+						<a href={resolve('/cantines')} class="btn btn-primary">
+							{$_('homepage.audience_cantines_cta')}
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<div class="card bg-base-100 border-base-300 border shadow-sm">
+				<div class="card-body justify-between gap-4">
+					<div>
+						<h3 class="card-title mb-2 text-2xl font-bold">{$_('homepage.audience_api_title')}</h3>
+						<p class="text-base-content/75 leading-relaxed">
+							{$_('homepage.audience_api_desc')}
+						</p>
+					</div>
+					<div class="card-actions">
+						<a href={resolve('/api')} class="btn btn-outline">
+							{$_('homepage.audience_api_cta')}
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
 <footer class="bg-primary text-primary-content px-6 py-12 text-center">
 	<div class="mx-auto flex max-w-4xl flex-col items-center">
 		<p class="text-primary-content/80 mb-3 font-medium">{$_('homepage.footer_text')}</p>
