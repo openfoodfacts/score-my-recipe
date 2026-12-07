@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
+	import multiScoresImg from '$lib/assets/illustrations/recipe-multi-scores.svg';
 </script>
 
 <svelte:head>
@@ -83,6 +84,14 @@
 		<div class="mx-auto mb-12 max-w-3xl text-center">
 			<h2 class="mb-4 text-3xl font-extrabold">{$_('partners.roadmap_title')}</h2>
 			<p class="text-base-content/70 text-lg font-medium">{$_('partners.roadmap_subtitle')}</p>
+		</div>
+
+		<div class="mx-auto mb-12 max-w-2xl">
+			<img
+				src={multiScoresImg}
+				alt={$_('partners.illustration_multi_scores_alt')}
+				class="border-base-300 w-full rounded-2xl border shadow-sm"
+			/>
 		</div>
 
 		<div class="grid gap-8 md:grid-cols-3">

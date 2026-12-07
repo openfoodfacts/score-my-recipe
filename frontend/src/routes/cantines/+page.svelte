@@ -2,6 +2,8 @@
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
 	import GreenScore from '$lib/ui/GreenScore.svelte';
+	import canteenManagerImg from '$lib/assets/illustrations/canteen-recipe-manager.svg';
+	import schoolMenuImg from '$lib/assets/illustrations/school-canteen-menu.svg';
 </script>
 
 <svelte:head>
@@ -40,6 +42,13 @@
 			<a href={resolve('/api')} class="btn btn-outline btn-lg">
 				{$_('cantines.cta_api')}
 			</a>
+		</div>
+		<div class="mx-auto mt-14 max-w-2xl">
+			<img
+				src={canteenManagerImg}
+				alt={$_('cantines.illustration_manager_alt')}
+				class="border-base-300 w-full rounded-2xl border shadow-sm"
+			/>
 		</div>
 	</div>
 </section>
@@ -128,6 +137,14 @@
 	<div class="mx-auto max-w-6xl">
 		<div class="mb-14 text-center">
 			<h2 class="text-3xl font-extrabold">{$_('cantines.benefits_title')}</h2>
+		</div>
+
+		<div class="mx-auto mb-12 max-w-2xl">
+			<img
+				src={schoolMenuImg}
+				alt={$_('cantines.illustration_school_menu_alt')}
+				class="border-base-300 w-full rounded-2xl border shadow-sm"
+			/>
 		</div>
 
 		<div class="grid gap-8 md:grid-cols-2">

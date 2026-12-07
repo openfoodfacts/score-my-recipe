@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
+	import ingredientAnalysisImg from '$lib/assets/illustrations/ingredient-quantity-analysis.svg';
 
 	const parseSnippet = `curl -X POST https://recipes-api.openfoodfacts.org/v1/parse_text \\
   -H "Content-Type: application/json" \\
@@ -84,6 +85,13 @@
 			<a href={resolve('/add')} class="btn btn-outline btn-lg">
 				{$_('api_page.cta_demo')}
 			</a>
+		</div>
+		<div class="mx-auto mt-14 max-w-2xl">
+			<img
+				src={ingredientAnalysisImg}
+				alt={$_('api_page.illustration_analysis_alt')}
+				class="border-base-300 w-full rounded-2xl border shadow-sm"
+			/>
 		</div>
 	</div>
 </section>

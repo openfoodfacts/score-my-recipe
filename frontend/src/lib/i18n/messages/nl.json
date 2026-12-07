@@ -108,7 +108,8 @@
 		"audience_cantines_cta": "Explore the Canteens solution",
 		"audience_api_title": "Startups, FoodTech & Publishers",
 		"audience_api_desc": "Integrate an open, neutral, Agribalyse-backed recipe Green-Score engine into your app, SaaS, or recipe database in minutes.",
-		"audience_api_cta": "Explore the Recipes API"
+		"audience_api_cta": "Explore the Recipes API",
+		"illustration_recipe_score_alt": "Illustration showing a recipe card and cooking pot evaluated with a Green-Score A badge"
 	},
 	"cantines": {
 		"title": "Green-Score for Canteens & Collective Catering - Open Food Facts",
@@ -145,7 +146,9 @@
 		"benefit4_desc": "Co-build the roadmap with chefs, municipalities (AGORES network), and public actors through Open Food Facts and ADEME workshops.",
 		"cta_bottom_title": "Ready to test it on your canteen menus?",
 		"cta_bottom_desc": "Try the live calculator with one of your recipes, or reach out to join the ADEME & Open Food Facts Community of Practice.",
-		"cta_support": "Support the Commons"
+		"cta_support": "Support the Commons",
+		"illustration_manager_alt": "Illustration of a canteen chef and recipe manager viewing a recipe Green-Score A on a tablet",
+		"illustration_school_menu_alt": "Illustration of a parent and child looking at a canteen menu board displaying a Green-Score A in front of a school"
 	},
 	"api_page": {
 		"title": "Recipes Green-Score API for Startups & Platforms - Open Food Facts",
@@ -185,7 +188,8 @@
 		"cta_bottom_title": "Build on an open food commons",
 		"cta_bottom_desc": "Explore the codebase, generate your TypeScript or Python client from our OpenAPI schema, or talk to our team about high-volume integrations.",
 		"cta_github": "View on GitHub",
-		"cta_support": "Support the Commons"
+		"cta_support": "Support the Commons",
+		"illustration_analysis_alt": "Illustration of a magnifying glass and kitchen scale analyzing recipe text into structured ingredients, weights, origins, and organic labels"
 	},
 	"partners": {
 		"title": "Support the Commons - Score My Recipe - Open Food Facts",
@@ -211,7 +215,8 @@
 		"roadmap_more": "And possibly more",
 		"roadmap_more_desc": "Additional public-interest indicators co-prioritized with supporters of the commons.",
 		"cta_bottom_title": "Keep food transparency open to everyone",
-		"cta_bottom_desc": "Every recurring contribution to the Open Food Facts association (loi 1901) strengthens an independent, open-source alternative for kitchens, canteens, and developers."
+		"cta_bottom_desc": "Every recurring contribution to the Open Food Facts association (loi 1901) strengthens an independent, open-source alternative for kitchens, canteens, and developers.",
+		"illustration_multi_scores_alt": "Illustration of a recipe scored with Green-Score as primary indicator alongside Nutri-Score, NOVA, and EU Organic addendums"
 	},
 	"add": {
 		"title": "Recept toevoegen",

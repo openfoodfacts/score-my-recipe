@@ -108,7 +108,8 @@
 		"audience_cantines_cta": "Découvrir pour les cantines",
 		"audience_api_title": "Startups, FoodTech & Éditeurs",
 		"audience_api_desc": "Intégrez un moteur ouvert et neutre de calcul du Green-Score des recettes dans votre application, SaaS ou base de recettes — gratuit et open source.",
-		"audience_api_cta": "Découvrir l'API Recettes"
+		"audience_api_cta": "Découvrir l'API Recettes",
+		"illustration_recipe_score_alt": "Illustration d'une fiche recette et d'une marmite évaluées avec un Green-Score A"
 	},
 	"cantines": {
 		"title": "Green-Score pour les Cantines et la Restauration Collective - Open Food Facts",
@@ -145,7 +146,9 @@
 		"benefit4_desc": "Co-construisez la feuille de route avec des chefs, collectivités (réseau AGORES) et acteurs publics au sein des ateliers Open Food Facts & ADEME.",
 		"cta_bottom_title": "Prêt à tester le Green-Score sur vos menus de cantine ?",
 		"cta_bottom_desc": "Essayez le calculateur en ligne sur une de vos recettes, ou soutenez le commun Open Food Facts pour orienter ses prochaines évolutions.",
-		"cta_support": "Soutenir le commun"
+		"cta_support": "Soutenir le commun",
+		"illustration_manager_alt": "Illustration d'un chef de cantine consultant le Green-Score A d'une recette sur une tablette",
+		"illustration_school_menu_alt": "Illustration d'un parent et d'un enfant consultant le menu de la cantine affichant le Green-Score A devant une école"
 	},
 	"api_page": {
 		"title": "API Green-Score des recettes pour Startups & Plateformes - Open Food Facts",
@@ -185,7 +188,8 @@
 		"cta_bottom_title": "Construisez sur un commun alimentaire ouvert",
 		"cta_bottom_desc": "Suivez notre tutoriel d'intégration sur GitHub, ou soutenez le commun Open Food Facts pour orienter l'ajout du Nutri-Score et de l'ultra-transformation.",
 		"cta_github": "Voir sur GitHub",
-		"cta_support": "Soutenir le commun"
+		"cta_support": "Soutenir le commun",
+		"illustration_analysis_alt": "Illustration d'une loupe et d'une balance de cuisine analysant une recette en ingrédients, quantités, origines et labels structurés"
 	},
 	"partners": {
 		"title": "Soutenir le commun - Score My Recipe - Open Food Facts",
@@ -211,7 +215,8 @@
 		"roadmap_more": "Et potentiellement davantage",
 		"roadmap_more_desc": "D'autres indicateurs d'intérêt général co-priorisés avec les soutiens du commun.",
 		"cta_bottom_title": "Gardons la transparence alimentaire ouverte à toutes et tous",
-		"cta_bottom_desc": "Chaque soutien récurrent à l'association Open Food Facts (loi 1901) renforce une alternative indépendante et open source pour les cuisines, les cantines et les développeurs."
+		"cta_bottom_desc": "Chaque soutien récurrent à l'association Open Food Facts (loi 1901) renforce une alternative indépendante et open source pour les cuisines, les cantines et les développeurs.",
+		"illustration_multi_scores_alt": "Illustration d'une recette notée avec le Green-Score complété par le Nutri-Score, NOVA et le label Bio européen"
 	},
 	"add": {
 		"title": "Ajouter une recette",

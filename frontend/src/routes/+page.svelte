@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
+	import recipeGreenScoreImg from '$lib/assets/illustrations/recipe-green-score.svg';
+	import canteenManagerImg from '$lib/assets/illustrations/canteen-recipe-manager.svg';
+	import ingredientAnalysisImg from '$lib/assets/illustrations/ingredient-quantity-analysis.svg';
 </script>
 
 <svelte:head>
@@ -35,6 +38,13 @@
 			<a href={resolve('/add')} class="btn btn-primary btn-lg">
 				{$_('homepage.cta_recipe_calculator')}
 			</a>
+		</div>
+		<div class="mx-auto mt-14 max-w-2xl">
+			<img
+				src={recipeGreenScoreImg}
+				alt={$_('homepage.illustration_recipe_score_alt')}
+				class="border-base-300 w-full rounded-2xl border shadow-sm"
+			/>
 		</div>
 	</div>
 </section>
@@ -93,7 +103,14 @@
 		</div>
 
 		<div class="grid gap-8 md:grid-cols-2">
-			<div class="card bg-base-100 border-base-300 border shadow-sm">
+			<div class="card bg-base-100 border-base-300 overflow-hidden border shadow-sm">
+				<figure class="bg-base-200/50 px-6 pt-6">
+					<img
+						src={canteenManagerImg}
+						alt={$_('cantines.illustration_manager_alt')}
+						class="w-full rounded-xl"
+					/>
+				</figure>
 				<div class="card-body justify-between gap-4">
 					<div>
 						<h3 class="card-title mb-2 text-2xl font-bold">
@@ -111,7 +128,14 @@
 				</div>
 			</div>
 
-			<div class="card bg-base-100 border-base-300 border shadow-sm">
+			<div class="card bg-base-100 border-base-300 overflow-hidden border shadow-sm">
+				<figure class="bg-base-200/50 px-6 pt-6">
+					<img
+						src={ingredientAnalysisImg}
+						alt={$_('api_page.illustration_analysis_alt')}
+						class="w-full rounded-xl"
+					/>
+				</figure>
 				<div class="card-body justify-between gap-4">
 					<div>
 						<h3 class="card-title mb-2 text-2xl font-bold">{$_('homepage.audience_api_title')}</h3>
