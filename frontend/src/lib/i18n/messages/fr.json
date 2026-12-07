@@ -1,9 +1,9 @@
 {
 	"navbar": {
 		"for_the_recipes": "pour les recettes",
+		"my_recipes": "Mes recettes",
 		"score_recipe": "Notez une recette",
 		"join_community": "Rejoignez la communauté",
-		"open_food_facts": "Open Food Facts",
 		"methodology": "À propos du Green-Score"
 	},
 	"footer": {
@@ -14,31 +14,21 @@
 		"tagline_break": "du monde entier.",
 		"decorative_alt": "Un graphique décoratif",
 		"social": {
-			"x": "X (anciennement Twitter)",
-			"instagram": "Instagram",
-			"github": "GitHub",
-			"facebook": "Facebook",
-			"slack": "Slack"
+			"x": "X (anciennement Twitter)"
 		},
 		"links": {
-			"newsletter": "Newsletter",
-			"forum": "Forum",
 			"producers": "Plateforme des producteurs",
 			"translate": "Traduire",
-			"github": "GitHub",
 			"data_api_sdks": "Données, API, SDKs",
-			"wiki": "Wiki",
 			"legal": "Mentions légales",
 			"privacy": "Confidentialité",
 			"terms_of_use": "Conditions d'utilisation"
 		},
 		"discover": {
 			"who_we_are": "Qui sommes-nous",
-			"blog": "Blog",
 			"code_of_conduct": "Code de conduite",
 			"vision_mission_values_and_programs": "Vision, Mission, Valeurs et Programmes",
 			"partners": "Partenaires",
-			"faq": "FAQ",
 			"press": "Presse"
 		}
 	},
@@ -48,11 +38,7 @@
 		"ingredient_name": "Nom de l'ingrédient",
 		"ingredient_name_placeholder": "ex. Tomate",
 		"weight": "Poids (g)",
-		"quantity": "Quantity",
-		"unit": "Unit",
-		"grams": "Grams",
-		"codified_ingredient": "Codifié",
-		"labels": "Labels",
+		"codified_ingredient": "Correspondance environnementale",
 		"seasonality": "Saisonnalité",
 		"fresh_plant": "Fruit/légume frais",
 		"off_season": "Hors saison",
@@ -60,12 +46,9 @@
 		"origin": "Origine",
 		"unknown": "Inconnu",
 		"delete_ingredient": "Supprimer l'ingrédient",
-		"action": "Action",
 		"summary": "Résumé",
 		"ingredients_count": "ingrédient(s) ajouté(s)",
-		"green_score": "Green-Score",
 		"computing": "Calcul du score...",
-		"numeric_score": "Score",
 		"ignored_ingredients": "ingrédient(s) ignoré(s)",
 		"ignored_weight": "du poids total",
 		"no_score": "Aucun score disponible. Ajoutez des ingrédients avec un poids pour calculer le score.",
@@ -75,14 +58,48 @@
 		"country_load_error": "Impossible de charger les pays",
 		"ingredient_not_accounted": "Non comptabilisé",
 		"ingredient_not_accounted_tooltip": "Nous n'avons pas trouvé de correspondance dans notre base de données d'impact pour cet ingrédient",
-		"ingredient_zero_quantity": "Zero quantity",
-		"ingredient_zero_quantity_tooltip": "This ingredient's quantity is 0g, so it cannot be taken into account in the calculation.",
-		"ingredient_conversion_error": "Conversion error",
-		"ingredient_conversion_error_tooltip": "The quantity could not be converted to grams for this unit. Try a different unit or quantity.",
-		"ingredient_scorable": "Cet ingrédient peut être comptabilisé dans le green-score"
+		"ingredient_zero_quantity": "Quantité nulle",
+		"ingredient_zero_quantity_tooltip": "La quantité de l'ingrédient est de 0g et il ne peut donc être pris en compte dans le calcul.",
+		"ingredient_conversion_error": "Erreur de conversion",
+		"ingredient_conversion_error_tooltip": "La quantité n'a pas pu être convertie en grammes pour cette unité. Essayez une autre unité ou quantité.",
+		"ingredient_scorable": "Cet ingrédient peut être comptabilisé dans le green-score",
+		"ingredient_labels_not_scored": "This ingredient can be counted in the green score",
+		"save_recipe": "Enregistrer la recette",
+		"saved_not_found": "Cette recette enregistrée est introuvable. Elle a peut-être été supprimée."
+	},
+	"save_recipe": {
+		"title": "Enregistrer la recette",
+		"description": "Choisissez un titre pour cette recette.",
+		"duplicate_title": "Une recette enregistrée utilise déjà ce titre.",
+		"save": "Enregistrer",
+		"save_as_new": "Enregistrer comme nouvelle recette",
+		"save_as_new_hint": "Crée une autre recette avec ce titre.",
+		"cancel": "Annuler",
+		"saved": "Recette enregistrée.",
+		"saved_as_new": "Enregistrée comme nouvelle recette.",
+		"saved_without_score": "Recette enregistrée, mais le score n'a pas pu être calculé.",
+		"save_error": "Impossible d'enregistrer la recette sur cet appareil."
+	},
+	"my_recipes": {
+		"title": "Mes recettes",
+		"description": "Vos recettes enregistrées sont stockées dans ce navigateur.",
+		"new_recipe": "Noter une nouvelle recette",
+		"sort_label": "Trier par",
+		"sort_updated": "Dernière modification",
+		"sort_title": "Titre",
+		"ingredients": "ingrédient(s)",
+		"updated": "Modifiée le",
+		"not_scored": "Non notée",
+		"delete_recipe": "Supprimer la recette",
+		"delete_title": "Supprimer cette recette ?",
+		"delete_message": "Cette recette sera supprimée de ce navigateur. Cette action est irréversible.",
+		"delete_confirm": "Supprimer",
+		"delete_cancel": "Annuler",
+		"delete_error": "Impossible de supprimer la recette sur cet appareil.",
+		"empty_title": "Aucune recette enregistrée pour le moment",
+		"empty_description": "Enregistrez une recette depuis la vue de notation et elle apparaîtra ici."
 	},
 	"homepage": {
-		"title": "Score My Recipe - Open Food Facts",
 		"badge": "L'outil open-source d'évaluation environnementale des recettes",
 		"hero_title": "Calculez l'impact environnemental de vos recettes",
 		"hero_title_highlight": "en temps réel.",
@@ -96,6 +113,7 @@
 		"feature2_description": "Une méthodologie de calcul transparente, qui s'appuie sur la rigueur de la base publique PEF/Agribalyse portée par l'ADEME.",
 		"feature3_title": "Score largement reconnu",
 		"feature3_description": "Appuyez-vous sur un indicateur validé et déjà identifié par des millions de consommateurs sur Open Food Facts et Yuka.",
+		"community_description": "Score My Recipe est construit avec la communauté dynamique d'Open Food Facts : des bénévoles, des chercheurs et des amoureux de la cuisine qui partagent leur temps et leurs connaissances pour rendre l'information alimentaire plus transparente pour toutes et tous.",
 		"footer_text": "Un projet open-source porté par Open Food Facts, conçu pour nous aider à réduire l'impact de la cuisine à la maison, de la restauration hors domicile et de la restauration collective.",
 		"footer_badge": "Projet réalisé de manière collaborative grâce au soutien de l'Appel à Communs de l'ADEME",
 		"footer_github_link": "Contribuer au projet sur GitHub"
@@ -112,7 +130,50 @@
 		"table_taxonomy": "Dans la taxonomie",
 		"table_quantity": "Quantité (g)",
 		"yes": "Oui",
-		"no": "Non"
+		"no": "Non",
+		"tabs": {
+			"label": "Mode de saisie de la recette",
+			"text": "Texte",
+			"spreadsheet": "Tableur"
+		},
+		"spreadsheet": {
+			"intro": "Collez un tableau copié depuis votre tableur. Le séparateur, la ligne d'en-tête et le rôle des colonnes sont détectés automatiquement.",
+			"label": "Tableau collé",
+			"placeholder": "Collez votre tableau ici...\n\nExemple :\nIngrédient\tQuantité\tUnité\tOrigine\tLabels\nPomme\t150\tg\tFrance\tBio",
+			"parse_button": "Analyser le tableau",
+			"parsing": "Analyse en cours...",
+			"error_title": "Impossible d'analyser le tableau",
+			"detection_title": "Tableau détecté",
+			"details_show": "Voir les détails de la détection du tableau",
+			"details_hide": "Masquer les détails de la détection du tableau",
+			"separator": "Séparateur",
+			"separator_tab": "Tabulation",
+			"separator_comma": "Virgule",
+			"separator_semicolon": "Point-virgule",
+			"separator_pipe": "Barre verticale",
+			"header": "Ligne d'en-tête",
+			"row_count": "Lignes de données",
+			"sample_size": "Lignes échantillonnées",
+			"columns_title": "Colonnes",
+			"column_index": "Colonne",
+			"column_header": "En-tête",
+			"column_role": "Rôle détecté",
+			"column_confidence": "Confiance",
+			"role_ingredient": "Ingrédient",
+			"role_quantity": "Quantité",
+			"role_unit": "Unité",
+			"role_origin": "Origine",
+			"role_unknown": "Non attribué",
+			"warnings_title": "Avertissements",
+			"preview_title": "Ingrédients à noter",
+			"preview_ingredient": "Ingrédient",
+			"preview_quantity": "Quantité",
+			"preview_unit": "Unité",
+			"preview_grams": "Grammes",
+			"preview_origin": "Origine",
+			"continue_button": "Continuer vers la notation",
+			"error_generic": "Une erreur inattendue s'est produite."
+		}
 	},
 	"onboarding": {
 		"title": "Comment noter votre recette",
@@ -128,10 +189,11 @@
 	},
 	"helpers": {
 		"more_info": "Plus d'informations",
+		"ingredient_name": "Le nom tel qu'écrit dans la recette. Si vous le modifiez, demandez-vous si la correspondance environnementale doit être changée.",
 		"recipe_text": "Entrez chaque ingrédient sur une nouvelle ligne avec sa quantité (ex. 200g de farine, 3 œufs, 100g de sucre).",
-		"codified_ingredient": "Ingrédient standardisé issu de la base de données Open Food Facts / Agribalyse.",
+		"codified_ingredient": "L'ingrédient Open Food Facts / Agribalyse auquel votre recette est associée pour calculer l'impact. Il doit être aussi proche que possible de votre ingrédient réel.",
 		"weight": "Quantité nette de l'ingrédient en grammes.",
-		"grams": "Quantity in grams, used for the green-score computation(computed)",
+		"grams": "Quantité en grammes, utilisée pour le calcul du green-score (recalculée automatiquement).",
 		"labels": "Certifications officielles (ex. Bio, Label Rouge, Commerce Équitable) apportant des bonus au Green-Score.",
 		"seasonality": "Cochez si les fruits et légumes sont de saison pour obtenir un bonus environnemental.",
 		"origin": "Origine géographique de l'ingrédient, utilisée pour évaluer l'impact du transport.",
@@ -142,7 +204,6 @@
 	},
 	"recipes": {
 		"quiche": {
-			"name": "Quiche lorraine",
 			"content": "200g de pâte brisée\n200g de lardons\n3 œufs\n200ml de crème fraîche\n150ml de lait\n100g d'emmental râpé"
 		},
 		"apple_pie": {
@@ -150,7 +211,6 @@
 			"content": "1 pâte feuilletée\n4 pommes\n50g de sucre\n30g de beurre"
 		},
 		"ratatouille": {
-			"name": "Ratatouille",
 			"content": "500g de tomates\n300g de courgettes\n300g d'aubergines\n200g de poivrons\n100g d'oignons\n30ml d'huile d'olive"
 		}
 	}

@@ -280,6 +280,13 @@ def build_origin_obj(origin_id: str, label: str | None = None) -> types.Taxonomy
     return types.TaxonomyItem(id=origin_id, label=label or origin_id, is_in_taxonomy=True)
 
 
+def build_codified_ingredient(
+    taxonomy_id: str, label: str | None = None
+) -> types.CodifiedIngredient:
+    """Build a ``CodifiedIngredient`` (an ingredient's "environment match")."""
+    return types.CodifiedIngredient(id=taxonomy_id, label=label or taxonomy_id, is_in_taxonomy=True)
+
+
 def build_ingredient_obj(
     id_: str,
     name: str,
@@ -292,11 +299,11 @@ def build_ingredient_obj(
 ) -> types.RecipeIngredientInput:
     """Build a ``RecipeIngredientInput`` with a codified ingredient.
 
-    When ``taxonomy_id`` is ``None``, the codified ingredient is a free-text
-    entry (``id=None``, ``is_in_taxonomy=False``).
+    When ``taxonomy_id`` is ``None``, the ingredient has no match
+    (``codified_ingredient=None``).
 
-    :param taxonomy_id: taxonomy id of the codified ingredient, or ``None`` for
-        a free-text entry
+    :param taxonomy_id: taxonomy id of the codified ingredient, or ``None`` when
+        the ingredient is not matched
     :param origin: optional origin taxonomy id (e.g. ``"en:france"``)
     :param is_fresh_plant: whether the ingredient is a fresh fruit/vegetable
     :param is_in_season: whether the ingredient is in season (only meaningful
@@ -306,10 +313,8 @@ def build_ingredient_obj(
         id=id_,
         name=name,
         weight=weight,
-        codified_ingredient=types.TaxonomyItem(
-            id=taxonomy_id,
-            label=name,
-            is_in_taxonomy=taxonomy_id is not None,
+        codified_ingredient=(
+            build_codified_ingredient(taxonomy_id, name) if taxonomy_id is not None else None
         ),
         labels=[build_label_obj(lid) for lid in (labels or [])],
         is_fresh_plant=is_fresh_plant,

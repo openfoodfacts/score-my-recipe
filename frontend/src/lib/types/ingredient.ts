@@ -31,10 +31,18 @@ export type Label = TaxonomyItem;
  */
 export type Origin = TaxonomyItem;
 
+export interface CodifiedIngredient extends TaxonomyItem {
+	id: string;
+	isInTaxonomy: boolean;
+}
+
 /**
  * Represents a codified ingredient from taxonomy
+ *
+ * @deprecated Kept as an alias for readability at call sites; prefer
+ * `CodifiedIngredient`.
  */
-export type IngredientType = TaxonomyItem;
+export type IngredientType = CodifiedIngredient;
 
 /**
  * An ingredient suggestion returned by the autocomplete API (`/v1/ingredients`),
@@ -58,7 +66,10 @@ export interface IngredientSuggestion extends TaxonomyItem {
 export interface Ingredient {
 	/** Unique identifier for the ingredient */
 	id: string;
-	/** Display name of the ingredient */
+	/**
+	 * The recipe's own wording for this ingredient (free text)
+	 * Independent from `codifiedIngredient` (user is in charge of having them match)
+	 */
 	name: string;
 	/** Weight in grams (frozen from the parser's quantity_g; read-only in the UI) */
 	weight: number | null;
@@ -66,8 +77,12 @@ export interface Ingredient {
 	quantityValue: number | null;
 	/** Unit of the quantity, as a TaxonomyItem (a real unit, a free-text entry, or the 'item' sentinel) */
 	quantityUnit: TaxonomyItem | null;
-	/** Codified ingredient from taxonomy */
-	codifiedIngredient: IngredientType | null;
+	/**
+	 * The taxonomy ingredient the score is computed against.
+	 * `null` means "no match yet": the user has to resolve it.
+	 * Only real taxonomy suggestions may be stored here.
+	 */
+	codifiedIngredient: CodifiedIngredient | null;
 	/** List of labels (e.g., organic, fair-trade) */
 	labels: Label[];
 	/** Whether the ingredient is a fresh fruit or vegetable (gates `isInSeason`) */

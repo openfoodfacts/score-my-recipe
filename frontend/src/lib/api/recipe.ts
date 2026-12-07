@@ -15,6 +15,18 @@ import type { IngredientsList } from '$lib/types/ingredientsList';
 /** Response schema for the `parse_text` endpoint, generated from the OpenAPI schema. */
 export type RecipeParseResponse = components['schemas']['RecipeParseResponse'];
 
+/** Response schema for the `parse_csv` endpoint, including its detection report. */
+export type RecipeParseCsvResponse = components['schemas']['RecipeParseCsvResponse'];
+
+/** Detection report returned by the `parse_csv` endpoint. */
+export type CsvDetection = components['schemas']['CsvDetection'];
+
+/** One column detected by the `parse_csv` endpoint. */
+export type CsvColumn = components['schemas']['CsvColumn'];
+
+/** Role inferred for a pasted spreadsheet column. */
+export type CsvColumnRole = components['schemas']['CsvColumnRole'];
+
 /** Single ingredient schema from the `parse_text` endpoint. */
 export type RecipeIngredient = components['schemas']['RecipeIngredient'];
 
@@ -59,6 +71,58 @@ export async function parseRecipeText(text: string, lang: string): Promise<Recip
 }
 
 /**
+ * Extract a user-facing error message from a failed API response.
+ *
+ * The backend returns translated `detail` strings for `parse_csv` errors.
+ * Falling back to the HTTP status keeps unexpected responses understandable.
+ *
+ * @param response - The non-ok response.
+ * @returns The detail string when present, otherwise a status summary.
+ */
+async function getErrorDetail(response: Response): Promise<string> {
+	try {
+		const data = (await response.json()) as { detail?: unknown };
+		if (typeof data.detail === 'string') {
+			return data.detail;
+		}
+	} catch {
+		// Not a JSON body: fall through to the status summary.
+	}
+	return `Error ${response.status}: ${response.statusText}`;
+}
+
+/**
+ * Parse a recipe pasted from a spreadsheet.
+ *
+ * The backend detects the separator, header row and column roles from the raw
+ * pasted text; the response contains the same ingredients as `parse_text`
+ * plus a detection report and non-fatal warnings.
+ *
+ * @param text - The raw spreadsheet clipboard text.
+ * @param lang - The language code of the recipe (e.g. `"fr"`).
+ * @returns The parsed ingredients and detection report.
+ * @throws {Error} With the backend's translated detail when detection fails.
+ */
+export async function parseRecipeCsv(
+	text: string,
+	lang: string,
+	signal?: AbortSignal
+): Promise<RecipeParseCsvResponse> {
+	const response = await fetch(`${API_BASE_URL}/v1/parse_csv`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ text, lang }),
+		signal
+	});
+
+	if (!response.ok) {
+		throw new Error(await getErrorDetail(response));
+	}
+
+	return (await response.json()) as RecipeParseCsvResponse;
+}
+
+/**
  * Convert a single API `RecipeIngredient` into the frontend `Ingredient` shape
  * used by the recipe editor.
  *
@@ -66,11 +130,16 @@ export async function parseRecipeText(text: string, lang: string): Promise<Recip
  * @returns An `Ingredient` ready to be displayed in an `IngredientLine`.
  */
 export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingredient {
-	const taxonomyItem: IngredientType = {
-		id: apiIngredient.taxonomy_id ?? apiIngredient.codified_ingredient,
-		label: apiIngredient.codified_ingredient,
-		isInTaxonomy: apiIngredient.is_in_taxonomy
-	};
+	// The backend already distinguishes the recipe's wording (`name`) from the
+	// taxonomy node it matched (`codified_ingredient`, null when unmatched):
+	// keep both as-is, never synthesize a match from the name.
+	const codifiedIngredient: IngredientType | null = apiIngredient.codified_ingredient
+		? {
+				id: apiIngredient.codified_ingredient.id,
+				label: apiIngredient.codified_ingredient.label,
+				isInTaxonomy: true
+			}
+		: null;
 
 	// Pre-fill origin from the parsed text (e.g. "en:france").
 	const origin: TaxonomyItem | null = apiIngredient.origins ?? null;
@@ -79,11 +148,11 @@ export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingr
 
 	return {
 		id: generateIngredientId(),
-		name: apiIngredient.codified_ingredient,
+		name: apiIngredient.name,
 		weight: apiIngredient.quantity_g ?? null,
 		quantityValue: apiIngredient.quantity_value ?? null,
 		quantityUnit: apiIngredient.quantity_unit ?? null,
-		codifiedIngredient: taxonomyItem,
+		codifiedIngredient,
 		labels,
 		origin,
 		isFreshPlant: apiIngredient.is_fresh_plant ?? false,
@@ -108,22 +177,21 @@ export function apiIngredientsToIngredients(apiIngredients: RecipeIngredient[]):
  * The API requires a non-null `weight` (in grams); ingredients without a
  * weight are sent with a weight of 0 so the backend can flag them as missing.
  *
+ * An ingredient without a match is sent with `codifiedIngredient: null`; the
+ * backend then reports it as not accounted for, instead of us inventing a
+ * free-text match from its name.
+ *
  * @param ingredient - The frontend ingredient to convert.
  * @returns The ingredient payload ready to be sent to the backend.
  */
 export function ingredientToGreenScoreInput(
 	ingredient: Ingredient
 ): components['schemas']['RecipeIngredientInput'] {
-	const codifiedIngredient: IngredientType = ingredient.codifiedIngredient ?? {
-		id: ingredient.name,
-		label: ingredient.name,
-		isInTaxonomy: false
-	};
 	return {
 		id: ingredient.id,
 		name: ingredient.name,
 		weight: ingredient.weight ?? 0,
-		codifiedIngredient,
+		codifiedIngredient: ingredient.codifiedIngredient,
 		labels: ingredient.labels,
 		isFreshPlant: ingredient.isFreshPlant,
 		isInSeason: ingredient.isInSeason,

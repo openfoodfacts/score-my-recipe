@@ -1,7 +1,15 @@
 import functools
+from enum import StrEnum
 from typing import Annotated, Any, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 from pydantic.alias_generators import to_camel
 from pydantic_core import ValidationError
 from pydantic_async_validation import AsyncValidationModelMixin, async_field_validator
@@ -152,6 +160,25 @@ class TaxonomyItem(CamelModel):
         return self
 
 
+class CodifiedIngredient(TaxonomyItem):
+    """An ingredient matched to a taxonomy node ("environment match").
+
+    Unlike the generic :class:`TaxonomyItem` (which may describe a free-text
+    label or origin), a codified ingredient always designates a real taxonomy
+    node: "no match" is expressed by the enclosing field being ``None``,
+    never by a free-text item.
+    """
+
+    id: Annotated[str, Field(description="Taxonomy id of the matched ingredient")]
+
+    @model_validator(mode="after")
+    def _enforce_in_taxonomy(self) -> "CodifiedIngredient":
+        """A matched ingredient must be flagged as coming from the taxonomy."""
+        if not self.is_in_taxonomy:
+            raise ValueError("is_in_taxonomy must be true for a codified ingredient")
+        return self
+
+
 class OFFIngredient(BaseModel):
     """Ingredient model for Open Food Facts API"""
 
@@ -175,15 +202,23 @@ class OFFIngredient(BaseModel):
 
 
 class RecipeIngredient(BaseModel):
-    """Ingredient model for Score My Recipe API"""
+    """Ingredient model for Score My Recipe API.
+
+    It keeps the user's own wording (``name``, free text)
+    separate from the taxonomy ingredient scoring is based on
+    (``codified_ingredient``, the "environment match").
+    """
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
                 {
-                    "taxonomy_id": "en:apple",
-                    "is_in_taxonomy": True,
-                    "codified_ingredient": "apple",
+                    "name": "apple",
+                    "codified_ingredient": {
+                        "id": "en:apple",
+                        "label": "Apple",
+                        "isInTaxonomy": True,
+                    },
                     "quantity_g": 150.0,
                     "origins": {"id": "en:france", "label": "France", "isInTaxonomy": True},
                     "labels": [{"id": "en:organic", "label": "Organic", "isInTaxonomy": True}],
@@ -194,9 +229,14 @@ class RecipeIngredient(BaseModel):
         }
     )
 
-    taxonomy_id: Annotated[Optional[str], Field(description="Taxonomy id of the ingredient")] = None
-    is_in_taxonomy: Annotated[bool, Field(description="Whether the ingredient is in the taxonomy")]
-    codified_ingredient: Annotated[str, Field(description="Codified ingredient name")]
+    name: Annotated[
+        str,
+        Field(description="Ingredient name as written in the recipe (free text)"),
+    ]
+    codified_ingredient: Annotated[
+        Optional[CodifiedIngredient],
+        Field(description="Matched taxonomy ingredient, null when nothing matched"),
+    ] = None
     quantity_g: Annotated[Optional[float], Field(description="Quantity in grams")] = None
     origins: Annotated[Optional[TaxonomyItem], Field(description="Origins of the ingredient")] = (
         None
@@ -244,15 +284,21 @@ class RecipeParseResponse(BaseModel):
                 {
                     "ingredients": [
                         {
-                            "taxonomy_id": "en:apple",
-                            "is_in_taxonomy": True,
-                            "codified_ingredient": "apple",
+                            "name": "apple",
+                            "codified_ingredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
                             "quantity_g": 150.0,
                         },
                         {
-                            "taxonomy_id": "en:wheat-flour",
-                            "is_in_taxonomy": True,
-                            "codified_ingredient": "wheat flour",
+                            "name": "wheat flour",
+                            "codified_ingredient": {
+                                "id": "en:wheat-flour",
+                                "label": "Wheat flour",
+                                "isInTaxonomy": True,
+                            },
                             "quantity_g": 200.0,
                         },
                     ]
@@ -317,6 +363,146 @@ class RecipeParseRequest(LangRequest):
     )
 
     text: str
+
+
+class CsvColumnRole(StrEnum):
+    """Role inferred for a pasted spreadsheet column."""
+
+    INGREDIENT = "ingredient"
+    QUANTITY = "quantity"
+    UNIT = "unit"
+    ORIGIN = "origin"
+    LABELS = "labels"
+
+
+class CsvColumn(BaseModel):
+    """One column detected in pasted spreadsheet data."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"index": 0, "header": "Ingredient", "role": "ingredient", "confidence": 0.9},
+                {"index": 1, "header": "Qty", "role": "quantity", "confidence": 1.0},
+                {"index": 2, "header": None, "role": None, "confidence": None},
+            ]
+        }
+    )
+
+    index: Annotated[int, Field(description="Zero-based column index")]
+    header: Annotated[
+        Optional[str],
+        Field(description="Header cell value, null when the table has no header"),
+    ] = None
+    role: Annotated[
+        Optional[CsvColumnRole],
+        Field(description="Detected role, null when the column was left unassigned"),
+    ] = None
+    confidence: Annotated[
+        Optional[float],
+        Field(
+            ge=0,
+            le=1,
+            description="Fraction of sampled values matching the detected role",
+        ),
+    ] = None
+
+
+class CsvDetection(BaseModel):
+    """Detection report returned alongside parsed CSV ingredients."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "separator": "\t",
+                    "has_header": True,
+                    "row_count": 12,
+                    "sample_size": 10,
+                    "columns": [
+                        {
+                            "index": 0,
+                            "header": "Ingredient",
+                            "role": "ingredient",
+                            "confidence": 0.9,
+                        }
+                    ],
+                    "warnings": [],
+                }
+            ]
+        }
+    )
+
+    separator: Annotated[str, Field(description="Detected column separator character")]
+    has_header: Annotated[
+        bool, Field(description="Whether the first non-empty row was treated as a header")
+    ]
+    row_count: Annotated[int, Field(description="Number of non-empty data rows")]
+    sample_size: Annotated[
+        int, Field(description="Number of valid data rows used to detect column roles")
+    ]
+    columns: Annotated[list[CsvColumn], Field(description="Detected columns, in order")]
+    warnings: Annotated[
+        list[Note],
+        Field(description="Non-fatal detection warnings, translated in the request language"),
+    ] = []
+
+
+class RecipeParseCsvResponse(RecipeParseResponse):
+    """Response model for the parse_csv endpoint."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "ingredients": [
+                        {
+                            "name": "apple",
+                            "codified_ingredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
+                            "quantity_g": 150.0,
+                        }
+                    ],
+                    "detection": {
+                        "separator": "\t",
+                        "has_header": True,
+                        "row_count": 1,
+                        "sample_size": 1,
+                        "columns": [
+                            {
+                                "index": 0,
+                                "header": "Ingredient",
+                                "role": "ingredient",
+                                "confidence": 1.0,
+                            }
+                        ],
+                        "warnings": [],
+                    },
+                }
+            ]
+        }
+    )
+
+    detection: Annotated[CsvDetection, Field(description="CSV detection report")]
+
+
+class RecipeParseCsvRequest(LangRequest):
+    """Request model for parse_csv endpoint."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "lang": "en",
+                    "text": "Ingredient\tQuantity\tUnit\napple\t150\tg\nflour\t200\tg",
+                }
+            ]
+        }
+    )
+
+    text: Annotated[str, Field(description="Pasted spreadsheet data")]
 
 
 class OriginsResponse(BaseModel):
@@ -638,12 +824,14 @@ class RecipeIngredientInput(CamelModel):
 
     # TODO: decide if we keep id and name
     id: Annotated[str, Field(description="Unique identifier for the ingredient")]
-    name: Annotated[str, Field(description="Display name of the ingredient")]
+    name: Annotated[str, Field(description="Ingredient name as written in the recipe (free text)")]
     weight: Annotated[float, Field(description="Weight in grams")]
     codified_ingredient: Annotated[
-        TaxonomyItem,
-        Field(description="Codified ingredient"),
-    ]
+        Optional[CodifiedIngredient],
+        Field(
+            description="Matched taxonomy ingredient used for scoring, null when nothing matched"
+        ),
+    ] = None
     labels: Annotated[
         list[TaxonomyItem], Field(description="Labels / certifications (organic, fair-trade...)")
     ] = []
@@ -656,7 +844,30 @@ class RecipeIngredientInput(CamelModel):
     ] = None
 
 
-RecipeInput = list[RecipeIngredientInput]
+def validate_unique_ingredient_ids(
+    ingredients: list[RecipeIngredientInput],
+) -> list[RecipeIngredientInput]:
+    """Ensure that ingredient ids are unique within a recipe.
+
+    Ingredient ids are the key used to correlate per-ingredient results
+    (``missingIngredientIds``, ``ingredientsNotes``...) back to the input rows,
+    so a duplicate id would silently conflate two distinct ingredients.
+    """
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for ingredient in ingredients:
+        if ingredient.id in seen and ingredient.id not in duplicates:
+            duplicates.append(ingredient.id)
+        seen.add(ingredient.id)
+    if duplicates:
+        raise ValueError(f"Duplicate ingredient ids: {', '.join(duplicates)}")
+    return ingredients
+
+
+RecipeInput = Annotated[
+    list[RecipeIngredientInput],
+    AfterValidator(validate_unique_ingredient_ids),
+]
 
 
 class GreenScoreRequest(CamelModel):
@@ -759,8 +970,8 @@ class GreenScoreRequest(CamelModel):
 class IngredientAgribalyse(CamelModel):
     """Per-ingredient result of the green-score computation.
 
-    For now only the Agribalyse lookup result is returned; the actual score
-    fields will be added later.
+    Agribalyse row it resolved to,
+    so any API client can show which match backed the score.
     """
 
     model_config = ConfigDict(
@@ -768,7 +979,12 @@ class IngredientAgribalyse(CamelModel):
             "examples": [
                 {
                     "id": "i1",
-                    "name": "apple",
+                    "name": "my grandma's apples",
+                    "codifiedIngredient": {
+                        "id": "en:apple",
+                        "label": "Apple",
+                        "isInTaxonomy": True,
+                    },
                     "matchedCode": "10001",
                     "codeSource": "agribalyse_food_code",
                     "agribalyse": {
@@ -783,7 +999,11 @@ class IngredientAgribalyse(CamelModel):
     )
 
     id: Annotated[str, Field(description="The frontend ingredient id")]
-    name: Annotated[str, Field(description="The ingredient display name")]
+    name: Annotated[str, Field(description="The ingredient name as written in the recipe")]
+    codified_ingredient: Annotated[
+        Optional[CodifiedIngredient],
+        Field(description="The taxonomy ingredient this row was scored against, null if none"),
+    ] = None
     matched_code: Annotated[
         Optional[str], Field(description="The code used to find the Agribalyse row, null if none")
     ] = None
@@ -807,6 +1027,19 @@ class GreenScoreResponse(CamelModel):
                     "numericScore": 76.38,
                     "letterGrade": "A",
                     "missingIngredientIds": [],
+                    "ingredients": [
+                        {
+                            "id": "i1",
+                            "name": "my grandma's apples",
+                            "codifiedIngredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
+                            "matchedCode": "10001",
+                            "codeSource": "agribalyse_food_code",
+                        }
+                    ],
                 }
             ]
         }
@@ -875,6 +1108,16 @@ class GreenScoreResponse(CamelModel):
             "null if no ingredients have a score"
         ),
     ] = None
+    ingredients: Annotated[
+        list[IngredientAgribalyse],
+        Field(
+            default_factory=list,
+            description="Per-ingredient results, "
+            "echoing the user's ingredient name, "
+            "the taxonomy ingredient scored "
+            "and the Agribalyse row it resolved to.",
+        ),
+    ]
 
 
 class ConvertQuantityRequest(BaseModel):

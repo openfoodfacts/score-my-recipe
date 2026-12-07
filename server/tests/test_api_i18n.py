@@ -78,8 +78,10 @@ def test_translate_ingredients_notes_passes_none_through():
 def test_translate_ingredients_translates_parsed_ingredient_notes():
     """Parsed ingredients get their notes translated in place."""
     ingredient = types.RecipeIngredient(
-        is_in_taxonomy=True,
-        codified_ingredient="apple",
+        name="apple",
+        codified_ingredient=types.CodifiedIngredient(
+            id="en:apple", label="Apple", is_in_taxonomy=True
+        ),
         notes=[types.Note(id="notes.epi.no_origin")],
     )
     api_i18n.translate_ingredients([ingredient], "fr")
@@ -96,6 +98,7 @@ def test_translate_green_score_translates_recipe_and_ingredient_notes():
         ingredients_notes={
             "i1": [types.Note(id="notes.epi.not_found", params={"origin": "en:france"})]
         },
+        ingredients=[],
     )
     result = api_i18n.translate_green_score(response, "fr")
 
@@ -110,7 +113,7 @@ def test_translate_green_score_translates_recipe_and_ingredient_notes():
 
 def test_translate_green_score_keeps_none_note_fields():
     """A response without notes (no scorable ingredient) keeps null note fields."""
-    response = types.GreenScoreResponse()
+    response = types.GreenScoreResponse(ingredients=[])
     result = api_i18n.translate_green_score(response, "fr")
 
     assert result.notes is None
