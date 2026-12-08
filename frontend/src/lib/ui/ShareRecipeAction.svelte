@@ -45,7 +45,7 @@
 	let open = $state(false);
 
 	/** Readonly link shown in the panel, built lazily when the panel opens. */
-	let shareUrl = $state('');
+	let shareUrl = $derived(open ? currentShareUrl() : null);
 
 	// --- Toast state -------------------------------------------------------
 	let toast = $state<{ message: string; type: 'success' | 'warning' } | null>(null);
@@ -74,7 +74,6 @@
 	/** Open/close the explanation panel, rebuilding the link on open. */
 	function togglePanel() {
 		open = !open;
-		if (open) shareUrl = currentShareUrl();
 	}
 
 	/**
