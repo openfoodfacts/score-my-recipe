@@ -75,7 +75,7 @@
 <dialog
 	bind:this={dialogEl}
 	class="modal"
-	aria-labelledby="save-recipe-dialog-title"
+	aria-labelledby={'save-recipe-dialog-title' + idSuffix}
 	onclose={oncancel}
 	onclick={handleBackdropClick}
 >
