@@ -324,6 +324,9 @@
 
 	<!-- Grams (non-editable display, converted via the API for non-gram units) -->
 	<div class="flex flex-col {cellClasses}" data-cell="grams">
+		<!-- Caption (mobile only): the shared header takes over from `lg` up, so
+		     its error styling is only meaningful here. The status icon is rendered
+		     once, outside the caption, to stay visible at every viewport. -->
 		<FieldLabel
 			text={$_('recipe.grams', { default: 'Grams' })}
 			help={$_('helpers.grams', {
@@ -334,60 +337,59 @@
 			helpLabel={$_('helpers.more_info', { default: 'More information' })}
 			error={quantityState.convertError || (!quantityState.isConverting && isZeroWeight)}
 			class="lg:hidden"
-		>
-			{#snippet icon()}
-				{#if quantityState.convertError}
-					<span class="sr-only">
-						{$_('recipe.ingredient_conversion_error', { default: 'Conversion error' })}
-					</span>
-					<HelperTooltip
-						tip={$_('recipe.ingredient_conversion_error_tooltip', {
-							default:
-								'The quantity could not be converted to grams for this unit. ' +
-								'Try a different unit or quantity.'
-						})}
-						ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-					>
-						{#snippet icon()}
-							<IconMdiAlertOutline
-								class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
-								aria-hidden="true"
-							/>
-						{/snippet}
-					</HelperTooltip>
-				{:else if !quantityState.isConverting && isZeroWeight}
-					<span class="sr-only">
-						{$_('recipe.ingredient_zero_quantity', { default: 'Zero quantity' })}
-					</span>
-					<HelperTooltip
-						tip={$_('recipe.ingredient_zero_quantity_tooltip', {
-							default:
-								"This ingredient's quantity is 0g, so it cannot be taken into account in the calculation."
-						})}
-						ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-					>
-						{#snippet icon()}
-							<IconMdiAlertOutline
-								class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
-								aria-hidden="true"
-							/>
-						{/snippet}
-					</HelperTooltip>
-				{/if}
-			{/snippet}
-		</FieldLabel>
-		<div
-			id="ingredient-grams-{ingredient.id}"
-			class="flex h-10 w-full items-center text-sm {quantityState.convertError
-				? 'text-error'
-				: !quantityState.isConverting && isZeroWeight
+		/>
+		<div class="flex h-10 w-full items-center gap-1.5">
+			<div
+				id="ingredient-grams-{ingredient.id}"
+				class="text-sm {quantityState.convertError || (!quantityState.isConverting && isZeroWeight)
 					? 'text-error'
 					: 'text-base-content/70'}"
-		>
-			{#if quantityState.isConverting}
-				<span class="loading loading-spinner loading-sm"></span>
-			{:else}
-				{ingredient.weight ?? 0}
+			>
+				{#if quantityState.isConverting}
+					<span class="loading loading-spinner loading-sm"></span>
+				{:else}
+					{ingredient.weight ?? 0}
+				{/if}
+			</div>
+			{#if quantityState.convertError}
+				<span class="sr-only">
+					{$_('recipe.ingredient_conversion_error', { default: 'Conversion error' })}
+				</span>
+				<HelperTooltip
+					tip={$_('recipe.ingredient_conversion_error_tooltip', {
+						default:
+							'The quantity could not be converted to grams for this unit. ' +
+							'Try a different unit or quantity.'
+					})}
+					ariaLabel={$_('recipe.ingredient_conversion_error', {
+						default: 'Conversion error'
+					})}
+				>
+					{#snippet icon()}
+						<IconMdiAlertOutline
+							class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
+							aria-hidden="true"
+						/>
+					{/snippet}
+				</HelperTooltip>
+			{:else if !quantityState.isConverting && isZeroWeight}
+				<span class="sr-only">
+					{$_('recipe.ingredient_zero_quantity', { default: 'Zero quantity' })}
+				</span>
+				<HelperTooltip
+					tip={$_('recipe.ingredient_zero_quantity_tooltip', {
+						default:
+							"This ingredient's quantity is 0g, so it cannot be taken into account in the calculation."
+					})}
+					ariaLabel={$_('recipe.ingredient_zero_quantity', { default: 'Zero quantity' })}
+				>
+					{#snippet icon()}
+						<IconMdiAlertOutline
+							class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
+							aria-hidden="true"
+						/>
+					{/snippet}
+				</HelperTooltip>
 			{/if}
 		</div>
 	</div>
