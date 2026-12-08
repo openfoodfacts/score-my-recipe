@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
 	import GreenScore from '$lib/ui/GreenScore.svelte';
-	import canteenManagerImg from '$lib/assets/illustrations/canteen-recipe-manager.svg';
+	import canteenManagerImg from '$lib/assets/illustrations/canteen-recipe-manager-woman.svg';
 	import schoolMenuImg from '$lib/assets/illustrations/school-canteen-menu.svg';
 </script>
 

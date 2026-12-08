@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 648 368" fill="none" role="img" aria-label="Canteen chef and recipe manager viewing a Green-Score A on a kitchen screen">
-  <!-- Warm Collective Kitchen Backdrop -->
   <rect x="16" y="16" width="648" height="368" rx="32" fill="#F6F3F0"/>
 
   <!-- Kitchen Wall Shelf & Utensil Rail on Left -->
   <g transform="translate(44, 42)">
-    <!-- Pantry items on shelf -->
     <g transform="translate(8, -12.2) scale(0.24)">
       <g>
 <path d="M13.6422 48.2627C13.6422 48.2627 34.803 17.6538 63.9219 15.0966C93.0407 12.5395 111.954 29.2 127.637 29.0966C143.32 28.9933 148.229 25.0413 162.259 28.8642C176.289 32.6871 181.224 48.2627 181.224 48.2627H13.6422Z" fill="white" />
@@ -27,38 +25,18 @@
     <rect x="116" y="8" width="24" height="8" rx="4" fill="#341100"/>
     <rect x="118" y="24" width="20" height="14" rx="4" fill="#FFFFFF"/>
 
-    <!-- Shelf bar -->
     <rect x="0" y="50" width="162" height="10" rx="5" fill="#A08D84"/>
-
-    <!-- Hanging Utensil Rail below shelf -->
     <rect x="10" y="74" width="142" height="5" rx="2.5" fill="#52443D"/>
-    <!-- Ladle -->
     <rect x="34" y="76" width="4" height="38" rx="2" fill="#606362"/>
     <path d="M 24,112 H 48 C 48,124 24,124 24,112 Z" fill="#606362"/>
-    <!-- Slotted spatula -->
     <rect x="78" y="76" width="4" height="32" rx="2" fill="#606362"/>
     <rect x="71" y="106" width="18" height="16" rx="4" fill="#606362"/>
-    <!-- Whisk -->
     <rect x="120" y="76" width="4" height="26" rx="2" fill="#606362"/>
     <ellipse cx="122" cy="112" rx="9" ry="13" stroke="#606362" stroke-width="3" fill="none"/>
   </g>
-
-  <!-- Center: Official OFF Character Styled as Collective Catering Chef / Recipe Manager -->
+  
+  <!-- Center: Official OFF Chef / Recipe Manager -->
   <g transform="translate(240, 68) scale(1.26)">
-    <!-- Sculpted Pleated Chef Toque sitting naturally above parted hair -->
-    <g transform="translate(14, -24)">
-      <circle cx="16" cy="16" r="14" fill="#FFFFFF"/>
-      <circle cx="32" cy="12" r="17" fill="#FFFFFF"/>
-      <circle cx="48" cy="16" r="14" fill="#FFFFFF"/>
-      <rect x="12" y="18" width="40" height="16" rx="4" fill="#FFFFFF"/>
-      <!-- Subtle toque pleats -->
-      <rect x="22" y="18" width="2.5" height="12" rx="1.2" fill="#EDE0DB"/>
-      <rect x="31" y="16" width="2.5" height="14" rx="1.2" fill="#EDE0DB"/>
-      <rect x="40" y="18" width="2.5" height="12" rx="1.2" fill="#EDE0DB"/>
-      <rect x="12" y="29" width="40" height="5" rx="2" fill="#E2E2E2"/>
-    </g>
-
-    <!-- Official OFF Character Vector Paths -->
     <g>
 <path d="M54.1 231.88C53.35 231.88 52.64 231.57 52.12 231.03C51.59 230.49 51.31 229.78 51.32 229.03L51.4 221.22C51.4 220.47 52.02 219.87 52.77 219.87C54.5 220.55 56.31 220.89 58.15 220.89C59.71 220.89 61.35 220.64 63.01 220.16C63.24 220.09 63.47 220.06 63.7 220.06C64.1 220.06 64.47 220.17 64.76 220.37C64.85 220.43 64.94 220.5 65.02 220.58L74.41 227.31C74.68 227.51 74.91 227.76 75.07 228.06L75.47 228.81C75.85 229.51 75.83 230.33 75.43 231.01C75.02 231.69 74.31 232.1 73.52 232.1L54.1 231.9V231.88Z" fill="black" />
 <path d="M57.88 222.42C55.95 222.4 54.6 222.14 53.65 221.62C52.47 220.97 51.91 219.9 51.93 218.36L52 211.36C52.03 208.09 54.73 205.42 58 205.42C59.67 205.44 61.16 206.08 62.29 207.22C63.41 208.37 64.02 209.88 64 211.48L63.93 218.48C63.89 221.97 60.81 222.42 58.13 222.42H57.89H57.88Z" fill="#D6B59D" />
@@ -89,43 +67,52 @@
 <path d="M38.67 53.87C34.9 53.84 30.57 54.69 25.98 56L27.77 68.31C27.82 68.67 28.08 68.97 28.43 69.07L35.1 70.98L30.7 72.46C30.13 72.65 29.89 73.32 30.21 73.83L46.51 99.81L38.66 53.86L38.67 53.87Z" fill="white" />
 </g>
 
+    
+    <!-- Fitted Chef Toque Blanche (pure OFF flat vector style, worn over upper hair crown) -->
+    <g>
+      <!-- Outer toque silhouette in warm stone (#D6CEC6) creating a clean 1.5px flat rim against the #F6F3F0 wall -->
+      <path d="M 22.8,11.8 L 22.2,1.5 C 12.2,-1 11.5,-15.5 22.5,-20 C 26.5,-29.5 37.5,-32.5 46.2,-30.8 C 54.9,-32.5 65.9,-29.5 69.9,-20 C 80.9,-15.5 80.2,-1 70.2,1.5 L 69.6,11.8 Q 46.2,8.6 22.8,11.8 Z"
+            fill="#D5CCC3"/>
+      <!-- Crisp white puffy crown -->
+      <path d="M 23.8,2.2 C 14.2,0 13.6,-14 23.8,-18.4 C 27.5,-27.4 38,-30.4 46.2,-28.8 C 54.4,-30.4 64.9,-27.4 68.6,-18.4 C 78.8,-14 78.2,0 68.6,2.2 Z"
+            fill="#FFFFFF"/>
+      <!-- Flat 2D right-side shade block -->
+      <path d="M 54,-28.8 C 60.8,-27.6 66.2,-23.8 68.6,-18.4 C 78.8,-14 78.2,0 68.6,2.2 H 58.5 C 64.5,-4 63.8,-18 54,-28.8 Z"
+            fill="#EFEAE4"/>
+      <!-- Clean vertical flat pleats -->
+      <rect x="34.5" y="-18" width="2.2" height="18" rx="1.1" transform="rotate(-4 35.6 -9)" fill="#DDD5CC"/>
+      <rect x="45.1" y="-21" width="2.2" height="21" rx="1.1" fill="#DDD5CC"/>
+      <rect x="55.7" y="-18" width="2.2" height="18" rx="1.1" transform="rotate(4 56.8 -9)" fill="#DDD5CC"/>
+      <!-- Snug fitted toque headband wrapping over the crown -->
+      <path d="M 24.1,1.8 Q 46.2,-0.8 68.3,1.8 L 67.9,10.2 Q 46.2,7.2 24.5,10.2 Z"
+            fill="#FFFFFF"/>
+      <path d="M 24.3,7.6 Q 46.2,4.8 68.1,7.6 L 67.9,10.2 Q 46.2,7.2 24.5,10.2 Z"
+            fill="#E5DDD5"/>
+    </g>
 
-    <!-- Green Chef Bib Apron & Pocket worn over the white chef coat -->
+    <!-- Green Chef Bib Apron & Pocket -->
     <path d="M 25,84 C 25,80 28,78 32,78 H 60 C 64,78 67,80 67,84 L 70,164 H 22 Z" fill="#009A49"/>
-    <!-- Apron neck loop straps -->
     <path d="M 33,56 L 31,80 M 59,56 L 61,80" stroke="#009A49" stroke-width="4.5" stroke-linecap="round"/>
-    <!-- Front pocket + wooden tasting spoon tucked in -->
     <rect x="34" y="106" width="24" height="20" rx="5" fill="#00641E"/>
   </g>
-
+  
   <!-- Right: Stand-Mounted Canteen Recipe Management Display with Official Green-Score A -->
   <g transform="translate(402, 86)">
-    <!-- Stand neck & base on counter -->
     <rect x="96" y="156" width="28" height="32" fill="#52443D"/>
     <rect x="70" y="182" width="80" height="10" rx="5" fill="#341100"/>
-
-    <!-- Tablet / Monitor Bezel -->
     <rect width="224" height="162" rx="20" fill="#201A17"/>
     <rect x="10" y="10" width="204" height="142" rx="13" fill="#E1F3FE"/>
-
-    <!-- Screen top bar (Canteen menu manager UI) -->
     <rect x="22" y="22" width="96" height="12" rx="6" fill="#341100"/>
     <rect x="164" y="22" width="38" height="12" rx="6" fill="#009A49"/>
-
-    <!-- Ingredient rows on screen -->
     <rect x="22" y="46" width="88" height="20" rx="6" fill="#FFFFFF"/>
     <circle cx="33" cy="56" r="5" fill="#F03214"/>
     <rect x="44" y="53" width="54" height="6" rx="3" fill="#52443D"/>
-
     <rect x="22" y="72" width="88" height="20" rx="6" fill="#FFFFFF"/>
     <circle cx="33" cy="82" r="5" fill="#009A49"/>
     <rect x="44" y="79" width="46" height="6" rx="3" fill="#52443D"/>
-
     <rect x="22" y="98" width="88" height="20" rx="6" fill="#FFFFFF"/>
     <circle cx="33" cy="108" r="5" fill="#FF8714"/>
     <rect x="44" y="105" width="50" height="6" rx="3" fill="#52443D"/>
-
-    <!-- Exact Official Vertical Green-Score A Card inside screen! -->
     <g transform="translate(-142, -135) scale(0.88)">
       <path d="M343.029 201.777H306.652C301.891 201.777 298.031 205.641 298.031 210.408V281.735C298.031 286.502 301.891 290.367 306.652 290.367H343.029C347.79 290.367 351.65 286.502 351.65 281.735V210.408C351.65 205.641 347.79 201.777 343.029 201.777Z" fill="white"/>
 <path d="M306.652 201.777H343.029C347.79 201.777 351.65 205.641 351.65 210.408V281.735C351.65 286.502 347.79 290.367 343.029 290.367H306.652C301.891 290.367 298.031 286.502 298.031 281.735V210.408C298.031 205.641 301.891 201.777 306.652 201.777Z" stroke-width="2.5" stroke-linejoin="bevel" stroke="#1E8F4E"/>
@@ -144,32 +131,22 @@
 <path d="M311.136 264.093H305.705C303.926 264.093 302.484 265.537 302.484 267.318C302.484 269.099 303.926 270.543 305.705 270.543H311.136C312.915 270.543 314.357 269.099 314.357 267.318C314.357 265.537 312.915 264.093 311.136 264.093Z" fill="#1E8F4E" stroke-width="2" stroke="white"/>
 <path d="M318.532 274.679V276.803C318.532 276.803 316.948 276.272 315.892 276.272C314.307 276.272 312.723 277.334 312.723 279.459C312.723 281.583 314.307 282.646 315.892 282.646C316.948 282.646 318.532 282.115 318.532 282.115V284.239C318.532 284.239 317.476 284.771 315.892 284.771C312.723 284.771 310.61 282.646 310.61 279.459C310.61 276.272 312.723 274.147 315.892 274.147C317.476 274.147 318.532 274.679 318.532 274.679ZM306.28 284.771C304.695 284.771 303.111 284.239 303.111 284.239V282.115C303.111 282.115 304.695 282.646 306.28 282.646C307.336 282.646 307.865 282.115 307.865 281.584C307.865 280.954 307.082 280.739 306.135 280.479C304.69 280.083 302.863 279.582 302.863 277.335C302.863 275.211 304.168 274.147 306.281 274.147C307.865 274.147 309.45 274.679 309.45 274.679V276.803C309.45 276.803 307.865 276.272 306.281 276.272C305.225 276.272 304.696 276.803 304.696 277.334C304.696 277.965 305.523 278.179 306.522 278.439C308.049 278.835 309.978 279.337 309.978 281.583C309.977 283.708 308.392 284.771 306.28 284.771ZM329.961 279.459C329.961 282.646 327.849 284.771 324.679 284.771C321.51 284.771 319.398 282.646 319.398 279.459C319.398 276.272 321.51 274.147 324.679 274.147C327.849 274.147 329.961 276.272 329.961 279.459ZM321.511 279.459C321.511 281.583 323.096 282.646 324.68 282.646C326.265 282.646 327.849 281.584 327.849 279.459C327.849 277.335 326.265 276.272 324.68 276.272C323.096 276.272 321.511 277.335 321.511 279.459ZM337.207 274.147V276.272C335.095 276.272 332.982 276.803 332.982 279.459V284.771H330.87V274.147H332.982V278.397C332.982 275.741 334.566 274.147 337.207 274.147ZM346.819 279.991H339.468C339.7 281.754 341.158 282.646 342.594 282.646C344.706 282.646 345.763 281.584 345.763 281.584V283.708C345.763 283.708 344.707 284.771 342.594 284.771C339.425 284.771 337.313 282.646 337.313 279.459C337.313 276.272 339.425 274.147 342.066 274.147C344.706 274.147 346.819 276.272 346.819 279.459V279.991ZM339.531 278.397H344.601C344.306 276.973 343.355 276.273 342.067 276.273C340.777 276.272 339.827 276.973 339.531 278.397Z" fill-rule="evenodd" clip-rule="evenodd" fill="#1D1D1B"/>
     </g>
-
-    <!-- Bottom status bar -->
     <rect x="22" y="128" width="88" height="12" rx="6" fill="#D5F2E3"/>
     <rect x="28" y="131" width="56" height="6" rx="3" fill="#1E8F4E"/>
   </g>
 
-  <!-- Foreground: Wide Collective Kitchen Stainless Pass Counter + Stockpot + Fresh Produce -->
-  <!-- Large Collective Catering Stainless Stockpot (Marmite) on Left of Counter -->
+  <!-- Stockpot & Fresh Produce on Counter -->
   <g transform="translate(46, 190)">
-    <!-- Steam -->
     <path d="M 46,-4 C 42,-12 50,-18 46,-26" stroke="#A08D84" stroke-width="4" stroke-linecap="round"/>
     <path d="M 74,-6 C 70,-14 78,-20 74,-28" stroke="#A08D84" stroke-width="4" stroke-linecap="round"/>
-    <!-- Wooden spoon resting inside pot -->
     <path d="M 96,12 L 114,-14" stroke="#BC8044" stroke-width="8" stroke-linecap="round"/>
-    <!-- Side handles -->
     <rect x="-8" y="26" width="18" height="10" rx="5" fill="#341100"/>
     <rect x="114" y="26" width="18" height="10" rx="5" fill="#341100"/>
-    <!-- Brushed steel pot body + highlight -->
     <rect x="6" y="12" width="112" height="78" rx="12" fill="#AAAAAA"/>
     <rect x="88" y="12" width="30" height="78" rx="10" fill="#909497"/>
     <rect x="18" y="24" width="10" height="50" rx="5" fill="#E2E2E2"/>
-    <!-- Rim -->
     <rect x="2" y="6" width="120" height="12" rx="6" fill="#606362"/>
   </g>
-
-  <!-- Fresh Produce Cluster next to Stockpot on Counter (clear of chef's hands) -->
   <g transform="translate(166, 232) scale(0.45)">
     <path d="M43.7774 100.024C67.955 100.024 87.5549 80.4238 87.5549 56.2462C87.5549 32.0686 67.955 12.4688 43.7774 12.4688C19.5998 12.4688 0 32.0686 0 56.2462C0 80.4238 19.5998 100.024 43.7774 100.024Z" fill="#F03214" />
 
@@ -193,10 +170,9 @@
 
   </g>
 
-  <!-- Countertop Surface & Front Cabinet Base -->
+  <!-- Countertop & Cabinets -->
   <rect x="28" y="276" width="624" height="18" rx="9" fill="#52443D"/>
   <rect x="44" y="294" width="592" height="74" rx="12" fill="#EDE0DB"/>
-  <!-- Cabinet doors -->
   <rect x="66" y="308" width="164" height="48" rx="8" fill="#FAF7F5"/>
   <rect x="212" y="324" width="6" height="16" rx="3" fill="#A08D84"/>
   <rect x="256" y="308" width="168" height="48" rx="8" fill="#FAF7F5"/>
