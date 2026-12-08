@@ -93,6 +93,7 @@
 				default: 'This link is very long; some apps may truncate it.'
 			});
 			showToast(long ? `${copied} ${longMessage}` : copied, long ? 'warning' : 'success');
+			open = false;
 		} catch {
 			showToast(
 				$_('recipe.share.copy_manual', {
@@ -101,7 +102,6 @@
 				'warning'
 			);
 		}
-		open = false;
 	}
 
 	/** Close the panel on Escape. */
