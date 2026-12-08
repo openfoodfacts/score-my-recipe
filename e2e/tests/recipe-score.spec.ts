@@ -43,17 +43,16 @@ const EXPECTED_LETTER_GRADE = 'A';
  * Select an origin for an ingredient by its position in the editor.
  *
  * The origin tag widget has no id, and the ingredient name input exposes its
- * value only as a property, so the row is addressed by index. The origin column
- * has a label but the Tags widget itself is reached from it.
+ * value only as a property, so the row is addressed by index. Each editor row
+ * carries `data-ingredient-row`, and each column a `data-cell` marker.
  *
  * @param page - The Playwright page.
  * @param ingredientIndex - Zero-based index of the ingredient row.
  * @param originLabel - The origin label to select (e.g. "France").
  */
 async function selectOrigin(page: Page, ingredientIndex: number, originLabel: string) {
-	const nameInput = page.locator('[id^="ingredient-name-"]').nth(ingredientIndex);
-	const row = nameInput.locator('xpath=ancestor::div[contains(@class,"sm:flex-row")][1]');
-	const originColumn = row.locator('label[for^="ingredient-origin-"]').locator('..');
+	const row = page.locator('[data-ingredient-row]').nth(ingredientIndex);
+	const originColumn = row.locator('[data-cell="origin"]');
 	const input = originColumn.locator('.dropdown input');
 	await input.fill(originLabel);
 	const suggestion = originColumn
@@ -147,7 +146,7 @@ test.describe('Recipe green-score integration', () => {
 		//     both stay visible: the name comes from the parser ("pommes" for
 		//     "4 pommes"), next to the taxonomy match it was scored against.
 		//     This is what prevents "hiding" a match behind a different name.
-		const firstRow = page.locator('[id^="ingredient-name-"]').first().locator('..').locator('..');
+		const firstRow = page.locator('[data-ingredient-row]').first();
 		await expect(firstRow.locator('[id^="ingredient-name-"]')).toHaveValue('pâte brisée');
 		await expect(
 			firstRow.getByText('Correspondance environnementale', { exact: true })
@@ -317,7 +316,7 @@ test.describe('Recipe green-score integration', () => {
 
 		// Selecting a country makes the distance modifier apply: with no origin,
 		// it now has its own line listing the same ingredients.
-		await page.locator('#country-select').selectOption('FR');
+		await page.locator('#country-select-bottom').selectOption('FR');
 		await recompute(page);
 		await openDetails(details);
 		const distanceNoOrigin = details.locator('li', {

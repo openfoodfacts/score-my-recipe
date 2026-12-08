@@ -49,6 +49,8 @@
 		onsaved: (recipe: SavedRecipe) => void;
 		/** Extra classes for the button. */
 		class?: string;
+		/** suffix to id */
+		idSuffix?: string;
 	};
 
 	let {
@@ -60,7 +62,8 @@
 		savedRecipeTitle = null,
 		computeFreshScore,
 		onsaved,
-		class: className = ''
+		class: className = '',
+		idSuffix = ''
 	}: Props = $props();
 
 	// --- Save dialog state -------------------------------------------------
@@ -207,7 +210,7 @@
 	});
 </script>
 
-<button type="button" class="btn btn-secondary {className}" onclick={openSaveDialog}>
+<button type="button" class="btn btn-secondary {className}" id={"save-recipe-button" + idSuffix} onclick={openSaveDialog}>
 	{$_('recipe.save_recipe', { default: 'Save recipe' })}
 </button>
 
@@ -218,6 +221,7 @@
 		hasDuplicateTitle={saveTitleHasDuplicate}
 		{isSaving}
 		{savingAction}
+		idSuffix={idSuffix}
 		error={saveError}
 		onsave={() => handleSave(false)}
 		onsaveasnew={() => handleSave(true)}

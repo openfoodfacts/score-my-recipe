@@ -40,7 +40,7 @@ async function scoreRecipe(page: Page, title: string, description: string) {
 
 /** Open the save dialog and return it. */
 async function openSaveDialog(page: Page) {
-	await page.getByRole('button', { name: 'Save recipe' }).click();
+	await page.locator('#save-recipe-button-bottom').click();
 	const dialog = page.getByRole('dialog');
 	await expect(dialog).toBeVisible();
 	return dialog;
@@ -57,7 +57,7 @@ test.describe('Saved recipes', () => {
 
 		// 2. Save it. The dialog opens every time and prefills the editor title.
 		const saveDialog = await openSaveDialog(page);
-		await expect(page.locator('#save-recipe-title')).toHaveValue(RECIPE_TITLE);
+		await expect(page.locator('#save-recipe-title-bottom')).toHaveValue(RECIPE_TITLE);
 		await saveDialog.getByRole('button', { name: 'Save', exact: true }).click();
 
 		// 3. The save writes the recipe, updates the URL and shows a toast.
@@ -90,7 +90,7 @@ test.describe('Saved recipes', () => {
 		//    title in the dialog, then create a copy.
 		const copyDialog = await openSaveDialog(page);
 		await expect(copyDialog.getByRole('button', { name: 'Save as new' })).toHaveCount(0);
-		await page.locator('#save-recipe-title').fill(RECIPE_COPY_TITLE);
+		await page.locator('#save-recipe-title-bottom').fill(RECIPE_COPY_TITLE);
 		await expect(copyDialog.getByRole('button', { name: 'Save as new' })).toBeVisible();
 		await expect(copyDialog.getByText('Creates another recipe with this title.')).toBeVisible();
 		await copyDialog.getByRole('button', { name: 'Save as new' }).click();
@@ -114,7 +114,7 @@ test.describe('Saved recipes', () => {
 		// 10. The duplicate warning appears while typing an existing title.
 		await page.getByRole('heading', { name: RECIPE_TITLE, exact: true }).click();
 		const warningDialog = await openSaveDialog(page);
-		await page.locator('#save-recipe-title').fill(RECIPE_COPY_TITLE);
+		await page.locator('#save-recipe-title-bottom').fill(RECIPE_COPY_TITLE);
 		await expect(
 			warningDialog.getByText('A saved recipe already uses this title.', { exact: true })
 		).toBeVisible();

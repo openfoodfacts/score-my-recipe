@@ -33,6 +33,8 @@
 		onsaveasnew: () => void;
 		/** Close the dialog without saving. */
 		oncancel: () => void;
+		/** suffix to id */
+		idSuffix?: string;
 	};
 
 	let {
@@ -42,6 +44,7 @@
 		isSaving = false,
 		savingAction = null,
 		error = null,
+		idSuffix = '',
 		onsave,
 		onsaveasnew,
 		oncancel
@@ -77,7 +80,7 @@
 	onclick={handleBackdropClick}
 >
 	<div class="modal-box">
-		<h2 id="save-recipe-dialog-title" class="text-lg font-bold">
+		<h2 id={"save-recipe-dialog-title" + idSuffix} class="text-lg font-bold">
 			{$_('save_recipe.title', { default: 'Save recipe' })}
 		</h2>
 		<p class="text-base-content/70 mt-1 text-sm">
@@ -85,11 +88,11 @@
 		</p>
 
 		<div class="form-control mt-4">
-			<label class="label" for="save-recipe-title">
+			<label class="label" for={"save-recipe-title" + idSuffix}>
 				<span class="label-text">{$_('recipe.title_label', { default: 'Recipe title' })}</span>
 			</label>
 			<input
-				id="save-recipe-title"
+				id={"save-recipe-title" + idSuffix}
 				type="text"
 				class="input input-bordered w-full"
 				maxlength={120}
@@ -129,6 +132,7 @@
 						class="btn btn-secondary"
 						onclick={onsaveasnew}
 						disabled={isSaving || !canSubmit}
+						id={"save-recipe-as-new-button" + idSuffix}
 					>
 						{#if savingAction === 'saveAsNew'}
 							<span class="loading loading-spinner loading-sm"></span>
@@ -148,6 +152,7 @@
 				class="btn btn-primary"
 				onclick={onsave}
 				disabled={isSaving || !canSubmit}
+				id={"save-recipe-button" + idSuffix}
 			>
 				{#if savingAction === 'save'}
 					<span class="loading loading-spinner loading-sm"></span>

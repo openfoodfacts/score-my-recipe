@@ -6,6 +6,13 @@
 
 @theme {
 	--font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+	/*
+	 Register `base-400` as a Tailwind colour so utilities such as `border-base-400`
+	 are generated: DaisyUI only emits utilities for base-100..300. The value here is
+	 the light default; the dark theme overrides the same custom property below, and
+	 the generated utilities reference the property so they follow the active theme.
+	*/
+	--color-base-400: #a0a0a0;
 }
 
 @plugin 'daisyui/theme' {
@@ -36,6 +43,8 @@
 	--color-base-100: #201a17;
 	--color-base-200: #2d2724;
 	--color-base-300: #3a332f;
+	/* Stronger neutral used for subtle dividers (e.g. dashed row separators). */
+	--color-base-400: #5a544f;
 
 	/* border radius */
 	--radius-selector: 1rem;

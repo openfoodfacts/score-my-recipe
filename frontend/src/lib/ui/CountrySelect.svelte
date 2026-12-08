@@ -29,9 +29,10 @@
 	type Props = {
 		value?: string | null;
 		showNoCountryWarning?: boolean;
+		idSuffix?: string;
 	};
 
-	let { value = $bindable(null), showNoCountryWarning = false }: Props = $props();
+	let { value = $bindable(null), showNoCountryWarning = false, idSuffix = '' }: Props = $props();
 
 	let countries = $state<Country[]>([]);
 	let isLoading = $state(true);
@@ -58,7 +59,7 @@
 </script>
 
 <div class="flex flex-col">
-	<label class="label py-1" for="country-select">
+	<label class="label py-1" for={"country-select" + idSuffix}>
 		<span class="flex items-center gap-1.5">
 			<span class="label-text text-xs">{$_('recipe.country', { default: 'Country' })}</span>
 			<HelperTooltip
@@ -75,7 +76,7 @@
 		<!-- Inline error: the select is disabled so no stale selection can be sent -->
 		<div class="flex items-center gap-2" role="alert" aria-live="polite">
 			<select
-				id="country-select"
+				id={"country-select" + idSuffix}
 				class="select select-bordered w-48"
 				disabled
 				aria-label={$_('recipe.country_load_error', {
@@ -87,7 +88,7 @@
 			</span>
 		</div>
 	{:else}
-		<select id="country-select" class="select select-bordered w-48" bind:value disabled={isLoading}>
+		<select id={"country-select" + idSuffix} class="select select-bordered w-48" bind:value disabled={isLoading}>
 			<option value={null}>
 				{$_('recipe.country_placeholder', { default: 'Select your country' })}
 			</option>
