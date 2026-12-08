@@ -75,7 +75,7 @@ and let the API do the matching.
 ### The `parse_csv` endpoint, for structured data
 
 `POST /v1/parse_csv`
-([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/POST/v1/parse_csv))
+([reference](https://api.recipes.openfoodfacts.net/docs#/parse/parse_csv_v1_parse_csv_post))
 takes a table and returns one structured ingredient per row.
 Although its name says "CSV", it accepts **any tabular text**:
 a real CSV export, a TSV dump, or a table you render from your own rows.
@@ -148,7 +148,7 @@ What matters when driving it from your data:
 
 > **Alternative: `parse_text`.**
 > `POST /v1/parse_text`
-> ([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/POST/v1/parse_text))
+> ([reference](https://api.recipes.openfoodfacts.net/docs#/parse/parse_text_v1_parse_text_post))
 > does the same matching for **free text**, one ingredient per line
 > (`"200 g flour"`, `"2 eggs"`).
 > It is useful when you only have a description string,
@@ -182,7 +182,7 @@ If your database already stores a **normalized ingredient reference**
 do not throw it away in favour of the parser's guess.
 
 Use `/v1/ingredients`
-([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/ingredients))
+([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_ingredients_v1_ingredients_get))
 to resolve a name or synonym to a canonical id,
 or to verify an id you already trust:
 
@@ -223,9 +223,9 @@ Use the controlled vocabularies to map your values to taxonomy items:
 
 | Endpoint | What it gives you |
 | --- | --- |
-| **`GET /v1/origins`** ([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/origins)) | Origins, used by the EPI and distance modifiers. |
-| **`GET /v1/labels`** ([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/labels)) | The labels that actually change the score (organic, fair-trade, …). |
-| **`GET /v1/countries`** ([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/countries)) | Countries for the recipe, each with a `country_code` (ISO 3166-1 alpha-2). |
+| **`GET /v1/origins`** ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_origins_v1_origins_get)) | Origins, used by the EPI and distance modifiers. |
+| **`GET /v1/labels`** ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_labels_v1_labels_get)) | The labels that actually change the score (organic, fair-trade, …). |
+| **`GET /v1/countries`** ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_countries_v1_countries_get)) | Countries for the recipe, each with a `country_code` (ISO 3166-1 alpha-2). |
 
 Each returns a small, cacheable list.
 Store the picked value as a taxonomy item
@@ -247,7 +247,7 @@ At this point each ingredient of the recipe has:
 `labels`, `origin`, `is_fresh_plant`, `is_in_season`.
 
 Send them to **`POST /v1/green-score`**
-([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/POST/v1/green-score)):
+([reference](https://api.recipes.openfoodfacts.net/docs#/compute/green_score_v1_green_score_post)):
 
 ```json
 {
@@ -377,7 +377,7 @@ If you don't the `parse_csv` call might have done the conversion for you.
 
 The server also provides a
 **`GET /v1/convert-quantity`**
-([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/convert-quantity))
+([reference](https://api.recipes.openfoodfacts.net/docs#/compute/convert_quantity_v1_convert_quantity_get))
 to normalize any `(value, unit)` pair to grams:
 
 ```text
@@ -393,7 +393,7 @@ GET /v1/convert-quantity?value=1&unit=en:cup&ingredient_id=en:milk
 - **Counts** use the unit `item` and need `ingredient_id`, to look up the average weight per unit
   (`value=3&unit=item&ingredient_id=en:egg`).
 - The units available for a given ingredient are listed by **`GET /v1/units`**
-  ([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/units)),
+  ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_units_v1_units_get)),
   optionally narrowed with `ingredient_id`.
   Each unit exposes a `standard_unit` (`"g"` or `"ml"`).
 
@@ -412,7 +412,7 @@ After matching, some ingredients have no Agribalyse match
 `has_ef_score: false` tells you *whether* an id is scorable.
 
 **`GET /v1/suggest-scored-ingredient`**
-([reference](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/suggest-scored-ingredient))
+([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/suggest_scored_ingredient_v1_suggest_scored_ingredient_get))
 tells you *which nearby ingredient is*:
 
 ```text
@@ -444,13 +444,13 @@ All references point to `https://api.recipes.openfoodfacts.net/docs`.
 
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
-| [`/v1/parse_csv`](https://api.recipes.openfoodfacts.net/docs#tag/default/POST/v1/parse_csv) | POST | Table of ingredients (with optional origin/labels) → codified ingredients |
-| [`/v1/parse_text`](https://api.recipes.openfoodfacts.net/docs#tag/default/POST/v1/parse_text) | POST | Free-text ingredients → codified ingredients |
-| [`/v1/ingredients`](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/ingredients) | GET | Ingredient lookup, with `has_ef_score` |
-| [`/v1/suggest-scored-ingredient`](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/suggest-scored-ingredient) | GET | Scorable alternatives for an unscorable ingredient |
-| [`/v1/origins`](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/origins) | GET | Origin vocabulary |
-| [`/v1/labels`](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/labels) | GET | Green-score-relevant labels |
-| [`/v1/countries`](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/countries) | GET | Recipe countries, with `country_code` |
-| [`/v1/units`](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/units) | GET | Units, optionally narrowed by ingredient |
-| [`/v1/convert-quantity`](https://api.recipes.openfoodfacts.net/docs#tag/default/GET/v1/convert-quantity) | GET | `(value, unit[, ingredient])` → grams |
-| [`/v1/green-score`](https://api.recipes.openfoodfacts.net/docs#tag/default/POST/v1/green-score) | POST | Ingredients → green-score and its breakdown |
+| [`/v1/parse_csv`](https://api.recipes.openfoodfacts.net/docs#/parse/parse_csv_v1_parse_csv_post) | POST | Table of ingredients (with optional origin/labels) → codified ingredients |
+| [`/v1/parse_text`](https://api.recipes.openfoodfacts.net/docs#/parse/parse_text_v1_parse_text_post) | POST | Free-text ingredients → codified ingredients |
+| [`/v1/ingredients`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_ingredients_v1_ingredients_get) | GET | Ingredient lookup, with `has_ef_score` |
+| [`/v1/suggest-scored-ingredient`](https://api.recipes.openfoodfacts.net/docs#/suggest/suggest_scored_ingredient_v1_suggest_scored_ingredient_get) | GET | Scorable alternatives for an unscorable ingredient |
+| [`/v1/origins`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_origins_v1_origins_get) | GET | Origin vocabulary |
+| [`/v1/labels`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_labels_v1_labels_get) | GET | Green-score-relevant labels |
+| [`/v1/countries`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_countries_v1_countries_get) | GET | Recipe countries, with `country_code` |
+| [`/v1/units`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_units_v1_units_get) | GET | Units, optionally narrowed by ingredient |
+| [`/v1/convert-quantity`](https://api.recipes.openfoodfacts.net/docs#/compute/convert_quantity_v1_convert_quantity_get) | GET | `(value, unit[, ingredient])` → grams |
+| [`/v1/green-score`](https://api.recipes.openfoodfacts.net/docs#/compute/green_score_v1_green_score_post) | POST | Ingredients → green-score and its breakdown |
