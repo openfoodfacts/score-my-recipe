@@ -14,7 +14,7 @@
  * Must be called during component initialization (it registers an `$effect`).
  * @see https://svelte.dev/docs/svelte/$state — runes in `.svelte.ts` modules
  */
-import { untrack } from 'svelte';
+import { tick, untrack } from 'svelte';
 import { replaceState } from '$app/navigation';
 import { page } from '$app/state';
 import type { SavedRecipe, SavedRecipeInput } from '$lib/types/savedRecipe';
@@ -84,6 +84,7 @@ export function createSavedRecipeSession(options: SavedRecipeSessionOptions) {
 					missingRecipe = false;
 					sharedRecipeInvalid = true;
 					isLoading = false;
+					// we don't clear the query param, on purpose
 					return;
 				}
 
@@ -96,7 +97,8 @@ export function createSavedRecipeSession(options: SavedRecipeSessionOptions) {
 				isLoading = false;
 				// Drop the (potentially huge) payload from the address bar without
 				// pushing a history entry, so Back does not return to it.
-				replaceState(`/score`, {});
+				// (deferred to tick to have SvelteKit's router initialized)
+				void tick().then(() => replaceState(`/score`, {}));
 				return;
 			}
 
