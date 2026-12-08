@@ -68,7 +68,12 @@
 </script>
 
 <div class="flex flex-col items-center gap-2">
-	<img src={scoreLogoUrl} alt={letterGrade ?? 'unknown'} id="green-score-logo" class={sizeClasses[size]} />
+	<img
+		src={scoreLogoUrl}
+		alt={letterGrade ?? 'unknown'}
+		id="green-score-logo"
+		class={sizeClasses[size]}
+	/>
 	{#if showNumeric && numericScore !== null}
 		<span class="text-base-content/70 text-sm">
 			{$_('recipe.numeric_score', { default: 'Score' })}: {numericScore.toFixed(1)}/100
