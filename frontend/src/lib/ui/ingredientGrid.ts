@@ -22,4 +22,4 @@
  */
 export const INGREDIENT_GRID_CLASSES =
 	'grid grid-cols-2 gap-x-3 gap-y-2 items-start ' +
-	'lg:grid-cols-[2fr_2fr_5.5rem_8rem_5rem_2fr_12rem_2fr_2.5rem] lg:gap-y-0';
+	'lg:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_5.5rem_8rem_5rem_minmax(0,2fr)_12rem_minmax(0,2fr)_2.5rem] lg:gap-y-0';
