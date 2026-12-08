@@ -28,6 +28,9 @@ export function isStoredIngredient(value: unknown): value is Ingredient {
 		typeof value.id === 'string' &&
 		typeof value.name === 'string' &&
 		Array.isArray(value.labels) &&
+		value.labels.every(
+			(label) => label !== null && isRecord(label) && typeof label?.label === 'string'
+		) &&
 		typeof value.isFreshPlant === 'boolean' &&
 		typeof value.isInSeason === 'boolean'
 	);
