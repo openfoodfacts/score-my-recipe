@@ -95,15 +95,42 @@ The response contains the same ingredient shape for every row, plus a `detection
   "ingredients": [
     {
       "name": "wheat flour",
-      "codified_ingredient": { "id": "en:wheat-flour", "label": "Wheat flour", "isInTaxonomy": true },
-      "quantity_g": 200.0,
-      "quantity_value": 200.0,
-      "quantity_unit": { "id": "en:gram", "label": "gram", "isInTaxonomy": true },
+      "codified_ingredient": { "id": "en:wheat-flour", "label": "wheat flour", "isInTaxonomy": true },
+      "quantity_g": 200,
+      "quantity_value": 200,
+      "quantity_unit": { "id": "xx:g", "label": "gram", "isInTaxonomy": true },
       "origins": { "id": "en:france", "label": "France", "isInTaxonomy": true },
       "labels": [{ "id": "en:organic", "label": "Organic", "isInTaxonomy": true }],
       "is_in_season": null,
       "is_fresh_plant": null,
-      "notes": null
+      "notes": []
+    },
+    {
+      "name": "eggs",
+      "codified_ingredient": { "id": "en:egg", "label": "egg", "isInTaxonomy": true },
+      "quantity_g": 120,
+      "quantity_value": 2,
+      "quantity_unit": { "id": "item", "label": "egg", "isInTaxonomy": true },
+      "origins": { "id": "en:france", "label": "France", "isInTaxonomy": true },
+      "labels": [
+        { "id": "en:eu-organic", "label": "EU Organic", "isInTaxonomy": true },
+        { "id": "en:fair-trade", "label": "Fair trade", "isInTaxonomy": true }
+      ],
+      "is_in_season": null,
+      "is_fresh_plant": null,
+      "notes": []
+    },
+    {
+      "name": "apple",
+      "codified_ingredient": { "id": "en:apple", "label": "apple", "isInTaxonomy": true },
+      "quantity_g": null,
+      "quantity_value": null,
+      "quantity_unit": { "id": "item", "label": "apple", "isInTaxonomy": true },
+      "origins": null,
+      "labels": [],
+      "is_in_season": false,
+      "is_fresh_plant": true,
+      "notes": []
     }
   ],
   "detection": {
@@ -112,11 +139,11 @@ The response contains the same ingredient shape for every row, plus a `detection
     "row_count": 3,
     "sample_size": 3,
     "columns": [
-      { "index": 0, "header": "Ingredient", "role": "ingredient", "confidence": 1.0 },
-      { "index": 1, "header": "Qty", "role": "quantity", "confidence": 1.0 },
+      { "index": 0, "header": "Ingredient", "role": "ingredient", "confidence": 1 },
+      { "index": 1, "header": "Qty", "role": "quantity", "confidence": 1 },
       { "index": 2, "header": "Unit", "role": "unit", "confidence": 0.5 },
-      { "index": 3, "header": "Origin", "role": "origin", "confidence": 1.0 },
-      { "index": 4, "header": "Labels", "role": "labels", "confidence": 1.0 }
+      { "index": 3, "header": "Origin", "role": "origin", "confidence": 1 },
+      { "index": 4, "header": "Labels", "role": "labels", "confidence": 1 }
     ],
     "warnings": []
   }
