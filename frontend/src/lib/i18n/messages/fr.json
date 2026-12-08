@@ -4,6 +4,7 @@
 		"my_recipes": "Mes recettes",
 		"score_recipe": "Notez une recette",
 		"join_community": "Rejoignez la communauté",
+		"open_food_facts": "Open Food Facts",
 		"methodology": "À propos du Green-Score"
 	},
 	"footer": {
@@ -14,31 +15,49 @@
 		"tagline_break": "du monde entier.",
 		"decorative_alt": "Un graphique décoratif",
 		"social": {
-			"x": "X (anciennement Twitter)"
+			"x": "X (anciennement Twitter)",
+			"instagram": "Instagram",
+			"github": "GitHub",
+			"facebook": "Facebook",
+			"slack": "Slack"
 		},
 		"links": {
+			"newsletter": "Newsletter",
+			"forum": "Forum",
 			"producers": "Plateforme des producteurs",
 			"translate": "Traduire",
+			"github": "GitHub",
 			"data_api_sdks": "Données, API, SDKs",
+			"wiki": "Wiki",
 			"legal": "Mentions légales",
 			"privacy": "Confidentialité",
 			"terms_of_use": "Conditions d'utilisation"
 		},
 		"discover": {
 			"who_we_are": "Qui sommes-nous",
+			"blog": "Blog",
 			"code_of_conduct": "Code de conduite",
 			"vision_mission_values_and_programs": "Vision, Mission, Valeurs et Programmes",
 			"partners": "Partenaires",
+			"faq": "FAQ",
 			"press": "Presse"
 		}
 	},
 	"recipe": {
 		"title": "Éditeur de recettes",
 		"description": "Ajoutez des ingrédients à votre recette",
+		"title_label": "Titre de la recette",
+		"title_placeholder": "ex. Quiche lorraine",
+		"description_label": "Description",
+		"description_placeholder": "Brève description facultative",
 		"ingredient_name": "Nom de l'ingrédient",
 		"ingredient_name_placeholder": "ex. Tomate",
 		"weight": "Poids (g)",
+		"quantity": "Quantité",
+		"unit": "Unité",
+		"grams": "Grammes",
 		"codified_ingredient": "Correspondance environnementale",
+		"labels": "Labels",
 		"seasonality": "Saisonnalité",
 		"fresh_plant": "Fruit/légume frais",
 		"off_season": "Hors saison",
@@ -46,6 +65,8 @@
 		"origin": "Origine",
 		"unknown": "Inconnu",
 		"delete_ingredient": "Supprimer l'ingrédient",
+		"action": "Action",
+		"green_score": "Green Score",
 		"score_details": {
 			"title": "Informations complémentaires ({count})",
 			"summary": "Score d'empreinte environnementale (EF) : {ef} (normalisé : {normalized})",
@@ -55,6 +76,7 @@
 			"seasonality_modifier": " {value} modificateur de saisonnalité"
 		},
 		"computing": "Calcul du score...",
+		"numeric_score": "Score",
 		"ignored_ingredients": "ingrédient(s) ignoré(s)",
 		"ignored_weight": "du poids total",
 		"no_score": "Aucun score disponible. Ajoutez des ingrédients avec un poids pour calculer le score.",
@@ -70,7 +92,7 @@
 		"ingredient_conversion_error": "Erreur de conversion",
 		"ingredient_conversion_error_tooltip": "La quantité n'a pas pu être convertie en grammes pour cette unité. Essayez une autre unité ou quantité.",
 		"ingredient_scorable": "Cet ingrédient peut être comptabilisé dans le green-score",
-		"ingredient_labels_not_scored": "This ingredient can be counted in the green score",
+		"ingredient_labels_not_scored": "Certains labels ne sont pas pris en compte dans le Green-Score",
 		"save_recipe": "Enregistrer la recette",
 		"saved_not_found": "Cette recette enregistrée est introuvable. Elle a peut-être été supprimée.",
 		"score_pending": "Le score sera mis à jour sous peu…",
@@ -133,6 +155,7 @@
 		"empty_description": "Enregistrez une recette depuis la vue de notation et elle apparaîtra ici."
 	},
 	"homepage": {
+		"title": "Score My Recipe - Open Food Facts",
 		"badge": "L'outil open-source d'évaluation environnementale des recettes",
 		"hero_title": "Calculez l'impact environnemental de vos recettes",
 		"hero_title_highlight": "en temps réel.",
@@ -196,6 +219,7 @@
 			"role_quantity": "Quantité",
 			"role_unit": "Unité",
 			"role_origin": "Origine",
+			"role_labels": "Labels",
 			"role_unknown": "Non attribué",
 			"warnings_title": "Avertissements",
 			"preview_title": "Ingrédients à noter",
@@ -204,7 +228,9 @@
 			"preview_unit": "Unité",
 			"preview_grams": "Grammes",
 			"preview_origin": "Origine",
+			"preview_labels": "Labels",
 			"continue_button": "Continuer vers la notation",
+			"no_value": "—",
 			"error_generic": "Une erreur inattendue s'est produite."
 		}
 	},
@@ -237,6 +263,7 @@
 	},
 	"recipes": {
 		"quiche": {
+			"name": "Quiche lorraine",
 			"content": "200g de pâte brisée\n200g de lardons\n3 œufs\n200ml de crème fraîche\n150ml de lait\n100g d'emmental râpé"
 		},
 		"apple_pie": {
@@ -244,6 +271,7 @@
 			"content": "1 pâte feuilletée\n4 pommes\n50g de sucre\n30g de beurre"
 		},
 		"ratatouille": {
+			"name": "Ratatouille",
 			"content": "500g de tomates\n300g de courgettes\n300g d'aubergines\n200g de poivrons\n100g d'oignons\n30ml d'huile d'olive"
 		}
 	}
