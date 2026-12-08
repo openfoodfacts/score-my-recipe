@@ -110,6 +110,21 @@
 	}
 
 	/**
+	 * Unique DOM id for the screen-reader description of a greyed label.
+	 *
+	 * Built from the ingredient id and label name so the focusable label button
+	 * can point `aria-describedby` at its own real-text explanation.
+	 *
+	 * @param ingredientId - The ingredient id.
+	 * @param labelName - The label name.
+	 * @returns A stable, unique element id.
+	 */
+	function labelNoteId(ingredientId: string, labelName: string): string {
+		const safe = `${ingredientId}-${labelName}`.replace(/[^\w-]+/g, '-');
+		return `summary-label-note-${safe}`;
+	}
+
+	/**
 	 * Label to explanation messages for an ingredient, from its label notes.
 	 *
 	 * @param ingredientId - The ingredient id.
@@ -208,21 +223,38 @@
 										{#if labelNames(ingredient).length > 0}
 											<MaterialSymbolsLabelOutline class="h-4 w-4" aria-hidden="true" />
 											{@const noteMsgs = labelNotes(ingredient.id)}
-											{#each labelNames(ingredient) as labelName (labelName)}
-												{@const messages = noteMsgs.get(labelName)}
-												{#if messages?.length}
-													<!-- This label did not contribute to the score: the existing
-													     label, greyed, with the explanation shown on hover. -->
-													<span
-														class="tooltip tooltip-top text-base-content/70 cursor-help whitespace-normal [&:before]:max-w-[160px] [&:before]:p-1.5 [&:before]:text-[0.65rem] [&:before]:leading-tight [&:before]:break-words [&:before]:whitespace-pre-wrap sm:[&:before]:max-w-[180px] sm:[&:before]:p-2 sm:[&:before]:text-xs"
-														data-tip={messages.join('\n')}
-													>
-														{labelName}
-													</span>
-												{:else}
-													<span>{labelName}</span>
-												{/if}
-											{/each}
+											<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+												{#each labelNames(ingredient) as labelName (labelName)}
+													{@const messages = noteMsgs.get(labelName)}
+													{#if messages?.length}
+														<!-- This label did not contribute to the score: the existing
+														     label, greyed, with the explanation shown on hover and
+														     on keyboard focus (button + aria-describedby). -->
+														{@const noteId = labelNoteId(ingredient.id, labelName)}
+														<span class="inline-flex items-center">
+															<span
+																class="tooltip tooltip-top text-base-content/70 cursor-help whitespace-normal [&:before]:max-w-[160px] [&:before]:p-1.5 [&:before]:text-[0.65rem] [&:before]:leading-tight [&:before]:break-words [&:before]:whitespace-pre-wrap sm:[&:before]:max-w-[180px] sm:[&:before]:p-2 sm:[&:before]:text-xs"
+																data-tip={messages.join('\n')}
+															>
+																<button
+																	type="button"
+																	class="cursor-help font-normal underline decoration-dotted"
+																	aria-describedby={noteId}
+																>
+																	{labelName}
+																</button>
+															</span>
+															<!-- Real-text description referenced by aria-describedby: the
+															     daisyUI pseudo-element tooltip is not reliably announced. -->
+															<span id={noteId} class="sr-only">
+																{messages.join(' ')}
+															</span>
+														</span>
+													{:else}
+														<span>{labelName}</span>
+													{/if}
+												{/each}
+											</span>
 										{/if}
 										{#if ingredient.isFreshPlant}
 											<span class="inline-flex items-center gap-1">

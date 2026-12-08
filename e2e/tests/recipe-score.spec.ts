@@ -189,13 +189,21 @@ test.describe('Recipe green-score integration', () => {
 		// with the note as a tooltip. It must appear exactly once, not as a
 		// second greyed copy next to the normal label.
 		const summaryTable = page.getByRole('table');
-		const greyedLabel = summaryTable.getByText(unsupportedLabel, { exact: true });
+		// The existing label is a focusable button (no extra copy), so keyboard
+		// users can reach it; the explanation is both the hover tooltip and a
+		// real-text description referenced by aria-describedby.
+		const greyedLabel = summaryTable.getByRole('button', { name: unsupportedLabel });
 		await expect(greyedLabel).toBeVisible({ timeout: 15_000 });
-		// The existing label is styled greyed with a hover tooltip (no extra copy).
 		await expect(greyedLabel).toHaveCount(1);
-		await expect(greyedLabel).toHaveClass(/tooltip/);
-		await expect(greyedLabel).toHaveAttribute(
+		const tooltipSpan = greyedLabel.locator('..');
+		await expect(tooltipSpan).toHaveClass(/tooltip/);
+		await expect(tooltipSpan).toHaveAttribute(
 			'data-tip',
+			`Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
+		);
+		const describedBy = await greyedLabel.getAttribute('aria-describedby');
+		expect(describedBy).toBeTruthy();
+		await expect(summaryTable.locator(`#${describedBy}`)).toHaveText(
 			`Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
 		);
 
