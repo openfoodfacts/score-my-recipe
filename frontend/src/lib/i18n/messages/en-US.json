@@ -87,7 +87,18 @@
 		"ingredient_scorable": "This ingredient can be counted in the green score",
 		"ingredient_labels_not_scored": "Some labels are not included in the Green-Score",
 		"save_recipe": "Save recipe",
-		"saved_not_found": "This saved recipe could not be found. It may have been deleted."
+		"saved_not_found": "This saved recipe could not be found. It may have been deleted.",
+		"share": {
+			"action": "Share recipe",
+			"explanation": "Copy this link and send it to anyone so they can open and score this recipe.",
+			"link": "Share link",
+			"copy": "Copy link",
+			"add_ingredients": "Add ingredients to share",
+			"copied": "Link copied",
+			"copy_manual": "Could not access the clipboard. Select and copy the link manually.",
+			"long": "This link is very long; some apps may truncate it.",
+			"invalid": "This shared recipe link is invalid or corrupted."
+		}
 	},
 	"save_recipe": {
 		"title": "Save recipe",

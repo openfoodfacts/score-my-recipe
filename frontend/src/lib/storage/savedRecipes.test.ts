@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createEmptyIngredient, type Ingredient } from '$lib/types/ingredient';
-import type { SavedRecipe, SavedRecipeInput } from '$lib/types/savedRecipe';
+import type { SavedRecipe, SavedRecipeSaveInput } from '$lib/types/savedRecipe';
 import {
 	SAVED_RECIPES_STORAGE_KEY,
 	SAVED_RECIPES_STORAGE_VERSION,
@@ -57,7 +57,7 @@ function makeIngredient(overrides: Partial<Ingredient> = {}): Ingredient {
 }
 
 /** Build a valid save payload. */
-function makeInput(overrides: Partial<SavedRecipeInput> = {}): SavedRecipeInput {
+function makeInput(overrides: Partial<SavedRecipeSaveInput> = {}): SavedRecipeSaveInput {
 	return {
 		title: 'Tarte aux pommes',
 		description: 'A simple apple pie',

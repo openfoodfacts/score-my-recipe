@@ -14,14 +14,13 @@ export type SavedRecipeScore = {
 };
 
 /**
- * A recipe persisted in the browser's localStorage.
+ * The content of a recipe, independent of storage metadata.
  *
- * Titles are not unique: two saved recipes may share the same title. The
- * internal `id` is what identifies a recipe when opening or updating it.
+ * This is exactly what a recipe shares: title, description, ingredients and
+ * country. It is also the base that a persisted `SavedRecipe` extends with its
+ * local id, timestamps and captured score.
  */
-export type SavedRecipe = {
-	/** Stable internal identifier, independent from the title. */
-	id: string;
+export type SavedRecipeInput = {
 	/** User-facing title. */
 	title: string;
 	/** Optional short description. */
@@ -30,6 +29,17 @@ export type SavedRecipe = {
 	ingredients: IngredientsList;
 	/** ISO 3166-1 alpha-2 country code selected when the recipe was saved. */
 	country: string | null;
+};
+
+/**
+ * A recipe persisted in the browser's localStorage.
+ *
+ * Titles are not unique: two saved recipes may share the same title. The
+ * internal `id` is what identifies a recipe when opening or updating it.
+ */
+export type SavedRecipe = SavedRecipeInput & {
+	/** Stable internal identifier, independent from the title. */
+	id: string;
 	/** ISO date-time of the first save. */
 	createdAt: string;
 	/** ISO date-time of the last save. */
@@ -41,15 +51,11 @@ export type SavedRecipe = {
 /**
  * Values needed to create or update a saved recipe.
  *
- * `id` is only used when updating an existing recipe; it is ignored when
- * saving as a new copy.
+ * The recipe content is a `SavedRecipeInput`. `id` is only used when updating
+ * an existing recipe; it is ignored when saving as a new copy.
  */
-export type SavedRecipeInput = {
+export type SavedRecipeSaveInput = SavedRecipeInput & {
 	id?: string;
-	title: string;
-	description: string;
-	ingredients: IngredientsList;
-	country: string | null;
 	score: SavedRecipeScore | null;
 };
 
