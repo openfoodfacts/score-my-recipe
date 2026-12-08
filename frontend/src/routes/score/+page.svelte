@@ -353,6 +353,13 @@
 							showNoCountryWarning={hasNoCountryNote}
 							idSuffix="-top"
 						/>
+						<ShareRecipeAction
+							{title}
+							{description}
+							{ingredients}
+							{country}
+							disabled={!ingredients.some(isIngredientNotEmpty)}
+						/>
 						<SaveRecipeAction
 							{title}
 							{description}

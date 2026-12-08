@@ -58,7 +58,7 @@
 	});
 </script>
 
-<div class="flex flex-col">
+<div class="flex w-48 flex-col">
 	<label class="label py-1" for={'country-select' + idSuffix}>
 		<span class="flex items-center gap-1.5">
 			<span class="label-text text-xs">{$_('recipe.country', { default: 'Country' })}</span>
@@ -72,12 +72,24 @@
 		</span>
 	</label>
 
+	<!-- Only warn while no country is selected, so the hint disappears once fixed -->
+	{#if showNoCountryWarning && !value && !loadError}
+		<p class="text-warning mt-1 flex items-center gap-1 text-xs" role="status">
+			<IconMdiAlertOutline class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+			<span>
+				{$_('recipe.country_no_country_warning', {
+					default: 'Select a country to make the score more precise.'
+				})}
+			</span>
+		</p>
+	{/if}
+
 	{#if loadError}
 		<!-- Inline error: the select is disabled so no stale selection can be sent -->
 		<div class="flex items-center gap-2" role="alert" aria-live="polite">
 			<select
 				id={'country-select' + idSuffix}
-				class="select select-bordered w-48"
+				class="select select-bordered"
 				disabled
 				aria-label={$_('recipe.country_load_error', {
 					default: 'Could not load countries'
@@ -101,17 +113,5 @@
 				<option value={country.country_code!}>{country.label}</option>
 			{/each}
 		</select>
-	{/if}
-
-	<!-- Only warn while no country is selected, so the hint disappears once fixed -->
-	{#if showNoCountryWarning && !value && !loadError}
-		<p class="text-warning mt-1 flex items-center gap-1 text-xs" role="status">
-			<IconMdiAlertOutline class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-			<span>
-				{$_('recipe.country_no_country_warning', {
-					default: 'Select a country to make the score more precise.'
-				})}
-			</span>
-		</p>
 	{/if}
 </div>
