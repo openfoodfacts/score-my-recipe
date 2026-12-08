@@ -33,7 +33,7 @@
 
 	let { ingredients = $bindable(), missingIngredientIds = [], ingredientNotes }: Props = $props();
 
-	const actionLabel = $_('recipe.action', { default: 'Action' });
+	const actionLabel = $derived($_('recipe.action', { default: 'Action' }));
 
 	/** Handle delete of an ingredient by id. */
 	function handleIngredientDelete(id: string) {
