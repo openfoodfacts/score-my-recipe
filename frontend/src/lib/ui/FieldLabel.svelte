@@ -43,9 +43,15 @@
 	}: Props = $props();
 </script>
 
-<label class="label py-1 {extraClass}" for={forId}>
-	<span class="flex items-center gap-1.5">
-		<span class="label-text text-xs" class:text-error={error}>{text}</span>
+<!-- `whitespace-normal` overrides DaisyUI's `label-text` nowrap so captions
+     wrap instead of overflowing narrow grid cells (e.g. the French
+     "Correspondance environnementale"). Header cells align their captions via
+     `lg:items-end`, so multi-line headers keep the labels on the field line. -->
+<label class="label h-auto py-1 {extraClass}" for={forId}>
+	<span class="flex min-w-0 items-start gap-1.5 lg:items-center">
+		<span class="label-text min-w-0 text-xs break-words whitespace-normal" class:text-error={error}
+			>{text}</span
+		>
 		{#if help}
 			<HelperTooltip tip={help} ariaLabel={helpLabel} />
 		{/if}

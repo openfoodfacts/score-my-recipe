@@ -69,6 +69,12 @@
 		// <label for> points to it (e.g. per-row ingredient fields whose caption
 		// lives in a shared header). Makes the input reachable by role + name.
 		ariaLabel?: string;
+		// How the selected tag's text behaves when it is wider than the widget.
+		// ``inline`` keeps it on one line (truncated): used by narrow single-value
+		// selectors such as the unit picker. ``wrap`` lets it flow on several
+		// lines so long values (labels, country names) stay fully readable in
+		// narrow grid cells. Defaults to ``wrap``.
+		tagLayout?: 'inline' | 'wrap';
 	};
 
 	type Suggestion = {
@@ -88,7 +94,8 @@
 		selectListClasses = 'w-full',
 		allowedItems = null,
 		restrictToSuggestions = false,
-		ariaLabel
+		ariaLabel,
+		tagLayout = 'wrap'
 	}: Props = $props();
 
 	// Border treatment mirrors the focus state: red when invalid, otherwise the
@@ -495,7 +502,10 @@
 							{#if suggestionIcon}
 								{@render suggestionIcon(item)}
 							{/if}
-							<span class="block truncate">{formatLabel(item)}</span>
+							<!-- `break-words` lets long labels wrap inside a widish but
+							     still bounded dropdown; `min-w-0` lets the flex item
+							     shrink so the wrap actually happens instead of overflowing. -->
+							<span class="block min-w-0 break-words">{formatLabel(item)}</span>
 						</button>
 					</li>
 				{/each}
@@ -507,11 +517,16 @@
 <!-- Tag widget -->
 <div
 	{id}
-	class="bg-base-100 {borderClass} flex h-auto min-h-12 w-full flex-wrap gap-x-1.5 gap-y-1 rounded-md"
+	class="bg-base-100 {borderClass} flex h-auto min-h-12 w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md"
 >
 	<!-- each value of the tag (multi valued) -->
 	{#each tags as tag, index (tag)}
-		<div class="badge badge-ghost flex h-min items-center py-2" transition:fade={{ duration: 100 }}>
+		<!-- `max-w-full min-w-0` keeps a selected badge inside the widget width,
+		     and `tagLayout` decides whether its text truncates or wraps. -->
+		<div
+			class="badge badge-ghost flex h-min max-w-full min-w-0 items-center py-2"
+			transition:fade={{ duration: 100 }}
+		>
 			{#if editingIndex === index}
 				<!-- Existing tag editing input with autocomplete dropdown -->
 				<div class="dropdown">
@@ -544,7 +559,9 @@
 			{:else}
 				<!-- Tag already added, visible as a label -->
 				<span
-					class="cursor-pointer truncate"
+					class="cursor-pointer {tagLayout === 'inline'
+						? 'truncate whitespace-nowrap'
+						: 'min-w-0 break-words whitespace-pre-wrap'}"
 					ondblclick={() => startEditing(index, tag)}
 					title="Double-click to edit"
 					role="button"
@@ -561,7 +578,7 @@
 			{/if}
 			<!-- Remove tag button -->
 			<button
-				class="hover:bg-base-300 ml-1 cursor-pointer p-1 leading-0"
+				class="hover:bg-base-300 ml-1 shrink-0 cursor-pointer p-1 leading-0"
 				onclick={() => removeTag(index)}
 				aria-label={`Remove tag "${tag.label}"`}
 			>

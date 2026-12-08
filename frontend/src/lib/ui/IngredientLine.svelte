@@ -259,6 +259,7 @@
 			single={true}
 			invalid={isMissing}
 			restrictToSuggestions={true}
+			selectListClasses="min-w-64"
 		>
 			{#snippet suggestionIcon(item)}
 				<!-- Show a leaf icon for ingredients that have an EF score (are scorable
@@ -319,6 +320,7 @@
 			selectListClasses="min-w-48"
 			allowedItems={unitsState.compatibleUnits}
 			restrictToSuggestions={true}
+			tagLayout="inline"
 		/>
 	</div>
 
@@ -427,7 +429,7 @@
 				{/if}
 			{/snippet}
 		</FieldLabel>
-		<Tags tagtype="labels" bind:tags={ingredient.labels} />
+		<Tags tagtype="labels" bind:tags={ingredient.labels} selectListClasses="min-w-64" />
 	</div>
 
 	<!-- Fresh fruit/vegetable + seasonality -->
@@ -500,6 +502,8 @@
 				ingredient.origin = newTags[0] ?? null;
 			}}
 			single={true}
+			selectListClasses="min-w-64"
+			tagLayout="inline"
 		/>
 	</div>
 
