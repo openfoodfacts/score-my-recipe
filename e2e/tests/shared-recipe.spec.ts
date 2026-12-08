@@ -46,7 +46,7 @@ test.describe('Shared recipes', () => {
 
 		// 1. Open the share panel, then copy the link from it. The panel closes
 		//    once the copy button is used.
-		await page.getByRole('button', { name: 'Share recipe' }).click();
+		await page.getByRole('button', { name: 'Share recipe' }).first().click();
 		const sharePanel = page.getByRole('dialog', { name: 'Share recipe' });
 		await expect(sharePanel).toBeVisible();
 		await expect(sharePanel.getByLabel('Share link')).toHaveValue(/\/score\?shared=v1\./);
