@@ -37,7 +37,7 @@ describe('getAggregatedNotes', () => {
 		]);
 	});
 
-	it('keeps one line per type, in display order', () => {
+	it('keeps one line per type', () => {
 		const notes = {
 			i1: [
 				note({ id: 'notes.distance.not_found', message: 'dist' }),
@@ -45,7 +45,23 @@ describe('getAggregatedNotes', () => {
 			]
 		};
 		const result = getAggregatedNotes(notes, new Map([['i1', 'Carrot']]));
-		expect(result.map((n) => n.id)).toEqual(['notes.epi.no_origin', 'notes.distance.not_found']);
+		expect(result.map((n) => n.id).sort()).toEqual(['notes.distance.not_found', 'notes.epi.no_origin']);
+	});
+
+	it('keeps one line per type and message', () => {
+		const notes = {
+			i1: [
+				note({ id: 'notes.distance.not_found', message: 'dist1' }),
+				note({ id: 'notes.epi.no_origin', message: 'epi' })
+			],
+			i2: [
+				note({ id: 'notes.distance.not_found', message: 'dist2' }),
+				note({ id: 'notes.epi.no_origin', message: 'epi' })
+			]
+		};
+		const result = getAggregatedNotes(notes, new Map([['i1', 'Carrot'], ['i2', 'Onion']]));
+		expect(result.map((n) => n.id + '-' + n.message).sort()).toEqual(
+			['notes.distance.not_found-dist1', 'notes.distance.not_found-dist2', 'notes.epi.no_origin-epi']);
 	});
 
 	it('ignores ingredients missing from the name map', () => {

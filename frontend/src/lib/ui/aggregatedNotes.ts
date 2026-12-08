@@ -51,28 +51,29 @@ export function getAggregatedNotes(
 	ingredientsNotes: Record<string, Note[]> | null | undefined,
 	ingredientNames: Map<string, string>
 ): AggregatedNote[] {
-	// Collect, per note type, the known ingredient names (deduplicated) and a
-	// representative message (the first one seen).
-	const names = new Map<AggregatedNoteId, string[]>();
-	const messages = new Map<AggregatedNoteId, string>();
+	// Collect, per note type and message, the known ingredient names (deduplicated)
+	const names = new Map<string, string[]>();
+	const messages = new Map<string, string>();
 	for (const [ingredientId, notes] of Object.entries(ingredientsNotes ?? {})) {
 		const name = ingredientNames.get(ingredientId);
 		if (name === undefined) continue;
 		for (const note of notes) {
 			if (!(AGGREGATED_NOTE_IDS as readonly string[]).includes(note.id)) continue;
 			const id = note.id as AggregatedNoteId;
-			if (note.message && !messages.has(id)) messages.set(id, note.message);
-			const list = names.get(id) ?? [];
+			const noteKey = JSON.stringify([id, note.message])
+			if (note.message && !messages.has(noteKey)) messages.set(noteKey, note.message);
+			const list = names.get(noteKey) ?? [];
 			if (!list.includes(name)) list.push(name);
-			names.set(id, list);
+			names.set(noteKey, list);
 		}
 	}
 
 	const result: AggregatedNote[] = [];
-	for (const id of AGGREGATED_NOTE_IDS) {
-		const ingredientNamesForType = names.get(id);
-		const message = messages.get(id);
+	for (const noteKey of names.keys()) {
+		const ingredientNamesForType = names.get(noteKey);
+		const message = messages.get(noteKey);
 		if (!ingredientNamesForType?.length || !message) continue;
+		const [id] = JSON.parse(noteKey) as [AggregatedNoteId, string];
 		result.push({ id, message, ingredientNames: ingredientNamesForType });
 	}
 	return result;

@@ -124,20 +124,6 @@
 				<div class="collapse-content space-y-2">
 					<ul class="list-disc space-y-1 pl-5 text-sm">
 						<li>{breakdown}</li>
-						{#if notes.length > 0}
-							{#each notes as note, index (index)}
-								{#if note.message}
-									<li>{note.message}</li>
-								{/if}
-							{/each}
-						{/if}
-						<!-- Aggregated per-type notes: message + affected ingredients in parentheses -->
-						{#each aggregatedNotes as aggregated (aggregated.id)}
-							<li>
-								{aggregated.message}
-								<span class="text-base-content/70">({aggregated.ingredientNames.join(', ')})</span>
-							</li>
-						{/each}
 						<!-- Recipe-wide distance fallback: one line, never listing ingredients -->
 						{#if noCountryMessage}
 							<li>{noCountryMessage}</li>
@@ -151,6 +137,20 @@
 								{$_('recipe.ignored_weight', { default: 'of total weight' })})
 							</li>
 						{/if}
+						{#if notes.length > 0}
+							{#each notes as note, index (index)}
+								{#if note.message}
+									<li>{note.message}</li>
+								{/if}
+							{/each}
+						{/if}
+						<!-- Aggregated per-type notes: message + affected ingredients in parentheses -->
+						{#each aggregatedNotes as aggregated (aggregated.id + "-" + aggregated.message)}
+							<li>
+								{aggregated.message}
+								<span class="text-base-content/70">({aggregated.ingredientNames.join(', ')})</span>
+							</li>
+						{/each}
 					</ul>
 				</div>
 			</details>
