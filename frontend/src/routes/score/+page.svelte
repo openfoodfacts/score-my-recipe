@@ -333,6 +333,23 @@
 		<div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-start">
 			<!-- Right half: score -->
 			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
+				<!-- Country selector + save recipe, in a panel above the score -->
+				<div class="bg-base-200 rounded-lg p-4">
+					<div class="flex flex-wrap items-end gap-4">
+						<CountrySelect bind:value={country} />
+						<SaveRecipeAction
+							{title}
+							{description}
+							{ingredients}
+							{country}
+							savedRecipeId={savedRecipeSession.savedRecipeId}
+							savedRecipeTitle={savedRecipeSession.savedRecipeTitle}
+							computeFreshScore={computeScoreForSave}
+							onsaved={handleSaved}
+						/>
+					</div>
+				</div>
+
 				<ScoreDisplay
 					score={greenScore}
 					{totalWeight}
