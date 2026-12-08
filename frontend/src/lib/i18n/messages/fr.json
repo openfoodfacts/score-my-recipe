@@ -62,6 +62,7 @@
 		"country": "Pays",
 		"country_placeholder": "Sélectionnez votre pays",
 		"country_load_error": "Impossible de charger les pays",
+		"country_no_country_warning": "Sélectionnez un pays pour rendre le score plus précis.",
 		"ingredient_not_accounted": "Non comptabilisé",
 		"ingredient_not_accounted_tooltip": "Nous n'avons pas trouvé de correspondance dans notre base de données d'impact pour cet ingrédient",
 		"ingredient_zero_quantity": "Quantité nulle",

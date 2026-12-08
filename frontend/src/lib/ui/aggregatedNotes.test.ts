@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getAggregatedNotes } from './aggregatedNotes';
+import { getAggregatedNotes, getNoCountryNoteMessage } from './aggregatedNotes';
 import type { components } from '../../api-schema';
 
 type Note = components['schemas']['Note'];
@@ -65,5 +65,22 @@ describe('getAggregatedNotes', () => {
 		// Object.entries iterates by insertion order of the notes object (i2 then
 		// i1); the display should follow that collection order, not the name map.
 		expect(getAggregatedNotes(notes, names)[0].ingredientNames).toEqual(['Onion', 'Carrot']);
+	});
+});
+
+describe('getNoCountryNoteMessage', () => {
+	it('returns null without notes or without the no_country note', () => {
+		expect(getNoCountryNoteMessage(undefined)).toBeNull();
+		expect(getNoCountryNoteMessage(null)).toBeNull();
+		expect(getNoCountryNoteMessage({})).toBeNull();
+		expect(getNoCountryNoteMessage({ i1: [note({ id: 'notes.epi.no_origin' })] })).toBeNull();
+	});
+
+	it('returns a single message even when several ingredients carry it', () => {
+		const notes = {
+			i1: [note({ id: 'notes.distance.no_country', message: 'no country' })],
+			i2: [note({ id: 'notes.distance.no_country', message: 'no country' })]
+		};
+		expect(getNoCountryNoteMessage(notes)).toBe('no country');
 	});
 });

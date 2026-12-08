@@ -119,6 +119,17 @@
 	let ingredientsNotes = $derived(greenScore?.ingredientsNotes ?? null);
 
 	/**
+	 * Whether the last computed score reported a missing country
+	 * (`notes.distance.no_country`), meaning the distance modifier defaulted to
+	 * world for every ingredient. Drives the warning under the country selectors.
+	 */
+	let hasNoCountryNote = $derived(
+		Object.values(ingredientsNotes ?? {}).some((notes) =>
+			notes.some((note) => note.id === 'notes.distance.no_country')
+		)
+	);
+
+	/**
 	 * Signature of the last successful score computation. Used by the
 	 * inactivity effect to skip a recomputation that would duplicate a fresh
 	 * result (for example right after opening or saving a recipe).
@@ -336,7 +347,7 @@
 				<!-- Country selector + save recipe, in a panel above the score -->
 				<div class="bg-base-200 rounded-lg p-4">
 					<div class="flex flex-wrap items-end gap-4">
-						<CountrySelect bind:value={country} />
+						<CountrySelect bind:value={country} showNoCountryWarning={hasNoCountryNote} />
 						<SaveRecipeAction
 							{title}
 							{description}
@@ -389,7 +400,7 @@
 
 		<!-- Actions -->
 		<div class="mt-6 flex flex-wrap items-end gap-4">
-			<CountrySelect bind:value={country} />
+			<CountrySelect bind:value={country} showNoCountryWarning={hasNoCountryNote} />
 			<button
 				class="btn btn-primary"
 				onclick={fetchGreenScore}

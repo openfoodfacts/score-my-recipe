@@ -20,7 +20,9 @@ describe('buildScoreBreakdown', () => {
 	});
 
 	it('shows only the EF score when no modifier applied', () => {
-		expect(buildScoreBreakdown(score())).toBe('Environmental footprint (EF) score: 0.4 (normalized: 62.0)');
+		expect(buildScoreBreakdown(score())).toBe(
+			'Environmental footprint (EF) score: 0.4 (normalized: 62.0)'
+		);
 	});
 
 	it('includes a positive labels bonus with a forced sign', () => {

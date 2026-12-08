@@ -11,6 +11,9 @@
 
   Props:
   - value: The currently selected country code (bindable, `null` when unselected).
+  - showNoCountryWarning: When true (and no country is selected), show a warning
+    explaining that the score is less precise. Used when the score computation
+    reported `notes.distance.no_country`.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -18,15 +21,17 @@
 	import { getLocale } from '$lib/i18n';
 	import { getCountries } from '$lib/api/taxonomy';
 	import HelperTooltip from '$lib/ui/HelperTooltip.svelte';
+	import IconMdiAlertOutline from '@iconify-svelte/mdi/alert-outline';
 	import type { components } from '../../api-schema';
 
 	type Country = components['schemas']['Country'];
 
 	type Props = {
 		value?: string | null;
+		showNoCountryWarning?: boolean;
 	};
 
-	let { value = $bindable(null) }: Props = $props();
+	let { value = $bindable(null), showNoCountryWarning = false }: Props = $props();
 
 	let countries = $state<Country[]>([]);
 	let isLoading = $state(true);
@@ -90,5 +95,17 @@
 				<option value={country.country_code!}>{country.label}</option>
 			{/each}
 		</select>
+	{/if}
+
+	<!-- Only warn while no country is selected, so the hint disappears once fixed -->
+	{#if showNoCountryWarning && !value && !loadError}
+		<p class="text-warning mt-1 flex items-center gap-1 text-xs" role="status">
+			<IconMdiAlertOutline class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+			<span>
+				{$_('recipe.country_no_country_warning', {
+					default: 'Select a country to make the score more precise.'
+				})}
+			</span>
+		</p>
 	{/if}
 </div>

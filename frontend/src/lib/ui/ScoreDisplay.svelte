@@ -12,7 +12,8 @@
   - totalWeight: The total weight (in grams) of all sent ingredients.
   - ingredientsNotes: Per-ingredient notes of the last computed score, keyed by
     ingredient id. Some (EPI/distance origin fallbacks) are aggregated into one
-    line per note type, listing the affected ingredients.
+    line per note type, listing the affected ingredients. `notes.distance.no_country`
+    is recipe-wide and shown as a single line without listing ingredients.
   - ingredients: The editor ingredient list, used to resolve the names of the
     ingredients referenced by the aggregated notes.
   - isLoading: Whether the score is currently being computed.
@@ -25,7 +26,7 @@
 	import { _ } from '$lib/i18n';
 	import GreenScore from './GreenScore.svelte';
 	import { buildScoreBreakdown } from './scoreDetails';
-	import { getAggregatedNotes } from './aggregatedNotes';
+	import { getAggregatedNotes, getNoCountryNoteMessage } from './aggregatedNotes';
 	import type { GreenScoreResponse } from '$lib/api/recipe';
 	import type { IngredientsList } from '$lib/types/ingredientsList';
 	import type { components } from '../../api-schema';
@@ -74,8 +75,15 @@
 
 	let ignoredInfoCount = $derived(ignoredCount > 0 ? 1 : 0);
 
+	/** Recipe-wide "no country" distance note message, null when not applicable. */
+	let noCountryMessage = $derived(getNoCountryNoteMessage(ingredientsNotes));
+
+	let noCountryInfoCount = $derived(noCountryMessage ? 1 : 0);
+
 	/** Number of infos in the foldable section: the sentence, each note, and each aggregated note. */
-	let infoCount = $derived(notes.length + aggregatedNotes.length + 1 + ignoredInfoCount);
+	let infoCount = $derived(
+		notes.length + aggregatedNotes.length + 1 + noCountryInfoCount + ignoredInfoCount
+	);
 </script>
 
 <div class="bg-base-200 rounded-lg p-4">
@@ -130,6 +138,10 @@
 								<span class="text-base-content/70">({aggregated.ingredientNames.join(', ')})</span>
 							</li>
 						{/each}
+						<!-- Recipe-wide distance fallback: one line, never listing ingredients -->
+						{#if noCountryMessage}
+							<li>{noCountryMessage}</li>
+						{/if}
 						<!-- Ignored ingredients summary -->
 						{#if ignoredInfoCount > 0}
 							<li>

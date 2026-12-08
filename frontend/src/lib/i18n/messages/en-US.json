@@ -84,6 +84,7 @@
 		"country": "Country",
 		"country_placeholder": "Select your country",
 		"country_load_error": "Could not load countries",
+		"country_no_country_warning": "Select a country to make the score more precise.",
 		"ingredient_not_accounted": "Not accounted",
 		"ingredient_not_accounted_tooltip": "We could not find a correspondence in our impact database for this ingredient",
 		"ingredient_zero_quantity": "Zero quantity",

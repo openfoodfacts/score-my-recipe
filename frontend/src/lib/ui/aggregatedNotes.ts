@@ -7,8 +7,9 @@
  * followed by the names of the affected ingredients in parentheses,
  * e.g. "EPI modifier: no origin provided, defaulting to world (Carrot, Onion)".
  *
- * Only notes that read well when shared by several ingredients are listed here;
- * `notes.distance.no_country` is handled separately and intentionally ignored.
+ * `notes.distance.no_country` is recipe-wide (every scorable ingredient carries
+ * it when no country was selected), so it is not aggregated here:
+ * :func:`getNoCountryNoteMessage` renders it as a single line instead.
  */
 import type { components } from '../../api-schema';
 
@@ -75,4 +76,24 @@ export function getAggregatedNotes(
 		result.push({ id, message, ingredientNames: ingredientNamesForType });
 	}
 	return result;
+}
+
+/**
+ * Message of the recipe-wide "no country" distance note, if any ingredient
+ * carries it.
+ *
+ * Returns only the first message (the backend sends the same one for every
+ * ingredient), so the caller can show a single line without listing ingredients.
+ *
+ * @param ingredientsNotes - Per-ingredient notes from the green-score response.
+ * @returns The note message, or null when the recipe had a country (or no score).
+ */
+export function getNoCountryNoteMessage(
+	ingredientsNotes: Record<string, Note[]> | null | undefined
+): string | null {
+	for (const notes of Object.values(ingredientsNotes ?? {})) {
+		const note = notes.find((n) => n.id === 'notes.distance.no_country');
+		if (note?.message) return note.message;
+	}
+	return null;
 }
