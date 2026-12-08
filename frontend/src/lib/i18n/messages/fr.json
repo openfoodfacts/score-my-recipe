@@ -65,7 +65,18 @@
 		"ingredient_scorable": "Cet ingrédient peut être comptabilisé dans le green-score",
 		"ingredient_labels_not_scored": "This ingredient can be counted in the green score",
 		"save_recipe": "Enregistrer la recette",
-		"saved_not_found": "Cette recette enregistrée est introuvable. Elle a peut-être été supprimée."
+		"saved_not_found": "Cette recette enregistrée est introuvable. Elle a peut-être été supprimée.",
+		"share": {
+			"action": "Partager la recette",
+			"explanation": "Copiez ce lien et envoyez-le à qui vous voulez pour qu'il puisse ouvrir et noter cette recette.",
+			"link": "Lien de partage",
+			"copy": "Copier le lien",
+			"add_ingredients": "Ajoutez des ingrédients pour partager",
+			"copied": "Lien copié",
+			"copy_manual": "Impossible d'accéder au presse-papiers. Sélectionnez et copiez le lien manuellement.",
+			"long": "Ce lien est très long ; certaines applications peuvent le tronquer.",
+			"invalid": "Ce lien de recette partagée est invalide ou corrompu."
+		}
 	},
 	"save_recipe": {
 		"title": "Enregistrer la recette",

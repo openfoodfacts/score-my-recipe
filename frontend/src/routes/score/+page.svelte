@@ -23,11 +23,12 @@
 	import CountrySelect from '$lib/ui/CountrySelect.svelte';
 	import RecipeDetailsFields from '$lib/ui/RecipeDetailsFields.svelte';
 	import SaveRecipeAction from '$lib/ui/SaveRecipeAction.svelte';
+	import ShareRecipeAction from '$lib/ui/ShareRecipeAction.svelte';
 	import { createEmptyIngredient } from '$lib/types/ingredient';
 	import { addEmptyIngredientIfNeeded, countNonEmptyIngredients } from '$lib/types/ingredientsList';
 	import type { IngredientsList } from '$lib/types/ingredientsList';
 	import type { RecipeDraft } from '$lib/types/recipe';
-	import type { SavedRecipe } from '$lib/types/savedRecipe';
+	import type { SavedRecipe, SavedRecipeInput } from '$lib/types/savedRecipe';
 	import { isIngredientNotEmpty, ingredientSignature } from '$lib/types/ingredient';
 	import { computeGreenScore, type GreenScoreResponse } from '$lib/api/recipe';
 	import { getLocale as getLocaleKey } from '$lib/i18n';
@@ -125,8 +126,8 @@
 
 	// --- Saved-recipe session ----------------------------------------------
 
-	/** Apply a stored recipe to the editor and request a fresh score. */
-	function onRecipeLoaded(recipe: SavedRecipe) {
+	/** Apply a stored or shared recipe to the editor and request a fresh score. */
+	function onRecipeLoaded(recipe: SavedRecipeInput) {
 		title = recipe.title;
 		description = recipe.description;
 		ingredients =
@@ -310,6 +311,16 @@
 			</div>
 		{/if}
 
+		{#if savedRecipeSession.sharedRecipeInvalid}
+			<div class="alert alert-warning mb-6" role="alert">
+				<span>
+					{$_('recipe.share.invalid', {
+						default: 'This shared recipe link is invalid or corrupted.'
+					})}
+				</span>
+			</div>
+		{/if}
+
 		<!-- Recipe details (replace the former static header) -->
 		<div class="mb-8">
 			<h1 class="sr-only">{title.trim() || $_('recipe.title', { default: 'Recipe Editor' })}</h1>
@@ -336,6 +347,13 @@
 				{/if}
 				{$_('recipe.compute_score', { default: 'Compute score' })}
 			</button>
+			<ShareRecipeAction
+				{title}
+				{description}
+				{ingredients}
+				{country}
+				disabled={!ingredients.some(isIngredientNotEmpty)}
+			/>
 			<SaveRecipeAction
 				{title}
 				{description}
