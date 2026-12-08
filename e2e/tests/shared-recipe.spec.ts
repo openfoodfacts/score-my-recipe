@@ -70,7 +70,7 @@ test.describe('Shared recipes', () => {
 			await expect(otherPage.locator('#recipe-description')).toHaveValue(RECIPE_DESCRIPTION);
 			await expect(otherPage.getByText('4 ingredient(s) added', { exact: true })).toBeVisible();
 			// ...and the score recomputes from the shared ingredients.
-			await expect(otherPage.locator('img.h-32')).toBeVisible({ timeout: 15_000 });
+			await expect(otherPage.locator('#green-score-logo')).toBeVisible({ timeout: 15_000 });
 
 			// 4. The shared payload is stripped from the URL after loading.
 			await expect(otherPage).toHaveURL(/\/score$/);
