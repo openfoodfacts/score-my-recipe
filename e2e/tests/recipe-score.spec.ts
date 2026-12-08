@@ -243,7 +243,7 @@ test.describe('Recipe green-score integration', () => {
 		await page.locator('#recipe-text').fill(RECIPE_TEXT);
 		await page.getByRole('button', { name: 'Noter la recette' }).click();
 		await expect(page).toHaveURL(/\/score$/);
-		await expect(page.locator('img.h-32')).toBeVisible({ timeout: 15_000 });
+		await expect(page.locator('img#green-score-logo')).toBeVisible({ timeout: 15_000 });
 
 		// Keep the second edit inside the first one's blur delay without racing the test runner.
 		const clockStart = new Date('2030-01-01T00:00:00Z');
