@@ -9,8 +9,9 @@
   as the single source of truth for their text and helper tooltips, so the two
   places cannot drift apart.
 
-  On mobile the header is hidden: each field carries its own inline caption
-  instead (see `FieldLabel` usage in `IngredientLine`).
+  On mobile the header is hidden via `display: none` (`hidden lg:grid`), so its
+  `FieldLabel` helper-tooltip buttons stay out of the tab order there without
+  `aria-hidden` hiding the interactive controls from assistive technology.
 
   Props:
   - actionLabel: Caption for the trailing action column.
@@ -35,7 +36,6 @@
      and the tag/tooltip popups (`z-50`/`z-100`). -->
 <div
 	class="{INGREDIENT_GRID_CLASSES} border-base-400 bg-base-100 sticky top-(--app-navbar-height) z-10 hidden lg:grid lg:items-end lg:border-b lg:border-dashed"
-	aria-hidden="true"
 >
 	<FieldLabel
 		text={$_('recipe.ingredient_name', { default: 'Ingredient name' })}
