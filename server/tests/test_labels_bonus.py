@@ -214,7 +214,7 @@ async def test_gather_labels_bonus_restricted_label_adds_note(agribalyse_index):
     assert metric.labels_bonus is None
     assert metric.notes is not None
     assert [(note.id, note.params) for note in metric.notes] == [
-        ("notes.label_restricted", {"ingredient_id": "en:apple", "label_id": "fr:label-rouge"}),
+        ("notes.label_restricted", {"ingredient_id": "en:apple", "label_id": "fr:label-rouge", "label": "fr:label-rouge"}),
     ]
 
 
