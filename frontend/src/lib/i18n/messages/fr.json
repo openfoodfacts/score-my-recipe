@@ -87,6 +87,17 @@
 			"items": "pièces",
 			"zero_quantity": "Quantité nulle",
 			"no_environmental_score": "Aucun score environnemental"
+		},
+		"share": {
+			"action": "Partager la recette",
+			"explanation": "Copiez ce lien et envoyez-le à qui vous voulez pour qu'il puisse ouvrir et noter cette recette.",
+			"link": "Lien de partage",
+			"copy": "Copier le lien",
+			"add_ingredients": "Ajoutez des ingrédients pour partager",
+			"copied": "Lien copié",
+			"copy_manual": "Impossible d'accéder au presse-papiers. Sélectionnez et copiez le lien manuellement.",
+			"long": "Ce lien est très long ; certaines applications peuvent le tronquer.",
+			"invalid": "Ce lien de recette partagée est invalide ou corrompu."
 		}
 	},
 	"save_recipe": {

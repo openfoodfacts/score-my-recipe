@@ -109,6 +109,17 @@
 			"items": "items",
 			"zero_quantity": "Zero quantity",
 			"no_environmental_score": "No environmental score"
+		},
+		"share": {
+			"action": "Share recipe",
+			"explanation": "Copy this link and send it to anyone so they can open and score this recipe.",
+			"link": "Share link",
+			"copy": "Copy link",
+			"add_ingredients": "Add ingredients to share",
+			"copied": "Link copied",
+			"copy_manual": "Could not access the clipboard. Select and copy the link manually.",
+			"long": "This link is very long; some apps may truncate it.",
+			"invalid": "This shared recipe link is invalid or corrupted."
 		}
 	},
 	"save_recipe": {

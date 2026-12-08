@@ -9,10 +9,10 @@
  * it can be unit-tested in a Node environment. The reactive wrapper used by the
  * UI lives in `$lib/stores/savedRecipes.svelte.ts`.
  */
-import type { Ingredient } from '$lib/types/ingredient';
 import { isIngredientNotEmpty } from '$lib/types/ingredient';
-import type { SavedRecipe, SavedRecipeInput, SavedRecipeScore } from '$lib/types/savedRecipe';
+import type { SavedRecipe, SavedRecipeSaveInput, SavedRecipeScore } from '$lib/types/savedRecipe';
 import type { SaveRecipeOptions } from '$lib/types/savedRecipe';
+import { isRecord, parseRecipeInput } from '$lib/validation/recipeValidation';
 
 /** localStorage key holding the saved-recipe envelope. */
 export const SAVED_RECIPES_STORAGE_KEY = 'score-my-recipe.saved-recipes.v1';
@@ -81,43 +81,6 @@ export function generateSavedRecipeId(): string {
 	return `saved-recipe-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Whether `value` is a non-null, non-array object. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/**
- * Minimal validation for a stored ingredient.
- *
- * The UI relies on `labels` being an array and on the two seasonality flags
- * being booleans, so a stored ingredient missing them is considered corrupt.
- */
-function isStoredIngredient(value: unknown): value is Ingredient {
-	if (!isRecord(value)) return false;
-	return (
-		typeof value.id === 'string' &&
-		typeof value.name === 'string' &&
-		Array.isArray(value.labels) &&
-		typeof value.isFreshPlant === 'boolean' &&
-		typeof value.isInSeason === 'boolean'
-	);
-}
-
-/**
- * Normalise a stored ingredient written before names and matches were split.
- *
- * Older payloads stored the user's wording *as* the match: a `codifiedIngredient`
- * that was not resolved to the taxonomy (`isInTaxonomy === false`) carried the
- * typed text in its `id`. A match must now be a real taxonomy node, so such an
- * entry is dropped to `null` ("not matched"), which is exactly what it was.
- * The stored `name` is kept untouched.
- */
-function normalizeStoredIngredient(ingredient: Ingredient): Ingredient {
-	const match = ingredient.codifiedIngredient;
-	if (!match || match.isInTaxonomy) return ingredient;
-	return { ...ingredient, codifiedIngredient: null };
-}
-
 /** Parse a stored score, returning null for missing or invalid values. */
 function parseSavedScore(value: unknown): SavedRecipeScore | null {
 	if (!isRecord(value)) return null;
@@ -136,24 +99,22 @@ function parseSavedScore(value: unknown): SavedRecipeScore | null {
  *
  * Invalid entries are dropped by the caller instead of making the whole list
  * unusable, so a partially corrupted payload still exposes the valid recipes.
+ * The content fields are validated by `parseRecipeInput`, the same helper used
+ * for share links; this only adds the persistence-only metadata.
  */
 function parseSavedRecipe(value: unknown): SavedRecipe | null {
 	if (!isRecord(value)) return null;
 
-	const { id, title, description, ingredients, country, createdAt, updatedAt } = value;
+	const { id, createdAt, updatedAt } = value;
 	if (typeof id !== 'string' || id === '') return null;
-	if (typeof title !== 'string') return null;
-	if (description !== undefined && typeof description !== 'string') return null;
-	if (!Array.isArray(ingredients) || !ingredients.every(isStoredIngredient)) return null;
-	if (country !== null && country !== undefined && typeof country !== 'string') return null;
 	if (typeof createdAt !== 'string' || typeof updatedAt !== 'string') return null;
 
+	const content = parseRecipeInput(value);
+	if (!content) return null;
+
 	return {
+		...content,
 		id,
-		title,
-		description: description ?? '',
-		ingredients: ingredients.map(normalizeStoredIngredient),
-		country: typeof country === 'string' ? country : null,
 		createdAt,
 		updatedAt,
 		score: parseSavedScore(value.score)
@@ -229,7 +190,7 @@ export function getSavedRecipe(
  * @throws {Error} When the title is empty or the write fails.
  */
 export function saveRecipeToStorage(
-	input: SavedRecipeInput,
+	input: SavedRecipeSaveInput,
 	options: SaveRecipeOptions,
 	storage: Storage | null = getStorage()
 ): SaveRecipeResult {

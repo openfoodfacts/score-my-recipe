@@ -175,9 +175,11 @@ test.describe('Recipe green-score integration', () => {
 		// The warning lives in a tooltip on a sign next to the labels label:
 		// its screen-reader text carries the note message. Scope it to the labels
 		// editor, since the summary table shows the same note in its own tooltip.
-		const warning = page.locator('span.sr-only', {
-			hasText: `Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
-		}).within(labels);
+		const warning = page
+			.locator('span.sr-only', {
+				hasText: `Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
+			})
+			.within(labels);
 		await expect(warning).toBeAttached({ timeout: 15_000 });
 
 		// The summary table also shows the same label greyed, with the note as a
