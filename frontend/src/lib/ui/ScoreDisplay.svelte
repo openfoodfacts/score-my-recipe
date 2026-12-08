@@ -145,7 +145,7 @@
 							{/each}
 						{/if}
 						<!-- Aggregated per-type notes: message + affected ingredients in parentheses -->
-						{#each aggregatedNotes as aggregated (aggregated.id + "-" + aggregated.message)}
+						{#each aggregatedNotes as aggregated (aggregated.id + '-' + aggregated.message)}
 							<li>
 								{aggregated.message}
 								<span class="text-base-content/70">({aggregated.ingredientNames.join(', ')})</span>

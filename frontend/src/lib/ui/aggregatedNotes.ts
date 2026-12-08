@@ -60,7 +60,7 @@ export function getAggregatedNotes(
 		for (const note of notes) {
 			if (!(AGGREGATED_NOTE_IDS as readonly string[]).includes(note.id)) continue;
 			const id = note.id as AggregatedNoteId;
-			const noteKey = JSON.stringify([id, note.message])
+			const noteKey = JSON.stringify([id, note.message]);
 			if (note.message && !messages.has(noteKey)) messages.set(noteKey, note.message);
 			const list = names.get(noteKey) ?? [];
 			if (!list.includes(name)) list.push(name);

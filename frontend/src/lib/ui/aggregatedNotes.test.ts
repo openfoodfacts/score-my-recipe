@@ -45,7 +45,10 @@ describe('getAggregatedNotes', () => {
 			]
 		};
 		const result = getAggregatedNotes(notes, new Map([['i1', 'Carrot']]));
-		expect(result.map((n) => n.id).sort()).toEqual(['notes.distance.not_found', 'notes.epi.no_origin']);
+		expect(result.map((n) => n.id).sort()).toEqual([
+			'notes.distance.not_found',
+			'notes.epi.no_origin'
+		]);
 	});
 
 	it('keeps one line per type and message', () => {
@@ -59,9 +62,18 @@ describe('getAggregatedNotes', () => {
 				note({ id: 'notes.epi.no_origin', message: 'epi' })
 			]
 		};
-		const result = getAggregatedNotes(notes, new Map([['i1', 'Carrot'], ['i2', 'Onion']]));
-		expect(result.map((n) => n.id + '-' + n.message).sort()).toEqual(
-			['notes.distance.not_found-dist1', 'notes.distance.not_found-dist2', 'notes.epi.no_origin-epi']);
+		const result = getAggregatedNotes(
+			notes,
+			new Map([
+				['i1', 'Carrot'],
+				['i2', 'Onion']
+			])
+		);
+		expect(result.map((n) => n.id + '-' + n.message).sort()).toEqual([
+			'notes.distance.not_found-dist1',
+			'notes.distance.not_found-dist2',
+			'notes.epi.no_origin-epi'
+		]);
 	});
 
 	it('ignores ingredients missing from the name map', () => {
