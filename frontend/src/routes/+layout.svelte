@@ -20,6 +20,29 @@
 	onMount(() => {
 		savedRecipes.init();
 	});
+
+	/*
+	 Publish the sticky navbar height as the CSS variable `--app-navbar-height`,
+	 so in-page sticky headers (e.g. the ingredient table header) can offset
+	 themselves below it with `top: var(--app-navbar-height)` instead of a
+	 hard-coded value that would drift when the navbar wraps or changes.
+	 Measured on mount and on every resize (the navbar wraps at breakpoints),
+	 removed on teardown.
+	*/
+	$effect(() => {
+		const navbar = document.querySelector<HTMLElement>('[data-sticky-header]');
+		if (!navbar) return;
+		const publish = () => {
+			document.documentElement.style.setProperty('--app-navbar-height', `${navbar.offsetHeight}px`);
+		};
+		publish();
+		const observer = new ResizeObserver(publish);
+		observer.observe(navbar);
+		return () => {
+			observer.disconnect();
+			document.documentElement.style.removeProperty('--app-navbar-height');
+		};
+	});
 </script>
 
 <Matomo url={MATOMO_HOST} siteId={MATOMO_SITE_ID} doNotTrack disableCookies />

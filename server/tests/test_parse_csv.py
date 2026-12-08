@@ -574,7 +574,6 @@ def test_parse_csv_cell_made_only_of_separators_is_missing_ingredient(mock_taxon
     """A cell that purges to nothing is reported as a row missing an ingredient."""
     text = "Ingredient\tQuantity\n...\t150"
     with patch("api.recipes.off.parse_text", new_callable=AsyncMock) as mock_parse:
-
         response = post_csv(text)
 
     # Nothing usable remains, so the request fails before calling OFF.

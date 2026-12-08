@@ -50,8 +50,6 @@
 		"unknown": "Desconocido",
 		"delete_ingredient": "Eliminar ingrediente",
 		"action": "Acción",
-		"summary": "Resumen",
-		"ingredients_count": "ingrediente(s) añadido(s)",
 		"computing": "Calculando puntuación...",
 		"numeric_score": "Puntuación",
 		"ignored_ingredients": "ingrediente(s) ignorado(s)",

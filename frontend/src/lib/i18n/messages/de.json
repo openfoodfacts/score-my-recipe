@@ -47,8 +47,6 @@
 		"unknown": "Unbekannt",
 		"delete_ingredient": "Zutat löschen",
 		"action": "Aktion",
-		"summary": "Zusammenfassung",
-		"ingredients_count": "Zutat(en) hinzugefügt",
 		"computing": "Score wird berechnet...",
 		"ignored_ingredients": "Zutat(en) ignoriert",
 		"ignored_weight": "des Gesamtgewichts",

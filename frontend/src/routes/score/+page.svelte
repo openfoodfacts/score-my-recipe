@@ -19,13 +19,14 @@
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import RecipeRowEditor from '$lib/ui/RecipeRowEditor.svelte';
+	import RecipeSummary from '$lib/ui/RecipeSummary.svelte';
 	import ScoreDisplay from '$lib/ui/ScoreDisplay.svelte';
 	import CountrySelect from '$lib/ui/CountrySelect.svelte';
 	import RecipeDetailsFields from '$lib/ui/RecipeDetailsFields.svelte';
 	import SaveRecipeAction from '$lib/ui/SaveRecipeAction.svelte';
 	import ShareRecipeAction from '$lib/ui/ShareRecipeAction.svelte';
 	import { createEmptyIngredient } from '$lib/types/ingredient';
-	import { addEmptyIngredientIfNeeded, countNonEmptyIngredients } from '$lib/types/ingredientsList';
+	import { addEmptyIngredientIfNeeded } from '$lib/types/ingredientsList';
 	import type { IngredientsList } from '$lib/types/ingredientsList';
 	import type { RecipeDraft } from '$lib/types/recipe';
 	import type { SavedRecipe, SavedRecipeInput } from '$lib/types/savedRecipe';
@@ -101,9 +102,6 @@
 			.reduce((sum, i) => sum + (i.weight ?? 0), 0);
 	});
 
-	/** Number of non-empty ingredients currently in the editor. */
-	let nonEmptyIngredientCount = $derived(countNonEmptyIngredients(ingredients));
-
 	/**
 	 * Ingredient ids flagged as missing in the last computed score.
 	 *
@@ -115,11 +113,41 @@
 	);
 
 	/**
+	 * Per-ingredient notes of the last computed score, kept on display (not
+	 * cleared while recomputing) so the greyed labels and additional info stay
+	 * in sync with the score they explain. Null when no score is available yet.
+	 */
+	let ingredientsNotes = $derived(greenScore?.ingredientsNotes ?? null);
+
+	/**
+	 * Whether the last computed score reported a missing country
+	 * (`notes.distance.no_country`), meaning the distance modifier defaulted to
+	 * world for every ingredient. Drives the warning under the country selectors.
+	 */
+	let hasNoCountryNote = $derived(
+		Object.values(ingredientsNotes ?? {}).some((notes) =>
+			notes.some((note) => note.id === 'notes.distance.no_country')
+		)
+	);
+
+	/**
 	 * Signature of the last successful score computation. Used by the
 	 * inactivity effect to skip a recomputation that would duplicate a fresh
 	 * result (for example right after opening or saving a recipe).
 	 */
-	let lastComputedSignature: string | null = null;
+	let lastComputedSignature = $state<string | null>(null);
+
+	/**
+	 * Whether the displayed score no longer belongs to the current recipe.
+	 *
+	 * True as soon as the ingredients or the country change, before the
+	 * automatic recomputation even starts. While pending, the score is hidden
+	 * (see `ScoreDisplay`) so it is never shown next to a recipe it doesn't
+	 * match.
+	 */
+	let isScoreStale = $derived(
+		greenScore !== null && ingredientsSignature !== lastComputedSignature
+	);
 
 	/** Inactivity delay (in ms) before the green-score is recomputed automatically. */
 	const SCORE_INACTIVITY_DELAY = 3000;
@@ -311,6 +339,65 @@
 			</div>
 		{/if}
 
+		<!-- Top band: read-only recipe summary (left) and score (right).
+		     On mobile the summary column comes first (see the order utilities) so
+		     the user can check the parsed ingredients before reading the score. -->
+		<div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-start">
+			<!-- Right half: score -->
+			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
+				<!-- Country selector + save recipe, in a panel above the score -->
+				<div class="bg-base-200 rounded-lg p-4">
+					<div class="flex flex-wrap items-end gap-4">
+						<CountrySelect
+							bind:value={country}
+							showNoCountryWarning={hasNoCountryNote}
+							idSuffix="-top"
+						/>
+						<ShareRecipeAction
+							{title}
+							{description}
+							{ingredients}
+							{country}
+							disabled={!ingredients.some(isIngredientNotEmpty)}
+						/>
+						<SaveRecipeAction
+							{title}
+							{description}
+							{ingredients}
+							{country}
+							idSuffix="-top"
+							savedRecipeId={savedRecipeSession.savedRecipeId}
+							savedRecipeTitle={savedRecipeSession.savedRecipeTitle}
+							computeFreshScore={computeScoreForSave}
+							onsaved={handleSaved}
+						/>
+					</div>
+				</div>
+
+				<ScoreDisplay
+					score={greenScore}
+					{totalWeight}
+					{ignoredWeight}
+					{ingredientsNotes}
+					{ingredients}
+					isLoading={isScoreLoading}
+					isPending={isScoreStale}
+					error={scoreError}
+				/>
+			</div>
+
+			<!-- Left half: read-only title, description and ingredients table -->
+			<div class="order-1 lg:order-1 lg:w-1/2">
+				<RecipeSummary
+					{title}
+					{description}
+					{ingredients}
+					{missingIngredientIds}
+					{ingredientsNotes}
+				/>
+			</div>
+		</div>
+
 		{#if savedRecipeSession.sharedRecipeInvalid}
 			<div class="alert alert-warning mb-6" role="alert">
 				<span>
@@ -321,7 +408,7 @@
 			</div>
 		{/if}
 
-		<!-- Recipe details (replace the former static header) -->
+		<!-- Recipe details (editable title and description) -->
 		<div class="mb-8">
 			<h1 class="sr-only">{title.trim() || $_('recipe.title', { default: 'Recipe Editor' })}</h1>
 			<RecipeDetailsFields bind:title bind:description headingTitle />
@@ -336,7 +423,11 @@
 
 		<!-- Actions -->
 		<div class="mt-6 flex flex-wrap items-end gap-4">
-			<CountrySelect bind:value={country} />
+			<CountrySelect
+				bind:value={country}
+				showNoCountryWarning={hasNoCountryNote}
+				idSuffix="-bottom"
+			/>
 			<button
 				class="btn btn-primary"
 				onclick={fetchGreenScore}
@@ -359,30 +450,12 @@
 				{description}
 				{ingredients}
 				{country}
+				idSuffix="-bottom"
 				savedRecipeId={savedRecipeSession.savedRecipeId}
 				savedRecipeTitle={savedRecipeSession.savedRecipeTitle}
 				computeFreshScore={computeScoreForSave}
 				onsaved={handleSaved}
 			/>
 		</div>
-
-		<!-- Summary -->
-		<div class="bg-base-200 mt-8 rounded-lg p-4">
-			<h2 class="text-lg font-semibold">{$_('recipe.summary', { default: 'Summary' })}</h2>
-			<p class="text-base-content/70 mt-1">
-				{nonEmptyIngredientCount}
-				{$_('recipe.ingredients_count', { default: 'ingredient(s) added' })}
-			</p>
-		</div>
-
-		<!-- Green Score display (logo + limitations) -->
-		<ScoreDisplay
-			score={greenScore}
-			totalIngredientCount={nonEmptyIngredientCount}
-			{totalWeight}
-			{ignoredWeight}
-			isLoading={isScoreLoading}
-			error={scoreError}
-		/>
 	</div>
 {/if}

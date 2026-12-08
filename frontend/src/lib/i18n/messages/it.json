@@ -47,8 +47,6 @@
 		"unknown": "Sconosciuto",
 		"delete_ingredient": "Elimina ingrediente",
 		"action": "Azione",
-		"summary": "Riepilogo",
-		"ingredients_count": "ingrediente/i aggiunto/i",
 		"computing": "Calcolo del punteggio...",
 		"numeric_score": "Punteggio",
 		"ignored_ingredients": "ingrediente/i ignorato/i",

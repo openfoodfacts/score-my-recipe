@@ -462,7 +462,22 @@ export interface components {
 			columns: components['schemas']['CsvColumn'][];
 			/**
 			 * Warnings
-			 * @description Non-fatal detection warnings, translated in the request language
+			 * @description Non-fatal detection warnings, translated in the request language. Known ``id`` values, with their ``params``:
+			 *
+			 *     - ``csv.warnings.rows_without_number``: rows skipped because they had no numeric quantity (``rows``: comma-separated row numbers).
+			 *     - ``csv.warnings.rows_missing_quantity``: rows skipped because the quantity column was empty, un-parsable or invalid (eg. negative) (``rows``).
+			 *     - ``csv.warnings.rows_missing_ingredient``: rows skipped because they had no ingredient name (``rows``).
+			 *     - ``csv.warnings.ragged_rows``: rows with a different number of columns (``rows``).
+			 *     - ``csv.warnings.ambiguous_columns``: columns matching several roles equally and left unassigned (``columns``: comma-separated column references).
+			 *     - ``csv.warnings.duplicate_ingredient_columns``: extra ingredient columns ignored (``columns``).
+			 *     - ``csv.warnings.duplicate_quantity_columns``: extra quantity columns ignored (``columns``).
+			 *     - ``csv.warnings.duplicate_unit_columns``: extra unit columns ignored (``columns``).
+			 *     - ``csv.warnings.duplicate_origin_columns``: extra origin columns ignored (``columns``).
+			 *     - ``csv.warnings.ingredient_fallback_taxonomy``: no clear ingredient column, one chosen from taxonomy matches (``column``: 1-based column index or column header).
+			 *     - ``csv.warnings.ingredient_fallback_shape``: no ingredient name matched the taxonomy, one column chosen from its text shape (``column``: 1-based column index or column header).
+			 *     - ``csv.warnings.multiple_origins``: several origins found, only the first kept (``rows``).
+			 *     - ``csv.warnings.extra_ingredients``: the parser returned more ingredients than data rows, the extra ones were ignored (``count``: number of extra results).
+			 *     - ``csv.warnings.missing_ingredients``: the parser returned no result for some rows (``count``: number of missing rows, ``rows``).
 			 * @default []
 			 */
 			warnings: components['schemas']['Note'][];
@@ -557,6 +572,11 @@ export interface components {
 			 */
 			globalEfScore?: number | null;
 			/**
+			 * Normalizedefscore
+			 * @description The normalized global EF score of the recipe (0-100 higher is better), null if no ingredients have a score
+			 */
+			normalizedEfScore?: number | null;
+			/**
 			 * Labelsbonus
 			 * @description The bonus from ingredient labels, null if no ingredients have a score, 0 if no labels
 			 */
@@ -594,12 +614,24 @@ export interface components {
 			missingIngredientIds: string[];
 			/**
 			 * Notes
-			 * @description Notes about the recipe-level score computation (e.g. seasonality), null when no ingredients have a score
+			 * @description Notes about the recipe-level score computation, null when no ingredients have a score. Known ``id`` values:
+			 *
+			 *     - ``notes.seasonality.no_fresh_produce``: the recipe has no fresh produce, so there is no seasonality bonus/malus (no ``params``).
+			 *     - ``notes.seasonality.all_in_season``: all fresh produce is in season, maximum seasonality bonus (no ``params``).
 			 */
 			notes?: components['schemas']['Note'][] | null;
 			/**
 			 * Ingredientsnotes
-			 * @description Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score
+			 * @description Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score. Known ``id`` values, with their ``params``:
+			 *
+			 *     - ``notes.label_not_scored``: a label does not contribute to the Green-Score (``label``: localized label name, ``label_id``: label taxonomy id).
+			 *     - ``notes.label_restricted``: a label bonus does not apply to this ingredient type (``label``: localized label name, ``label_id``: label taxonomy id, ``ingredient``: localized ingredient name, ``ingredient_id``: codified ingredient taxonomy id).
+			 *     - ``notes.epi.label_bonus``: the EPI modifier is skipped because the ingredient already has a label bonus (they are not cumulative; no ``params``).
+			 *     - ``notes.epi.no_origin``: no origin, the EPI modifier defaults to world (no ``params``).
+			 *     - ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id).
+			 *     - ``notes.distance.no_country``: the request had no country, the distance modifier defaults to world (no ``params``).
+			 *     - ``notes.distance.no_origin``: the ingredient has no origin, the distance modifier defaults to world (no ``params``).
+			 *     - ``notes.distance.not_found``: no distance score for this origin and country, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id, ``country``: localized country name, ``country_id``: ISO-2 country code).
 			 */
 			ingredientsNotes?: {
 				[key: string]: components['schemas']['Note'][];
@@ -752,9 +784,10 @@ export interface components {
 		 * @example {
 		 *       "icu_template": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
 		 *       "id": "notes.epi.not_found",
-		 *       "message": "EPI modifier: EPI score for origin en:france not found, defaulting to world",
+		 *       "message": "EPI modifier: EPI score for origin France not found, defaulting to world",
 		 *       "params": {
-		 *         "origin": "en:france"
+		 *         "origin": "France",
+		 *         "origin_id": "en:france"
 		 *       }
 		 *     }
 		 */
@@ -901,7 +934,9 @@ export interface components {
 			quantity_unit?: components['schemas']['TaxonomyItem'] | null;
 			/**
 			 * Notes
-			 * @description Notes about the ingredient
+			 * @description Notes about the ingredient produced while parsing it. Known ``id`` values:
+			 *
+			 *     - ``notes.dropped_origins``: the parsed ingredient had several origins, which are not supported, so they were dropped. ``params``: ``origins`` (string), the raw origin string from the parser.
 			 */
 			notes?: components['schemas']['Note'][] | null;
 			/**

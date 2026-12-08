@@ -42,8 +42,8 @@ class Note(BaseModel):
                     "id": "notes.epi.not_found",
                     "icu_template": "EPI modifier: EPI score for origin {origin} not found, "
                     "defaulting to world",
-                    "params": {"origin": "en:france"},
-                    "message": "EPI modifier: EPI score for origin en:france not found, "
+                    "params": {"origin": "France", "origin_id": "en:france"},
+                    "message": "EPI modifier: EPI score for origin France not found, "
                     "defaulting to world",
                 }
             ]
@@ -256,7 +256,16 @@ class RecipeIngredient(BaseModel):
             "sentinel for countable ingredients with no unit)."
         ),
     ] = None
-    notes: Annotated[Optional[list[Note]], Field(description="Notes about the ingredient")] = None
+    notes: Annotated[
+        Optional[list[Note]],
+        Field(
+            description="Notes about the ingredient produced while parsing it. "
+            "Known ``id`` values:\n\n"
+            "- ``notes.dropped_origins``: the parsed ingredient had several origins, "
+            "which are not supported, so they were dropped. "
+            "``params``: ``origins`` (string), the raw origin string from the parser."
+        ),
+    ] = None
     is_in_season: Annotated[
         Optional[bool], Field(description="Whether the ingredient is in season")
     ] = None
@@ -443,7 +452,32 @@ class CsvDetection(BaseModel):
     columns: Annotated[list[CsvColumn], Field(description="Detected columns, in order")]
     warnings: Annotated[
         list[Note],
-        Field(description="Non-fatal detection warnings, translated in the request language"),
+        Field(
+            description="Non-fatal detection warnings, translated in the request language. "
+            "Known ``id`` values, with their ``params``:\n\n"
+            "- ``csv.warnings.rows_without_number``: rows skipped because they had no numeric quantity "
+            "(``rows``: comma-separated row numbers).\n"
+            "- ``csv.warnings.rows_missing_quantity``: rows skipped because the quantity column was empty, "
+            "un-parsable or invalid (eg. negative) (``rows``).\n"
+            "- ``csv.warnings.rows_missing_ingredient``: rows skipped because they had no ingredient name "
+            "(``rows``).\n"
+            "- ``csv.warnings.ragged_rows``: rows with a different number of columns (``rows``).\n"
+            "- ``csv.warnings.ambiguous_columns``: columns matching several roles equally and left unassigned "
+            "(``columns``: comma-separated column references).\n"
+            "- ``csv.warnings.duplicate_ingredient_columns``: extra ingredient columns ignored (``columns``).\n"
+            "- ``csv.warnings.duplicate_quantity_columns``: extra quantity columns ignored (``columns``).\n"
+            "- ``csv.warnings.duplicate_unit_columns``: extra unit columns ignored (``columns``).\n"
+            "- ``csv.warnings.duplicate_origin_columns``: extra origin columns ignored (``columns``).\n"
+            "- ``csv.warnings.ingredient_fallback_taxonomy``: no clear ingredient column, "
+            "one chosen from taxonomy matches (``column``: 1-based column index or column header).\n"
+            "- ``csv.warnings.ingredient_fallback_shape``: no ingredient name matched the taxonomy, "
+            "one column chosen from its text shape (``column``: 1-based column index or column header).\n"
+            "- ``csv.warnings.multiple_origins``: several origins found, only the first kept (``rows``).\n"
+            "- ``csv.warnings.extra_ingredients``: the parser returned more ingredients than data rows, "
+            "the extra ones were ignored (``count``: number of extra results).\n"
+            "- ``csv.warnings.missing_ingredients``: the parser returned no result for some rows "
+            "(``count``: number of missing rows, ``rows``)."
+        ),
     ] = []
 
 
@@ -1051,6 +1085,13 @@ class GreenScoreResponse(CamelModel):
             description="The computed global EF score of the recipe, null if no ingredients have a score"
         ),
     ] = None
+    normalized_ef_score: Annotated[
+        Optional[float],
+        Field(
+            description="The normalized global EF score of the recipe (0-100 higher is better), "
+            "null if no ingredients have a score"
+        ),
+    ] = None
     labels_bonus: Annotated[
         Optional[float],
         Field(
@@ -1096,8 +1137,12 @@ class GreenScoreResponse(CamelModel):
     notes: Annotated[
         Optional[list[Note]],
         Field(
-            description="Notes about the recipe-level score computation "
-            "(e.g. seasonality), null when no ingredients have a score"
+            description="Notes about the recipe-level score computation, "
+            "null when no ingredients have a score. Known ``id`` values:\n\n"
+            "- ``notes.seasonality.no_fresh_produce``: the recipe has no fresh produce, "
+            "so there is no seasonality bonus/malus (no ``params``).\n"
+            "- ``notes.seasonality.all_in_season``: all fresh produce is in season, "
+            "maximum seasonality bonus (no ``params``)."
         ),
     ] = None
     ingredients_notes: Annotated[
@@ -1105,7 +1150,27 @@ class GreenScoreResponse(CamelModel):
         Field(
             description="Per-ingredient notes keyed by ingredient id, "
             "only entries with at least one note are included, "
-            "null if no ingredients have a score"
+            "null if no ingredients have a score. "
+            "Known ``id`` values, with their ``params``:\n\n"
+            "- ``notes.label_not_scored``: a label does not contribute to the Green-Score "
+            "(``label``: localized label name, ``label_id``: label taxonomy id).\n"
+            "- ``notes.label_restricted``: a label bonus does not apply to this ingredient type "
+            "(``label``: localized label name, ``label_id``: label taxonomy id, "
+            "``ingredient``: localized ingredient name, "
+            "``ingredient_id``: codified ingredient taxonomy id).\n"
+            "- ``notes.epi.label_bonus``: the EPI modifier is skipped because the ingredient already "
+            "has a label bonus (they are not cumulative; no ``params``).\n"
+            "- ``notes.epi.no_origin``: no origin, the EPI modifier defaults to world (no ``params``).\n"
+            "- ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world "
+            "(``origin``: localized origin name, ``origin_id``: origin taxonomy id).\n"
+            "- ``notes.distance.no_country``: the request had no country, "
+            "the distance modifier defaults to world (no ``params``).\n"
+            "- ``notes.distance.no_origin``: the ingredient has no origin, "
+            "the distance modifier defaults to world (no ``params``).\n"
+            "- ``notes.distance.not_found``: no distance score for this origin and country, "
+            "the modifier defaults to world (``origin``: localized origin name, "
+            "``origin_id``: origin taxonomy id, ``country``: localized country name, "
+            "``country_id``: ISO-2 country code)."
         ),
     ] = None
     ingredients: Annotated[

@@ -17,6 +17,7 @@
 	import { _ } from '$lib/i18n';
 	import Tags from './Tags.svelte';
 	import HelperTooltip from './HelperTooltip.svelte';
+	import FieldLabel from './FieldLabel.svelte';
 	import IconMdiDelete from '@iconify-svelte/mdi/delete';
 	import IconMdiAlertOutline from '@iconify-svelte/mdi/alert-outline';
 	import IconMdiLeaf from '@iconify-svelte/mdi/leaf';
@@ -45,13 +46,25 @@
 
 	let {
 		ingredient = $bindable(),
-		isFirstItem = false, // eslint-disable-line @typescript-eslint/no-unused-vars
+		isFirstItem = false,
 		isLastItem = false,
 		missingIngredientIds = [],
 		scoreNotes = [],
 		onDelete,
 		onNotEmpty
 	}: Props = $props();
+
+	/**
+	 * Extra classes applied to every grid cell of this row.
+	 *
+	 * The row is `display: contents`, so no border can be drawn on the row box
+	 * itself. Instead each cell of a non-first row gets a top border, which
+	 * joins across the grid into one separator line. Restricted to `lg` because
+	 * the mobile layout is already visually separated.
+	 */
+	let cellClasses = $derived(
+		isFirstItem ? '' : 'lg:border-base-400 lg:border-t lg:border-dashed lg:pt-2'
+	);
 
 	/** Whether this ingredient was not accounted for in the last green-score. */
 	let isMissing = $derived(missingIngredientIds.includes(ingredient.id));
@@ -140,23 +153,37 @@
 	}
 </script>
 
-<div class="flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-start">
+{#snippet nameLabel()}
+	<FieldLabel
+		text={$_('recipe.ingredient_name', { default: 'Ingredient name' })}
+		for="ingredient-name-{ingredient.id}"
+		help={$_('helpers.ingredient_name', {
+			default:
+				'The name as written in the recipe. It is never changed when you match the ingredient.'
+		})}
+		helpLabel={$_('helpers.more_info', { default: 'More information' })}
+		class="lg:hidden"
+	/>
+{/snippet}
+
+<!-- One grid row: the cells below are placed into the shared tracks
+     defined by INGREDIENT_GRID_CLASSES on the parent (see RecipeRowEditor.svelte).
+     Captions are only rendered on mobile (`lg:hidden`); from `lg` up the shared
+     header row takes over. -->
+<div class="contents" data-ingredient-row data-ingredient-id={ingredient.id} role="row">
+	<!-- Mobile-only separator: spans both columns to draw a single clean dashed
+	     line above each non-first row. On `lg` the per-cell top borders
+	     (`cellClasses`) take over, so this element is hidden there. -->
+	{#if !isFirstItem}
+		<div
+			class="border-base-400 col-span-2 border-t border-dashed lg:hidden"
+			aria-hidden="true"
+		></div>
+	{/if}
+
 	<!-- Ingredient name: the recipe's own wording, free text -->
-	<div class="flex grow-3 flex-col">
-		<label class="label py-1" for="ingredient-name-{ingredient.id}">
-			<span class="flex items-center gap-1.5">
-				<span class="label-text text-xs">
-					{$_('recipe.ingredient_name', { default: 'Ingredient name' })}
-				</span>
-				<HelperTooltip
-					tip={$_('helpers.ingredient_name', {
-						default:
-							'The name as written in the recipe. It is never changed when you match the ingredient.'
-					})}
-					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-				/>
-			</span>
-		</label>
+	<div class="col-span-2 flex flex-col lg:col-span-1 {cellClasses}" data-cell="name">
+		{@render nameLabel()}
 		<input
 			id="ingredient-name-{ingredient.id}"
 			type="text"
@@ -167,31 +194,24 @@
 	</div>
 
 	<!-- Match: the taxonomy ingredient used for the score ("environment match") -->
-	<div class="flex grow-3 flex-col">
-		<label class="label py-1" for="ingredient-codified-{ingredient.id}">
-			<span class="flex items-center gap-1.5">
-				<span class="label-text text-xs" class:text-error={isMissing}
-					>{$_('recipe.codified_ingredient', { default: 'Environment match' })}</span
-				>
+	<div class="col-span-2 flex flex-col lg:col-span-1 {cellClasses}" data-cell="match">
+		<FieldLabel
+			text={$_('recipe.codified_ingredient', { default: 'Environment match' })}
+			for="ingredient-codified-{ingredient.id}"
+			help={$_('helpers.codified_ingredient', {
+				default:
+					'The Open Food Facts / Agribalyse ingredient your recipe is matched against to compute the ' +
+					'impact. Matching changes this field only: your ingredient name stays as you wrote it.'
+			})}
+			helpLabel={$_('helpers.more_info', { default: 'More information' })}
+			error={isMissing}
+			class="lg:hidden"
+		>
+			{#snippet icon()}
 				{#if isMissing}
-					<!-- Screen-reader status: the missing state is otherwise conveyed
-					     only by colour + icon, so expose it as text here. -->
 					<span class="sr-only">
 						{$_('recipe.ingredient_not_accounted', { default: 'Not accounted' })}
 					</span>
-				{/if}
-				<HelperTooltip
-					tip={$_('helpers.codified_ingredient', {
-						default:
-							'The Open Food Facts / Agribalyse ingredient your recipe is matched against to compute the ' +
-							'impact. Matching changes this field only: your ingredient name stays as you wrote it.'
-					})}
-					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-				/>
-				{#if isMissing}
-					<!-- Stop icon is itself the tooltip trigger (via HelperTooltip's
-					     custom icon snippet) explaining why the ingredient is not
-					     accounted for in the green-score. -->
 					<HelperTooltip
 						tip={$_('recipe.ingredient_not_accounted_tooltip', {
 							default:
@@ -207,8 +227,30 @@
 						{/snippet}
 					</HelperTooltip>
 				{/if}
+			{/snippet}
+		</FieldLabel>
+		<!-- Desktop-only icon: the caption lives in the header, but the missing
+		     status must still be visible next to the widget. -->
+		{#if isMissing}
+			<span class="hidden lg:flex">
+				<HelperTooltip
+					tip={$_('recipe.ingredient_not_accounted_tooltip', {
+						default: 'We could not find a correspondence in our impact database for this ingredient'
+					})}
+					ariaLabel={$_('recipe.ingredient_not_accounted', { default: 'Not accounted' })}
+				>
+					{#snippet icon()}
+						<IconMdiAlertOutline
+							class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
+							aria-hidden="true"
+						/>
+					{/snippet}
+				</HelperTooltip>
 			</span>
-		</label>
+			<span class="sr-only">
+				{$_('recipe.ingredient_not_accounted', { default: 'Not accounted' })}
+			</span>
+		{/if}
 		<Tags
 			tagtype="ingredients"
 			id="ingredient-codified-{ingredient.id}"
@@ -217,6 +259,7 @@
 			single={true}
 			invalid={isMissing}
 			restrictToSuggestions={true}
+			selectListClasses="min-w-64"
 		>
 			{#snippet suggestionIcon(item)}
 				<!-- Show a leaf icon for ingredients that have an EF score (are scorable
@@ -242,12 +285,12 @@
 	</div>
 
 	<!-- Quantity -->
-	<div class="flex w-20 flex-col">
-		<label class="label py-1" for="ingredient-quantity-{ingredient.id}">
-			<span class="label-text text-xs">
-				{$_('recipe.quantity', { default: 'Quantity' })}
-			</span>
-		</label>
+	<div class="flex flex-col {cellClasses}" data-cell="quantity">
+		<FieldLabel
+			text={$_('recipe.quantity', { default: 'Quantity' })}
+			for="ingredient-quantity-{ingredient.id}"
+			class="lg:hidden"
+		/>
 		<input
 			id="ingredient-quantity-{ingredient.id}"
 			type="number"
@@ -259,12 +302,12 @@
 	</div>
 
 	<!-- Unit -->
-	<div class="flex w-32 flex-col">
-		<label class="label py-1" for="ingredient-unit-{ingredient.id}">
-			<span class="label-text text-xs">
-				{$_('recipe.unit', { default: 'Unit' })}
-			</span>
-		</label>
+	<div class="flex flex-col {cellClasses}" data-cell="unit">
+		<FieldLabel
+			text={$_('recipe.unit', { default: 'Unit' })}
+			for="ingredient-unit-{ingredient.id}"
+			class="lg:hidden"
+		/>
 		<Tags
 			tagtype="units"
 			id="ingredient-unit-{ingredient.id}"
@@ -277,108 +320,99 @@
 			selectListClasses="min-w-48"
 			allowedItems={unitsState.compatibleUnits}
 			restrictToSuggestions={true}
+			tagLayout="inline"
 		/>
 	</div>
 
 	<!-- Grams (non-editable display, converted via the API for non-gram units) -->
-	<div class="flex w-20 flex-col">
-		<label class="label py-1">
-			<span class="flex items-center gap-1.5">
-				<span
-					class="label-text text-xs"
-					class:text-error={quantityState.convertError ||
-						(!quantityState.isConverting && isZeroWeight)}
-					>{$_('recipe.grams', { default: 'Grams' })}</span
-				>
-				{#if quantityState.convertError}
-					<!-- Screen-reader status: the conversion error is otherwise conveyed
-					     only by colour + icon, so expose it as text here. -->
-					<span class="sr-only">
-						{$_('recipe.ingredient_conversion_error', { default: 'Conversion error' })}
-					</span>
-				{:else if !quantityState.isConverting && isZeroWeight}
-					<!-- Screen-reader status: the zero-quantity state is otherwise
-					     conveyed only by colour + icon, so expose it as text here. -->
-					<span class="sr-only">
-						{$_('recipe.ingredient_zero_quantity', { default: 'Zero quantity' })}
-					</span>
-				{/if}
-				<HelperTooltip
-					tip={$_('helpers.grams', {
-						default:
-							'Quantity in grams, used for the green-score computation. ' +
-							'Converted from the quantity and unit via the API for non-gram units.'
-					})}
-					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-				/>
-				{#if quantityState.convertError}
-					<HelperTooltip
-						tip={$_('recipe.ingredient_conversion_error_tooltip', {
-							default:
-								'The quantity could not be converted to grams for this unit. ' +
-								'Try a different unit or quantity.'
-						})}
-						ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-					>
-						{#snippet icon()}
-							<IconMdiAlertOutline
-								class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
-								aria-hidden="true"
-							/>
-						{/snippet}
-					</HelperTooltip>
-				{:else if !quantityState.isConverting && isZeroWeight}
-					<HelperTooltip
-						tip={$_('recipe.ingredient_zero_quantity_tooltip', {
-							default:
-								"This ingredient's quantity is 0g, so it cannot be taken into account in the calculation."
-						})}
-						ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-					>
-						{#snippet icon()}
-							<IconMdiAlertOutline
-								class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
-								aria-hidden="true"
-							/>
-						{/snippet}
-					</HelperTooltip>
-				{/if}
-			</span>
-		</label>
-		<div
-			id="ingredient-grams-{ingredient.id}"
-			class="flex h-10 w-full items-center text-sm {quantityState.convertError
-				? 'text-error'
-				: !quantityState.isConverting && isZeroWeight
+	<div class="flex flex-col {cellClasses}" data-cell="grams">
+		<!-- Caption (mobile only): the shared header takes over from `lg` up, so
+		     its error styling is only meaningful here. The status icon is rendered
+		     once, outside the caption, to stay visible at every viewport. -->
+		<FieldLabel
+			text={$_('recipe.grams', { default: 'Grams' })}
+			help={$_('helpers.grams', {
+				default:
+					'Quantity in grams, used for the green-score computation. ' +
+					'Converted from the quantity and unit via the API for non-gram units.'
+			})}
+			helpLabel={$_('helpers.more_info', { default: 'More information' })}
+			error={quantityState.convertError || (!quantityState.isConverting && isZeroWeight)}
+			class="lg:hidden"
+		/>
+		<div class="flex h-10 w-full items-center gap-1.5">
+			<div
+				id="ingredient-grams-{ingredient.id}"
+				class="text-sm {quantityState.convertError || (!quantityState.isConverting && isZeroWeight)
 					? 'text-error'
 					: 'text-base-content/70'}"
-		>
-			{#if quantityState.isConverting}
-				<span class="loading loading-spinner loading-sm"></span>
-			{:else}
-				{ingredient.weight ?? 0}
+			>
+				{#if quantityState.isConverting}
+					<span class="loading loading-spinner loading-sm"></span>
+				{:else}
+					{ingredient.weight ?? 0}
+				{/if}
+			</div>
+			{#if quantityState.convertError}
+				<span class="sr-only">
+					{$_('recipe.ingredient_conversion_error', { default: 'Conversion error' })}
+				</span>
+				<HelperTooltip
+					tip={$_('recipe.ingredient_conversion_error_tooltip', {
+						default:
+							'The quantity could not be converted to grams for this unit. ' +
+							'Try a different unit or quantity.'
+					})}
+					ariaLabel={$_('recipe.ingredient_conversion_error', {
+						default: 'Conversion error'
+					})}
+				>
+					{#snippet icon()}
+						<IconMdiAlertOutline
+							class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
+							aria-hidden="true"
+						/>
+					{/snippet}
+				</HelperTooltip>
+			{:else if !quantityState.isConverting && isZeroWeight}
+				<span class="sr-only">
+					{$_('recipe.ingredient_zero_quantity', { default: 'Zero quantity' })}
+				</span>
+				<HelperTooltip
+					tip={$_('recipe.ingredient_zero_quantity_tooltip', {
+						default:
+							"This ingredient's quantity is 0g, so it cannot be taken into account in the calculation."
+					})}
+					ariaLabel={$_('recipe.ingredient_zero_quantity', { default: 'Zero quantity' })}
+				>
+					{#snippet icon()}
+						<IconMdiAlertOutline
+							class="text-error h-4 w-4 shrink-0 transition-colors duration-200"
+							aria-hidden="true"
+						/>
+					{/snippet}
+				</HelperTooltip>
 			{/if}
 		</div>
 	</div>
 
 	<!-- Labels -->
-	<div class="flex grow-3 flex-col">
-		<label class="label py-1" for="ingredient-labels-{ingredient.id}">
-			<span class="flex items-center gap-1.5">
-				<span class="label-text text-xs" id="ingredient-labels-label-{ingredient.id}"
-					>{$_('recipe.labels', { default: 'Labels' })}</span
-				>
-				<HelperTooltip
-					tip={$_('helpers.labels', {
-						default:
-							'Official certifications (e.g. Organic, Label Rouge, Fair Trade) that grant Green-Score bonuses.'
-					})}
-					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-				/>
+	<div class="col-span-2 flex flex-col lg:col-span-1 {cellClasses}" data-cell="labels">
+		<FieldLabel
+			text={$_('recipe.labels', { default: 'Labels' })}
+			for="ingredient-labels-{ingredient.id}"
+			help={$_('helpers.labels', {
+				default:
+					'Official certifications (e.g. Organic, Label Rouge, Fair Trade) that grant Green-Score bonuses.'
+			})}
+			helpLabel={$_('helpers.more_info', { default: 'More information' })}
+		>
+			{#snippet icon()}
 				{#if labelNotesTip.length}
-					<!-- Stop icon is itself the tooltip trigger (via HelperTooltip's
-					     custom icon snippet) listing why some labels are not scored,
-					     mirroring the zero-quantity / not-accounted warnings. -->
+					<!-- A single warning icon for every viewport: it used to be
+					     duplicated into a mobile copy inside the label and a desktop
+					     copy beside it, which put the same warning message in the DOM
+					     twice (breaking locators that scope the warning to the cell). -->
 					<HelperTooltip
 						tip={labelNotesTip.join('\n')}
 						ariaLabel={$_('recipe.ingredient_labels_not_scored', {
@@ -393,27 +427,22 @@
 						{/snippet}
 					</HelperTooltip>
 				{/if}
-			</span>
-		</label>
-		<Tags tagtype="labels" bind:tags={ingredient.labels} />
+			{/snippet}
+		</FieldLabel>
+		<Tags tagtype="labels" bind:tags={ingredient.labels} selectListClasses="min-w-64" />
 	</div>
 
 	<!-- Fresh fruit/vegetable + seasonality -->
-	<div class="flex w-48 flex-col">
-		<label class="label py-1" for="ingredient-fresh-{ingredient.id}">
-			<span class="flex items-center gap-1.5">
-				<span class="label-text text-xs" id="ingredient-fresh-label-{ingredient.id}"
-					>{$_('recipe.fresh_plant', { default: 'Fresh fruit/veg' })}</span
-				>
-				<HelperTooltip
-					tip={$_('helpers.seasonality', {
-						default:
-							'Check if seasonal fruits and vegetables are produced in season for a score bonus.'
-					})}
-					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-				/>
-			</span>
-		</label>
+	<div class="col-span-2 flex flex-col lg:col-span-1 {cellClasses}" data-cell="fresh">
+		<FieldLabel
+			text={$_('recipe.fresh_plant', { default: 'Fresh fruit/veg' })}
+			for="ingredient-fresh-{ingredient.id}"
+			help={$_('helpers.seasonality', {
+				default: 'Check if seasonal fruits and vegetables are produced in season for a score bonus.'
+			})}
+			helpLabel={$_('helpers.more_info', { default: 'More information' })}
+			class="lg:hidden"
+		/>
 		<div class="flex min-h-10 items-center gap-2">
 			<input
 				id="ingredient-fresh-{ingredient.id}"
@@ -422,6 +451,7 @@
 				checked={ingredient.isFreshPlant}
 				onchange={toggleFreshPlant}
 				aria-labelledby="ingredient-fresh-label-{ingredient.id}"
+				aria-label={$_('recipe.fresh_plant', { default: 'Fresh fruit/veg' })}
 			/>
 			{#if ingredient.isFreshPlant}
 				<!-- Vertical selector: off-season (default, top) / in-season (bottom) -->
@@ -456,21 +486,15 @@
 	</div>
 
 	<!-- Origin -->
-	<div class="flex grow-3 flex-col">
-		<label class="label py-1" for="ingredient-origin-{ingredient.id}">
-			<span class="flex items-center gap-1.5">
-				<span class="label-text text-xs" id="ingredient-origin-label-{ingredient.id}"
-					>{$_('recipe.origin', { default: 'Origin' })}</span
-				>
-				<HelperTooltip
-					tip={$_('helpers.origin', {
-						default:
-							'Geographical origin of the ingredient, used to evaluate transportation impact.'
-					})}
-					ariaLabel={$_('helpers.more_info', { default: 'More information' })}
-				/>
-			</span>
-		</label>
+	<div class="col-span-2 flex flex-col lg:col-span-1 {cellClasses}" data-cell="origin">
+		<FieldLabel
+			text={$_('recipe.origin', { default: 'Origin' })}
+			help={$_('helpers.origin', {
+				default: 'Geographical origin of the ingredient, used to evaluate transportation impact.'
+			})}
+			helpLabel={$_('helpers.more_info', { default: 'More information' })}
+			class="lg:hidden"
+		/>
 		<Tags
 			tagtype="countries"
 			tags={ingredient.origin ? [ingredient.origin] : []}
@@ -478,14 +502,16 @@
 				ingredient.origin = newTags[0] ?? null;
 			}}
 			single={true}
+			selectListClasses="min-w-64"
+			tagLayout="inline"
 		/>
 	</div>
 
 	<!-- Delete Button -->
-	<div class="flex w-12 flex-col items-end justify-center pb-1">
+	<div class="col-span-2 flex items-end justify-end lg:col-span-1 {cellClasses}" data-cell="delete">
 		{#if !(isLastItem && isIngredientEmpty(ingredient))}
 			<button
-				class="btn btn-circle btn-ghost btn-sm text-error mt-2"
+				class="btn btn-circle btn-ghost btn-sm text-error"
 				onclick={handleDelete}
 				aria-label={$_('recipe.delete_ingredient', { default: 'Delete ingredient' })}
 			>

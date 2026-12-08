@@ -77,6 +77,53 @@ def taxonomy_lang_label_and_synonyms(
     return result
 
 
+def _node_label(node: "taxonomy.TaxonomyNode", lang: str) -> str:
+    """Localized label of a taxonomy node, with the same language fallback as
+    :func:`taxonomy_lang_label_and_synonyms` (``lang`` -> ``xx`` -> ``en`` -> id)."""
+    return node.names.get(lang, node.names.get("xx", node.names.get("en", node.id)))
+
+
+@async_cache(maxsize=200)
+async def localized_origin_label(lang: str, origin_id: str) -> Optional[str]:
+    """Localized label of an origin id (e.g. ``"en:france"``), ``None`` if unknown."""
+    origins_taxonomy = await get_origins_taxonomy()
+    node = origins_taxonomy[origin_id]
+    return _node_label(node, lang) if node is not None else None
+
+
+@async_cache(maxsize=200)
+async def localized_ingredient_label(lang: str, ingredient_id: str) -> Optional[str]:
+    """Localized label of an ingredient id (e.g. ``"en:apple"``), ``None`` if unknown."""
+    ingredients_taxonomy = await get_ingredients_taxonomy()
+    node = ingredients_taxonomy[ingredient_id]
+    return _node_label(node, lang) if node is not None else None
+
+
+@async_cache(maxsize=200)
+async def localized_label_label(lang: str, label_id: str) -> Optional[str]:
+    """Localized label of a label id (e.g. ``"en:eu-organic"``), ``None`` if unknown."""
+    labels_taxonomy = await get_labels_taxonomy()
+    node = labels_taxonomy[label_id]
+    return _node_label(node, lang) if node is not None else None
+
+
+@async_cache(maxsize=200)
+async def localized_country_label(lang: str, country_code: str) -> Optional[str]:
+    """Localized name of a country given its ISO-2 code (e.g. ``"FR"``).
+
+    The distance note stores the country as an ISO-2 code (like the green-score
+    request), not an origin taxonomy id. We map it to the matching country origin
+    (``origins_by_country_code``) and reuse the origin label for consistency.
+    Returns ``None`` when the code is unknown.
+    """
+    origin_id = (
+        (await origins_by_country_code()).get(country_code.upper()) if country_code else None
+    )
+    if origin_id is None:
+        return None
+    return await localized_origin_label(lang, origin_id)
+
+
 @async_cache(maxsize=1)
 async def get_origins_taxonomy() -> taxonomy.Taxonomy:
     """Get the origins taxonomy from Open Food Facts API"""

@@ -51,8 +51,6 @@
 		"unknown": "Desconegut",
 		"delete_ingredient": "Eliminar ingredient",
 		"action": "Acció",
-		"summary": "Resum",
-		"ingredients_count": "ingredient(s) afegit(s)",
 		"computing": "Calculant puntuació...",
 		"numeric_score": "Puntuació",
 		"ignored_ingredients": "ingredient(s) ignorat(s)",

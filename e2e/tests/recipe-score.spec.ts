@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page, type Locator } from '@playwright/test';
 
 /**
  * The exact recipe text exercised by this test.
@@ -38,6 +38,61 @@ Beurre\t30\tg\tFrance\t`;
  * after verifying the new score is correct.
  */
 const EXPECTED_LETTER_GRADE = 'A';
+
+/**
+ * Select an origin for an ingredient by its position in the editor.
+ *
+ * The origin tag widget has no id, and the ingredient name input exposes its
+ * value only as a property, so the row is addressed by index. Each editor row
+ * carries `data-ingredient-row`, and each column a `data-cell` marker.
+ *
+ * @param page - The Playwright page.
+ * @param ingredientIndex - Zero-based index of the ingredient row.
+ * @param originLabel - The origin label to select (e.g. "France").
+ */
+async function selectOrigin(page: Page, ingredientIndex: number, originLabel: string) {
+	const row = page.locator('[data-ingredient-row]').nth(ingredientIndex);
+	const originColumn = row.locator('[data-cell="origin"]');
+	const input = originColumn.locator('.dropdown input');
+	await input.fill(originLabel);
+	const suggestion = originColumn
+		.locator('.dropdown-content button')
+		.filter({ has: page.getByText(originLabel, { exact: true }) })
+		.first();
+	// The tag widget commits a suggestion on mousedown, before input blur.
+	await expect(suggestion).toBeVisible({ timeout: 10_000 });
+	await suggestion.dispatchEvent('mousedown');
+}
+
+/**
+ * Click the "compute score" button and wait for the green-score response.
+ *
+ * @param page - The Playwright page.
+ * @returns The green-score response (already awaited).
+ */
+async function recompute(page: Page) {
+	const response = page.waitForResponse(
+		(res) => res.url().endsWith('/v1/green-score') && res.request().method() === 'POST'
+	);
+	await page.getByRole('button', { name: 'Calculer le score' }).click();
+	const result = await response;
+	expect(result.ok()).toBe(true);
+	return result;
+}
+
+/**
+ * Open a collapsed `<details>` section, regardless of its current state.
+ *
+ * Setting the `open` attribute directly avoids toggling it closed when it is
+ * already open (e.g. after the component re-rendered following a recompute).
+ *
+ * @param details - The `<details>` locator to open.
+ */
+async function openDetails(details: Locator) {
+	await details.evaluate((element) => {
+		(element as HTMLDetailsElement).open = true;
+	});
+}
 
 test.describe('Recipe green-score integration', () => {
 	// The test switches locale, parses a recipe (async API), and waits for the
@@ -91,10 +146,13 @@ test.describe('Recipe green-score integration', () => {
 		//     both stay visible: the name comes from the parser ("pommes" for
 		//     "4 pommes"), next to the taxonomy match it was scored against.
 		//     This is what prevents "hiding" a match behind a different name.
-		const firstRow = page.locator('[id^="ingredient-name-"]').first().locator('..').locator('..');
+		const firstRow = page.locator('[data-ingredient-row]').first();
 		await expect(firstRow.locator('[id^="ingredient-name-"]')).toHaveValue('pâte brisée');
+		// The environment-match selector sits next to the name; it is reachable by
+		// its accessible name (the field's textbox), which stays valid even though
+		// the visible caption is hidden behind the shared desktop header.
 		await expect(
-			firstRow.getByText('Correspondance environnementale', { exact: true })
+			firstRow.getByRole('textbox', { name: 'Correspondance environnementale' })
 		).toBeVisible();
 
 		// 8. Wait for the green-score logo to render.
@@ -115,16 +173,53 @@ test.describe('Recipe green-score integration', () => {
 		await labels.locator('input').fill(unsupportedLabel);
 		await labels.locator('input').press('Enter');
 		// The warning lives in a tooltip on a sign next to the labels label:
-		// its screen-reader text carries the note message.
-		const warning = page.locator('span.sr-only', {
-			hasText: `Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
-		});
+		// its screen-reader text carries the note message. Scope it to the labels
+		// editor, since the summary table shows the same note in its own tooltip.
+		const warning = page
+			.locator('span.sr-only', {
+				hasText: `Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
+			})
+			.within(labels);
 		await expect(warning).toBeAttached({ timeout: 15_000 });
+
+		// The summary table also shows the same label greyed, with the note as a
+		// tooltip, so the affected label is visible next to the other qualifiers.
+		// The greyed copy is the one wrapped in a tooltip.
+		// The summary table shows this label greyed (the existing label, styled)
+		// with the note as a tooltip. It must appear exactly once, not as a
+		// second greyed copy next to the normal label.
+		const summaryTable = page.getByRole('table');
+		// The existing label is a focusable button (no extra copy), so keyboard
+		// users can reach it; the explanation is both the hover tooltip and a
+		// real-text description referenced by aria-describedby.
+		const greyedLabel = summaryTable.getByRole('button', { name: unsupportedLabel });
+		await expect(greyedLabel).toBeVisible({ timeout: 15_000 });
+		await expect(greyedLabel).toHaveCount(1);
+		const tooltipSpan = greyedLabel.locator('..');
+		await expect(tooltipSpan).toHaveClass(/tooltip/);
+		await expect(tooltipSpan).toHaveAttribute(
+			'data-tip',
+			`Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
+		);
+		const describedBy = await greyedLabel.getAttribute('aria-describedby');
+		expect(describedBy).toBeTruthy();
+		await expect(summaryTable.locator(`#${describedBy}`)).toHaveText(
+			`Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
+		);
+
 		await labels.getByRole('button', { name: `Remove tag "${unsupportedLabel}"` }).click();
 		await expect(warning).toHaveCount(0);
 
 		// 9. Assert the numeric score is also displayed (format: "XX.X/100").
 		await expect(page.getByText(/\d+\.\d+\/100/)).toBeVisible();
+
+		// 9b. The read-only summary table lists every non-empty ingredient
+		//     with its name and weight (quantity as entered, unit label
+		//     included; the gram unit is localized as "gramme" in French).
+		//     The ingredient cell also carries the taxonomy match on a second line,
+		//     so match on the recipe's own wording as a substring.
+		await expect(summaryTable.getByRole('cell', { name: /pâte brisée/ }).first()).toBeVisible();
+		await expect(summaryTable.getByRole('cell', { name: '50 gramme', exact: true })).toBeVisible();
 
 		// 11. Verify the metadata is still editable on the edit view and that the
 		//     tab title follows the edited value.
@@ -148,7 +243,7 @@ test.describe('Recipe green-score integration', () => {
 		await page.locator('#recipe-text').fill(RECIPE_TEXT);
 		await page.getByRole('button', { name: 'Noter la recette' }).click();
 		await expect(page).toHaveURL(/\/score$/);
-		await expect(page.locator('img.h-32')).toBeVisible({ timeout: 15_000 });
+		await expect(page.locator('img#green-score-logo')).toBeVisible({ timeout: 15_000 });
 
 		// Keep the second edit inside the first one's blur delay without racing the test runner.
 		const clockStart = new Date('2030-01-01T00:00:00Z');
@@ -200,6 +295,63 @@ test.describe('Recipe green-score integration', () => {
 		const eggScore = await recompute();
 		expect((await eggScore.json()).missingIngredientIds).not.toContain(ingredientId);
 		await expect(missingWarning).toHaveCount(0);
+	});
+
+	test('origin modifiers defaulting to world are reported under the score, grouped per type', async ({
+		page
+	}) => {
+		// Same offline setup as the main scenario.
+		await page.route('**/*', (route) => {
+			const { hostname } = new URL(route.request().url());
+			return hostname === 'localhost' || hostname === '127.0.0.1'
+				? route.continue()
+				: route.abort();
+		});
+		await page.goto('/');
+		await page.waitForLoadState('networkidle');
+		await page.locator('.locale-selector select').selectOption('fr-FR');
+		await page.getByRole('link', { name: 'Notez une recette' }).click();
+		await page.locator('#recipe-text').fill(RECIPE_TEXT);
+		await page.getByRole('button', { name: 'Noter la recette' }).click();
+		await expect(page).toHaveURL(/\/score$/);
+		await expect(page.locator('img.h-32')).toBeVisible({ timeout: 15_000 });
+
+		// The additional info section is folded by default; unfold it.
+		const details = page.locator('details', { hasText: 'Informations complémentaires' });
+		await openDetails(details);
+
+		// The three ingredients without an origin are grouped on a single EPI line;
+		// beurre (already "France") is not listed.
+		const epiNoOrigin = details.locator('li', {
+			hasText: /^Modificateur EPI : aucune origine fournie.*\(pâte brisée, pommes, sucre\)$/
+		});
+		await expect(epiNoOrigin).toBeVisible({ timeout: 15_000 });
+
+		// Selecting a country makes the distance modifier apply: with no origin,
+		// it now has its own line listing the same ingredients.
+		await page.locator('#country-select-bottom').selectOption('FR');
+		await recompute(page);
+		await openDetails(details);
+		const distanceNoOrigin = details.locator('li', {
+			hasText: /^Modificateur de distance : aucune origine fournie.*\(pâte brisée, pommes, sucre\)$/
+		});
+		await expect(distanceNoOrigin).toBeVisible();
+
+		// Giving sucre an origin removes it from both "no origin" lists.
+		// sucre is the third ingredient of the fixture recipe.
+		await selectOrigin(page, 2, 'France');
+		await recompute(page);
+		await openDetails(details);
+		await expect(
+			details.locator('li', {
+				hasText: /^Modificateur EPI : aucune origine fournie.*\(pâte brisée, pommes\)$/
+			})
+		).toBeVisible();
+		await expect(
+			details.locator('li', {
+				hasText: /^Modificateur de distance : aucune origine fournie.*\(pâte brisée, pommes\)$/
+			})
+		).toBeVisible();
 	});
 
 	test('user pastes a spreadsheet, sees the detection preview and scores it', async ({ page }) => {

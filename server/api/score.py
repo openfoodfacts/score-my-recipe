@@ -215,7 +215,7 @@ async def gather_labels_bonus(
         labels_to_apply = []
         for label in ingredient.labels:
             if label.id not in labels_bonus:
-                metric.add_note("notes.label_not_scored", label=label.label)
+                metric.add_note("notes.label_not_scored", label_id=label.id, label=label.label)
                 continue
             if label.id in labels_restrictions:
                 if (
@@ -225,6 +225,7 @@ async def gather_labels_bonus(
                     metric.add_note(
                         "notes.label_restricted",
                         ingredient_id=ingredient.codified_ingredient.id,
+                        label_id=label.id,
                         label=label.label,
                     )
                     continue
@@ -261,7 +262,11 @@ async def gather_epi_modifiers(
             metric.add_note("notes.epi.no_origin")
             modifier = epi_modifiers["en:world"]
         elif ingredient.origin.id not in epi_modifiers:
-            metric.add_note("notes.epi.not_found", origin=ingredient.origin.id)
+            metric.add_note(
+                "notes.epi.not_found",
+                origin_id=ingredient.origin.id,
+                origin=ingredient.origin.label,
+            )
             modifier = epi_modifiers["en:world"]
         else:
             modifier = epi_modifiers[ingredient.origin.id]
@@ -298,7 +303,10 @@ async def gather_distances_modifiers(
                 or (country_id, country_origin_id) not in distances_modifiers
             ):
                 metric.add_note(
-                    "notes.distance.not_found", origin=ingredient.origin.id, country=country
+                    "notes.distance.not_found",
+                    origin_id=ingredient.origin.id,
+                    origin=ingredient.origin.label,
+                    country_id=country,
                 )
                 modifier = score_data.DEFAULT_DISTANCE_MODIFIER
             else:
@@ -449,6 +457,7 @@ async def compute_green_score(
         ingredients_notes = None
     return types.GreenScoreResponse(
         global_ef_score=ef_score,
+        normalized_ef_score=normalized_ef_score,
         labels_bonus=labels_bonus,
         epi_modifier=epi_modifier,
         distances_modifier=distances_modifier,
