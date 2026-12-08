@@ -148,8 +148,11 @@ test.describe('Recipe green-score integration', () => {
 		//     This is what prevents "hiding" a match behind a different name.
 		const firstRow = page.locator('[data-ingredient-row]').first();
 		await expect(firstRow.locator('[id^="ingredient-name-"]')).toHaveValue('pâte brisée');
+		// The environment-match selector sits next to the name; it is reachable by
+		// its accessible name (the field's textbox), which stays valid even though
+		// the visible caption is hidden behind the shared desktop header.
 		await expect(
-			firstRow.getByText('Correspondance environnementale', { exact: true })
+			firstRow.getByRole('textbox', { name: 'Correspondance environnementale' })
 		).toBeVisible();
 
 		// 8. Wait for the green-score logo to render.
@@ -172,9 +175,9 @@ test.describe('Recipe green-score integration', () => {
 		// The warning lives in a tooltip on a sign next to the labels label:
 		// its screen-reader text carries the note message. Scope it to the labels
 		// editor, since the summary table shows the same note in its own tooltip.
-		const warning = labels.locator('span.sr-only', {
+		const warning = page.locator('span.sr-only', {
 			hasText: `Le label ${unsupportedLabel} n’a pas été pris en compte dans le Green-Score.`
-		});
+		}).within(labels);
 		await expect(warning).toBeAttached({ timeout: 15_000 });
 
 		// The summary table also shows the same label greyed, with the note as a

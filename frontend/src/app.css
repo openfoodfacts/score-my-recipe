@@ -26,6 +26,11 @@
 	--color-base-200: #f3f0ee;
 	--color-base-300: #ebe8e6;
 
+	/* Fallback height of the sticky navbar, until `+layout.svelte` measures the
+	 real value and overrides it on the root element. Used by in-page sticky
+	 headers to offset themselves below the navbar. */
+	--app-navbar-height: 4.5rem;
+
 	/* border radius */
 	--radius-selector: 1rem;
 	--radius-field: 1rem;

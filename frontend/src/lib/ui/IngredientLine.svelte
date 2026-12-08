@@ -171,6 +171,16 @@
      Captions are only rendered on mobile (`lg:hidden`); from `lg` up the shared
      header row takes over. -->
 <div class="contents" data-ingredient-row data-ingredient-id={ingredient.id} role="row">
+	<!-- Mobile-only separator: spans both columns to draw a single clean dashed
+	     line above each non-first row. On `lg` the per-cell top borders
+	     (`cellClasses`) take over, so this element is hidden there. -->
+	{#if !isFirstItem}
+		<div
+			class="border-base-400 col-span-2 border-t border-dashed lg:hidden"
+			aria-hidden="true"
+		></div>
+	{/if}
+
 	<!-- Ingredient name: the recipe's own wording, free text -->
 	<div class="col-span-2 flex flex-col lg:col-span-1 {cellClasses}" data-cell="name">
 		{@render nameLabel()}
@@ -392,10 +402,13 @@
 					'Official certifications (e.g. Organic, Label Rouge, Fair Trade) that grant Green-Score bonuses.'
 			})}
 			helpLabel={$_('helpers.more_info', { default: 'More information' })}
-			class="lg:hidden"
 		>
 			{#snippet icon()}
 				{#if labelNotesTip.length}
+					<!-- A single warning icon for every viewport: it used to be
+					     duplicated into a mobile copy inside the label and a desktop
+					     copy beside it, which put the same warning message in the DOM
+					     twice (breaking locators that scope the warning to the cell). -->
 					<HelperTooltip
 						tip={labelNotesTip.join('\n')}
 						ariaLabel={$_('recipe.ingredient_labels_not_scored', {
@@ -412,23 +425,6 @@
 				{/if}
 			{/snippet}
 		</FieldLabel>
-		{#if labelNotesTip.length}
-			<span class="hidden lg:flex">
-				<HelperTooltip
-					tip={labelNotesTip.join('\n')}
-					ariaLabel={$_('recipe.ingredient_labels_not_scored', {
-						default: 'Some labels are not included in the Green-Score'
-					})}
-				>
-					{#snippet icon()}
-						<IconMdiAlertOutline
-							class="text-warning h-4 w-4 shrink-0 transition-colors duration-200"
-							aria-hidden="true"
-						/>
-					{/snippet}
-				</HelperTooltip>
-			</span>
-		{/if}
 		<Tags tagtype="labels" bind:tags={ingredient.labels} />
 	</div>
 

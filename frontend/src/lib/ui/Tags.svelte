@@ -65,6 +65,10 @@
 		// are accepted. Non-matching typed values are silently ignored (no tag
 		// added, the text stays in the input so the user can correct it).
 		restrictToSuggestions?: boolean;
+		// Accessible name for the widget's text input, used when no native
+		// <label for> points to it (e.g. per-row ingredient fields whose caption
+		// lives in a shared header). Makes the input reachable by role + name.
+		ariaLabel?: string;
 	};
 
 	type Suggestion = {
@@ -83,7 +87,8 @@
 		formatLabel = (tag: TaxonomyItem) => tag.label,
 		selectListClasses = 'w-full',
 		allowedItems = null,
-		restrictToSuggestions = false
+		restrictToSuggestions = false,
+		ariaLabel
 	}: Props = $props();
 
 	// Border treatment mirrors the focus state: red when invalid, otherwise the
@@ -571,6 +576,7 @@
 			<input
 				type="text"
 				class="input input-bordered w-full bg-transparent outline-hidden"
+				aria-label={ariaLabel}
 				onkeydown={inputHandler}
 				onblur={inputBlurHandler}
 				bind:value={newValue}

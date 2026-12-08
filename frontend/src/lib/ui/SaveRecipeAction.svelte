@@ -210,7 +210,12 @@
 	});
 </script>
 
-<button type="button" class="btn btn-secondary {className}" id={"save-recipe-button" + idSuffix} onclick={openSaveDialog}>
+<button
+	type="button"
+	class="btn btn-secondary {className}"
+	id={'save-recipe-button' + idSuffix}
+	onclick={openSaveDialog}
+>
 	{$_('recipe.save_recipe', { default: 'Save recipe' })}
 </button>
 
@@ -221,7 +226,7 @@
 		hasDuplicateTitle={saveTitleHasDuplicate}
 		{isSaving}
 		{savingAction}
-		idSuffix={idSuffix}
+		{idSuffix}
 		error={saveError}
 		onsave={() => handleSave(false)}
 		onsaveasnew={() => handleSave(true)}

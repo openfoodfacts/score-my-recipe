@@ -347,7 +347,11 @@
 				<!-- Country selector + save recipe, in a panel above the score -->
 				<div class="bg-base-200 rounded-lg p-4">
 					<div class="flex flex-wrap items-end gap-4">
-						<CountrySelect bind:value={country} showNoCountryWarning={hasNoCountryNote} idSuffix="-top" />
+						<CountrySelect
+							bind:value={country}
+							showNoCountryWarning={hasNoCountryNote}
+							idSuffix="-top"
+						/>
 						<SaveRecipeAction
 							{title}
 							{description}
@@ -401,7 +405,11 @@
 
 		<!-- Actions -->
 		<div class="mt-6 flex flex-wrap items-end gap-4">
-			<CountrySelect bind:value={country} showNoCountryWarning={hasNoCountryNote} idSuffix="-bottom" />
+			<CountrySelect
+				bind:value={country}
+				showNoCountryWarning={hasNoCountryNote}
+				idSuffix="-bottom"
+			/>
 			<button
 				class="btn btn-primary"
 				onclick={fetchGreenScore}

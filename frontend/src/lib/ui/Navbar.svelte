@@ -10,7 +10,10 @@
 	let hasSavedRecipes = $derived(savedRecipes.recipes.length > 0);
 </script>
 
-<nav class="bg-base-200 border-base-300 sticky top-0 z-50 border-b">
+<!-- `data-sticky-header` lets `+layout.svelte` measure this sticky bar and expose
+     its height as `--app-navbar-height`, so in-page sticky headers can offset
+     themselves below it. -->
+<nav class="bg-base-200 border-base-300 sticky top-0 z-50 border-b" data-sticky-header>
 	<div
 		class="mx-auto flex w-full max-w-7xl flex-row flex-wrap justify-between gap-4 px-6 py-4 md:items-center"
 	>

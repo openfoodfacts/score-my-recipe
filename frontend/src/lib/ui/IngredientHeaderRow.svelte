@@ -28,9 +28,13 @@
 </script>
 
 <!-- The bottom border separates the header from the first row (rows themselves
-     only draw a top border from the second one on, so nothing is doubled). -->
+     only draw a top border from the second one on, so nothing is doubled).
+     Sticky below the app navbar (`--app-navbar-height`, measured by the layout)
+     so the column captions stay visible while scrolling. The opaque `bg-base-100`
+     hides the rows sliding underneath; `z-10` keeps it under the navbar (`z-50`)
+     and the tag/tooltip popups (`z-50`/`z-100`). -->
 <div
-	class="{INGREDIENT_GRID_CLASSES} border-base-400 hidden lg:grid lg:items-end lg:border-b lg:border-dashed"
+	class="{INGREDIENT_GRID_CLASSES} border-base-400 bg-base-100 sticky top-(--app-navbar-height) z-10 hidden lg:grid lg:items-end lg:border-b lg:border-dashed"
 	aria-hidden="true"
 >
 	<FieldLabel
