@@ -160,9 +160,30 @@ What matters when driving it from your data:
 - **One ingredient per row, in order.**
   Results are aligned with the input rows, so you can join them back to your database rows by position.
   Do not send rows you consider empty.
+
+  Beware though to check "warnings" for possible skipped line (eg. line with no quantities)
+  before joining.
+  Eg.
+  ```
+      "warnings": [
+      {
+        "id": "csv.warnings.rows_without_number",
+        "icu_template": "Rows without a numeric quantity were skipped: {rows}.",
+        "params": {
+          "rows": "4"
+        },
+        "message": "Rows without a numeric quantity were skipped: 4."
+      }
+    ]
+  ```
+
 - **Quantities can be split (`Qty` + `Unit`) or combined (`"200 g"`).**
   Both are understood. A bare number (`"2"`) with no unit is treated as a countable quantity.
   To make a count unambiguous, put `item` in the unit column.
+
+  Note that the former can lead to error, if you only have numbers without units,
+  the parser will consider that this column contains the weight in `g`.
+
 - **Origins and labels are read from their columns.**
   That is the main reason to prefer `parse_csv` over `parse_text` here:
   it carries your already-known origin and label data straight into the response.
@@ -198,6 +219,18 @@ For each ingredient, keep:
 
 `notes` on an ingredient explain a non-obvious parse decision,
 already translated for `lang` (show `Note.message` if you surface it).
+
+Note that the parser does a `best effort`:
+* It might happen that the API was not able to convert your quantities to `g`
+  (lack of information on average weight of an item, or density of a volume).
+  See also [*Convert quantities to grams* section](#convert-quantities-to-grams)
+* The average weight used to compute single items weight might also not be adapted to your context
+* Even if an ingredient as a taxonomy match in `codified_ingredient`, it might not be scorable.
+  See [*Fix ingredient that cannot be scored* section ](#fix-ingredients-that-cannot-be-scored)
+
+It's your responsibility to check you have valid information
+and to eventually ask the user to validate or fill the gaps.
+
 
 ---
 
@@ -301,6 +334,16 @@ Send them to **`POST /v1/green-score`**
       "origin": { "id": "en:france", "label": "France", "isInTaxonomy": true },
       "isFreshPlant": false,
       "isInSeason": false
+    },
+    {
+      "id": "i3",
+      "name": "mediterranean salt",
+      "weight": 1,
+      "codifiedIngredient": null,
+      "labels": [],
+      "origin": null,
+      "isFreshPlant": false,
+      "isInSeason": false
     }
   ]
 }
@@ -311,6 +354,7 @@ Request notes:
 - **`id` must be unique within the recipe.**
   Use your own row ids: they are echoed back, so results join cleanly to your database.
 - **`weight` is in grams** — the `quantity_g` from step 1.
+
 - **`codifiedIngredient` is important but not enforced.**
   An ingredient without one is simply not scored (and shown in `missingIngredientIds`).
   This lets you score a recipe even when one ingredient could not be matched.
@@ -343,6 +387,7 @@ The response:
       "codeSource": "agribalyse_food_code",
       "agribalyse": { "code": "10602", "ciqual_code": "9410", "name_fr": "Wheat flour", "score": 0.5 }
     }
+    ...
   ]
 }
 ```
@@ -351,8 +396,8 @@ How to read it:
 
 - **`letterGrade` / `numericScore`** — the value to display.
 - **`missingIngredientIds`** — the ingredients that were not scored.
-  Use it to show a "based on N of M ingredients" hint,
-  and to feed step 4 with the matching ids.
+  Use it to show a "based on N of M ingredients" hint.
+  It's ok if the ingredients compose a minor part of the product in mass.
 - **`ingredients`** — one entry per input, joined by `id`, with `matchedCode` and the full `agribalyse` row.
   This lets you explain *why* an ingredient scored the way it did, instead of showing a black box.
 - **`notes` / `ingredientsNotes`** — translated explanations of fallbacks
@@ -412,7 +457,7 @@ GET /v1/convert-quantity?value=1&unit=en:cup&ingredient_id=en:milk
 ```
 
 ```json
-{ "quantityG": 240.0 }
+{ "quantity_g": 240.0 }
 ```
 
 - **Mass units** (`g`, `kg`, …) convert without an `ingredient_id`.
@@ -422,7 +467,6 @@ GET /v1/convert-quantity?value=1&unit=en:cup&ingredient_id=en:milk
 - The units available for a given ingredient are listed by **`GET /v1/units`**
   ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_units_v1_units_get)),
   optionally narrowed with `ingredient_id`.
-  Each unit exposes a `standard_unit` (`"g"` or `"ml"`).
 
 `convert-quantity` returns `422` when a conversion is impossible
 (unknown unit, or the ingredient has no density / average weight).
@@ -440,7 +484,7 @@ After matching, some ingredients have no Agribalyse match
 
 **`GET /v1/suggest-scored-ingredient`**
 ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/suggest_scored_ingredient_v1_suggest_scored_ingredient_get))
-tells you *which nearby ingredient is*:
+tells you which *nearby ingredient* might be scorable:
 
 ```text
 GET /v1/suggest-scored-ingredient?lang=en&taxonomy_id=en:vegetable
@@ -455,12 +499,10 @@ GET /v1/suggest-scored-ingredient?lang=en&taxonomy_id=en:vegetable
 }
 ```
 
-Given a broad taxonomy id, it returns the descendants that resolve to an Agribalyse row.
+Given a broad taxonomy id, it returns the descendants that may resolve to an Agribalyse row.
 Use it to move a `"vegetable"` ingredient to a concrete one,
 or to build a mapping from your generic categories to scorable ingredients.
 Cache it like the other vocabularies.
-
-Also the /v1/
 
 
 ---
