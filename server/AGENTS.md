@@ -101,3 +101,8 @@ uv run python tests/data/capture_parse_text.py
 If the pinned green-score letter grade changes after a refresh, update
 `EXPECTED_LETTER_GRADE` in `e2e/tests/recipe-score.spec.ts` after verifying the
 new score is correct.
+
+## Keeps docs updated
+
+On API changes (or functional changes), look at `docs` folder (on top of this repository)
+and eventually update documents accordingly.
