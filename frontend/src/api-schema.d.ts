@@ -465,7 +465,7 @@ export interface components {
 			 * @description Non-fatal detection warnings, translated in the request language. Known ``id`` values, with their ``params``:
 			 *
 			 *     - ``csv.warnings.rows_without_number``: rows skipped because they had no numeric quantity (``rows``: comma-separated row numbers).
-			 *     - ``csv.warnings.rows_missing_quantity``: rows skipped because the quantity column was empty (``rows``).
+			 *     - ``csv.warnings.rows_missing_quantity``: rows skipped because the quantity column was empty, un-parsable or invalid (eg. negative) (``rows``).
 			 *     - ``csv.warnings.rows_missing_ingredient``: rows skipped because they had no ingredient name (``rows``).
 			 *     - ``csv.warnings.ragged_rows``: rows with a different number of columns (``rows``).
 			 *     - ``csv.warnings.ambiguous_columns``: columns matching several roles equally and left unassigned (``columns``: comma-separated column references).
@@ -473,8 +473,8 @@ export interface components {
 			 *     - ``csv.warnings.duplicate_quantity_columns``: extra quantity columns ignored (``columns``).
 			 *     - ``csv.warnings.duplicate_unit_columns``: extra unit columns ignored (``columns``).
 			 *     - ``csv.warnings.duplicate_origin_columns``: extra origin columns ignored (``columns``).
-			 *     - ``csv.warnings.ingredient_fallback_taxonomy``: no clear ingredient column, one chosen from taxonomy matches (``column``: zero-based column index).
-			 *     - ``csv.warnings.ingredient_fallback_shape``: no ingredient name matched the taxonomy, one column chosen from its text shape (``column``).
+			 *     - ``csv.warnings.ingredient_fallback_taxonomy``: no clear ingredient column, one chosen from taxonomy matches (``column``: 1-based column index or column header).
+			 *     - ``csv.warnings.ingredient_fallback_shape``: no ingredient name matched the taxonomy, one column chosen from its text shape (``column``: 1-based column index or column header).
 			 *     - ``csv.warnings.multiple_origins``: several origins found, only the first kept (``rows``).
 			 *     - ``csv.warnings.extra_ingredients``: the parser returned more ingredients than data rows, the extra ones were ignored (``count``: number of extra results).
 			 *     - ``csv.warnings.missing_ingredients``: the parser returned no result for some rows (``count``: number of missing rows, ``rows``).
