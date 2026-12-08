@@ -96,12 +96,12 @@ async def root() -> dict:
     return {"message": "Score My Recipe API"}
 
 
-@app.get("/v1/health")
+@app.get("/v1/health", tags=["monitoring"])
 async def health() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/v1/parse_text")
+@app.post("/v1/parse_text", tags=["parse"])
 @types.async_validate_model
 async def parse_text(request: types.RecipeParseRequest) -> types.RecipeParseResponse:
     """Parse a text and return a list of ingredients with quantities and eventual modifiers"""
@@ -110,7 +110,7 @@ async def parse_text(request: types.RecipeParseRequest) -> types.RecipeParseResp
     return types.RecipeParseResponse(ingredients=ingredients)
 
 
-@app.post("/v1/parse_csv")
+@app.post("/v1/parse_csv", tags=["parse"])
 @types.async_validate_model
 async def parse_csv(request: types.RecipeParseCsvRequest) -> types.RecipeParseCsvResponse:
     """Parse a recipe pasted from a spreadsheet.
@@ -128,7 +128,7 @@ async def parse_csv(request: types.RecipeParseCsvRequest) -> types.RecipeParseCs
     return response
 
 
-@app.get("/v1/origins", response_model_exclude_none=True)
+@app.get("/v1/origins", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_origins(
     filter_query: Annotated[types.OriginsRequest, Query()], response: Response
@@ -142,7 +142,7 @@ async def get_origins(
     return types.OriginsResponse(origins=origins)
 
 
-@app.get("/v1/labels", response_model_exclude_none=True)
+@app.get("/v1/labels", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_labels(
     filter_query: Annotated[types.LabelsRequest, Query()], response: Response
@@ -153,7 +153,7 @@ async def get_labels(
     return types.LabelsResponse(labels=labels)
 
 
-@app.get("/v1/countries", response_model_exclude_none=True)
+@app.get("/v1/countries", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_countries(
     filter_query: Annotated[types.CountriesRequest, Query()], response: Response
@@ -164,7 +164,7 @@ async def get_countries(
     return types.CountriesResponse(countries=countries)
 
 
-@app.get("/v1/ingredients", response_model_exclude_none=True)
+@app.get("/v1/ingredients", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_ingredients(
     filter_query: Annotated[types.IngredientsRequest, Query()], response: Response
@@ -175,7 +175,7 @@ async def get_ingredients(
     return types.IngredientsResponse(ingredients=ingredients)
 
 
-@app.get("/v1/units", response_model_exclude_none=True)
+@app.get("/v1/units", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_units(
     filter_query: Annotated[types.UnitsRequest, Query()], response: Response
@@ -202,7 +202,7 @@ async def get_units(
     return types.UnitsResponse(units=unit_list)
 
 
-@app.get("/v1/suggest-scored-ingredient", response_model_exclude_none=True)
+@app.get("/v1/suggest-scored-ingredient", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def suggest_scored_ingredient(
     filter_query: Annotated[types.SuggestScoredIngredientRequest, Query()], response: Response
@@ -220,7 +220,7 @@ async def suggest_scored_ingredient(
     return types.SuggestScoredIngredientResponse(ingredients=ingredients)
 
 
-@app.post("/v1/green-score")
+@app.post("/v1/green-score", tags=["compute"])
 @types.async_validate_model
 async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreResponse:
     """Compute the green-score of a recipe given as a list of ingredients.
@@ -248,7 +248,7 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
     return api_i18n.translate_green_score(response, request.lang)
 
 
-@app.get("/v1/convert-quantity", response_model_exclude_none=True)
+@app.get("/v1/convert-quantity", response_model_exclude_none=True, tags=["compute"])
 async def convert_quantity(
     filter_query: Annotated[types.ConvertQuantityRequest, Query()], response: Response
 ) -> types.ConvertQuantityResponse:
