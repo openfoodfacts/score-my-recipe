@@ -244,11 +244,11 @@ def test_add_note_builds_notes_without_translation():
     """``add_note`` stores notes with their id and params only,
     the translation fields being filled at the API boundary."""
     metrics = RecipeMetrics()
-    metrics.add_note("notes.epi.not_found", origin_id="en:france")
+    metrics.add_note("notes.epi.not_found", originId="en:france")
     metrics.add_note("notes.seasonality.no_fresh_produce")
     assert metrics.notes is not None
     assert [(note.id, note.params) for note in metrics.notes] == [
-        ("notes.epi.not_found", {"origin_id": "en:france"}),
+        ("notes.epi.not_found", {"originId": "en:france"}),
         ("notes.seasonality.no_fresh_produce", {}),
     ]
     assert all(isinstance(note, Note) for note in metrics.notes)

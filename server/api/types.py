@@ -8,8 +8,10 @@ from pydantic import (
     ConfigDict,
     Field,
     field_validator,
+    model_serializer,
     model_validator,
 )
+from pydantic import SerializationInfo
 from pydantic.alias_generators import to_camel
 from pydantic_core import ValidationError
 from pydantic_async_validation import AsyncValidationModelMixin, async_field_validator
@@ -25,7 +27,21 @@ import api.score_types as score_types
 ITEM_UNIT = "item"
 
 
-class Note(BaseModel):
+class CamelModel(BaseModel):
+    """Base model for the whole API.
+
+    Exposes camelCase aliases (matching the frontend) in the OpenAPI schema
+    and in the serialized JSON, while still accepting snake_case (the Python
+    field names) in the input thanks to ``populate_by_name=True``.
+
+    Every API model inherits from this class, so the wire format is camelCase
+    everywhere, with snake_case kept as an accepted input for compatibility.
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class Note(CamelModel):
     """A note about the computation of a score or of a parsed ingredient.
 
     The computation only fills ``id`` and ``params``;
@@ -40,7 +56,7 @@ class Note(BaseModel):
             "examples": [
                 {
                     "id": "notes.epi.not_found",
-                    "icu_template": "EPI modifier: EPI score for origin {origin} not found, "
+                    "icuTemplate": "EPI modifier: EPI score for origin {origin} not found, "
                     "defaulting to world",
                     "params": {"origin": "France", "origin_id": "en:france"},
                     "message": "EPI modifier: EPI score for origin France not found, "
@@ -67,6 +83,24 @@ class Note(BaseModel):
         Field(description="The message, already translated and formatted (convenience field)"),
     ] = None
 
+    @model_serializer(mode="wrap")
+    def _serialize_with_camel_case_keys(self, handler, info: SerializationInfo):
+        """Serialize with camelCase keys whatever the serialization context.
+
+        Pydantic only applies the alias generator when ``by_alias=True`` is set
+        on the serialization call. FastAPI does that for typed response models,
+        but a ``Note`` embedded in a ``dict[str, Any]`` (eg. the ``params`` of
+        another note) is reached through the plain ``Any`` serializer, which
+        never sets ``by_alias``. Re-serializing in that case keeps the camelCase
+        contract (``icuTemplate``) for every note, wherever it is embedded.
+
+        ``info.by_alias`` being ``None`` is the "schema generation" mode, in
+        which Pydantic already picks the aliases on its own.
+        """
+        if info.by_alias is False:
+            return self.model_dump(by_alias=True)
+        return handler(self)
+
 
 def async_validate_model(fn):
     """Decorator to run async validation on a Pydantic model before calling the function.
@@ -90,7 +124,7 @@ def async_validate_model(fn):
     return wrapper
 
 
-class SuggestedTaxonomyItem(BaseModel):
+class SuggestedTaxonomyItem(CamelModel):
     """A taxonomy reference with an id and a localized label,
     returned by a suggestion API (eg list of origins, etc.)
     """
@@ -111,12 +145,6 @@ class SuggestedTaxonomyItem(BaseModel):
             "Only present in the response when include_synonyms is true.",
         ),
     ]
-
-
-class CamelModel(BaseModel):
-    """Base model exposing camelCase aliases (matching the frontend) in the OpenAPI schema."""
-
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
 class TaxonomyItem(CamelModel):
@@ -179,7 +207,7 @@ class CodifiedIngredient(TaxonomyItem):
         return self
 
 
-class OFFIngredient(BaseModel):
+class OFFIngredient(CamelModel):
     """Ingredient model for Open Food Facts API"""
 
     # TODO convert str to bool and is_in_taxonomy to bool
@@ -201,7 +229,7 @@ class OFFIngredient(BaseModel):
         return str(value)
 
 
-class RecipeIngredient(BaseModel):
+class RecipeIngredient(CamelModel):
     """Ingredient model for Score My Recipe API.
 
     It keeps the user's own wording (``name``, free text)
@@ -219,11 +247,11 @@ class RecipeIngredient(BaseModel):
                         "label": "Apple",
                         "isInTaxonomy": True,
                     },
-                    "quantity_g": 150.0,
+                    "quantityG": 150.0,
                     "origins": {"id": "en:france", "label": "France", "isInTaxonomy": True},
                     "labels": [{"id": "en:organic", "label": "Organic", "isInTaxonomy": True}],
-                    "quantity_value": 0.15,
-                    "quantity_unit": {"id": "xx:kg", "label": "kilogram", "isInTaxonomy": True},
+                    "quantityValue": 0.15,
+                    "quantityUnit": {"id": "xx:kg", "label": "kilogram", "isInTaxonomy": True},
                 }
             ]
         }
@@ -284,7 +312,7 @@ class Origin(SuggestedTaxonomyItem):
     )
 
 
-class RecipeParseResponse(BaseModel):
+class RecipeParseResponse(CamelModel):
     """Response model for parse_text endpoint"""
 
     model_config = ConfigDict(
@@ -299,7 +327,7 @@ class RecipeParseResponse(BaseModel):
                                 "label": "Apple",
                                 "isInTaxonomy": True,
                             },
-                            "quantity_g": 150.0,
+                            "quantityG": 150.0,
                         },
                         {
                             "name": "wheat flour",
@@ -308,7 +336,7 @@ class RecipeParseResponse(BaseModel):
                                 "label": "Wheat flour",
                                 "isInTaxonomy": True,
                             },
-                            "quantity_g": 200.0,
+                            "quantityG": 200.0,
                         },
                     ]
                 }
@@ -320,7 +348,15 @@ class RecipeParseResponse(BaseModel):
 
 
 class LangRequest(AsyncValidationModelMixin, BaseModel):
-    """Request model for parse_text endpoint"""
+    """Request model for parse_text endpoint.
+
+    It stays a plain ``BaseModel`` (no camelCase alias generator) on purpose:
+    FastAPI uses a field alias both for JSON bodies and for query parameters,
+    and keeping the multi-word query params (``include_synonyms``,
+    ``ingredient_id``, ``taxonomy_id``) in snake_case is the documented and
+    backward-compatible behaviour. The single-word fields we use here
+    (``lang``, ``text``, ...) have identical snake_case and camelCase names.
+    """
 
     model_config = ConfigDict(json_schema_extra={"examples": [{"lang": "en"}]})
 
@@ -384,7 +420,7 @@ class CsvColumnRole(StrEnum):
     LABELS = "labels"
 
 
-class CsvColumn(BaseModel):
+class CsvColumn(CamelModel):
     """One column detected in pasted spreadsheet data."""
 
     model_config = ConfigDict(
@@ -416,7 +452,7 @@ class CsvColumn(BaseModel):
     ] = None
 
 
-class CsvDetection(BaseModel):
+class CsvDetection(CamelModel):
     """Detection report returned alongside parsed CSV ingredients."""
 
     model_config = ConfigDict(
@@ -496,7 +532,7 @@ class RecipeParseCsvResponse(RecipeParseResponse):
                                 "label": "Apple",
                                 "isInTaxonomy": True,
                             },
-                            "quantity_g": 150.0,
+                            "quantityG": 150.0,
                         }
                     ],
                     "detection": {
@@ -539,7 +575,7 @@ class RecipeParseCsvRequest(LangRequest):
     text: Annotated[str, Field(description="Pasted spreadsheet data")]
 
 
-class OriginsResponse(BaseModel):
+class OriginsResponse(CamelModel):
     """Response model for get_origins endpoint"""
 
     model_config = ConfigDict(
@@ -575,7 +611,7 @@ class LabelsRequest(TaxonomyRequest):
     pass
 
 
-class LabelsResponse(BaseModel):
+class LabelsResponse(CamelModel):
     """Response model for get_labels endpoint"""
 
     model_config = ConfigDict(
@@ -619,7 +655,7 @@ class CountriesRequest(TaxonomyRequest):
     pass
 
 
-class CountriesResponse(BaseModel):
+class CountriesResponse(CamelModel):
     """Response model for get_countries endpoint"""
 
     model_config = ConfigDict(
@@ -656,8 +692,8 @@ class SuggestedIngredient(Ingredient):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"id": "en:apple", "label": "Apple", "has_ef_score": True},
-                {"id": "en:water", "label": "Water", "has_ef_score": False},
+                {"id": "en:apple", "label": "Apple", "hasEfScore": True},
+                {"id": "en:water", "label": "Water", "hasEfScore": False},
             ]
         }
     )
@@ -681,7 +717,7 @@ class IngredientsRequest(TaxonomyRequest):
     pass
 
 
-class IngredientsResponse(BaseModel):
+class IngredientsResponse(CamelModel):
     """Response model for get_ingredients endpoint"""
 
     model_config = ConfigDict(
@@ -689,8 +725,8 @@ class IngredientsResponse(BaseModel):
             "examples": [
                 {
                     "ingredients": [
-                        {"id": "en:apple", "label": "Apple", "has_ef_score": True},
-                        {"id": "en:wheat-flour", "label": "Wheat flour", "has_ef_score": False},
+                        {"id": "en:apple", "label": "Apple", "hasEfScore": True},
+                        {"id": "en:wheat-flour", "label": "Wheat flour", "hasEfScore": False},
                     ]
                 }
             ]
@@ -706,7 +742,7 @@ class Unit(SuggestedTaxonomyItem):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"id": "en:gram", "label": "gram", "standard_unit": "g", "synonyms": ["g", "grams"]}
+                {"id": "en:gram", "label": "gram", "standardUnit": "g", "synonyms": ["g", "grams"]}
             ]
         }
     )
@@ -748,7 +784,7 @@ class UnitsRequest(TaxonomyRequest):
     ] = None
 
 
-class UnitsResponse(BaseModel):
+class UnitsResponse(CamelModel):
     """Response model for get_units endpoint"""
 
     model_config = ConfigDict(
@@ -756,8 +792,8 @@ class UnitsResponse(BaseModel):
             "examples": [
                 {
                     "units": [
-                        {"id": "en:gram", "label": "gram", "standard_unit": "g"},
-                        {"id": "en:cup", "label": "cup", "standard_unit": "ml"},
+                        {"id": "en:gram", "label": "gram", "standardUnit": "g"},
+                        {"id": "en:cup", "label": "cup", "standardUnit": "ml"},
                     ]
                 }
             ]
@@ -772,23 +808,20 @@ class ScoredIngredient(Ingredient):
 
     Mirrors the ``Ingredient`` structure (so it can be presented to the user just
     like the ``get_ingredients`` results) and adds the Agribalyse row code that
-    the suggestion resolves to. Exposes camelCase aliases (matching the frontend
-    convention) for multi-word fields.
+    the suggestion resolves to.
     """
-
-    model_config = ConfigDict()
 
     agribalyse_code: Annotated[
         str,
         Field(description="The Agribalyse row code (row identity) matching this ingredient"),
     ]
 
+    # json_schema_extra is merged with the inherited CamelModel config
+    # (alias_generator + populate_by_name are preserved).
     model_config = ConfigDict(
-        alias_generator=to_camel,
-        populate_by_name=True,
         json_schema_extra={
             "examples": [
-                {"id": "en:apple", "label": "Apple", "agribalyse_code": "10001"},
+                {"id": "en:apple", "label": "Apple", "agribalyseCode": "10001"},
                 {"id": "en:wheat-flour", "label": "Wheat flour", "agribalyseCode": "10602"},
             ]
         },
@@ -810,7 +843,7 @@ class SuggestScoredIngredientRequest(TaxonomyRequest):
     )
 
 
-class SuggestScoredIngredientResponse(BaseModel):
+class SuggestScoredIngredientResponse(CamelModel):
     """Response model for the suggest-scored-ingredient endpoint."""
 
     ingredients: list[ScoredIngredient]
@@ -819,8 +852,8 @@ class SuggestScoredIngredientResponse(BaseModel):
 # --- Green-score computation -------------------------------------------------
 #
 # The following models mirror the frontend ingredient structures
-# (see `frontend/src/lib/types/ingredient.ts`). They use camelCase aliases
-# so the JSON accepted by the API matches what the SvelteKit frontend sends.
+# (see `frontend/src/lib/types/ingredient.ts`), using the common CamelModel
+# base so the JSON matches what the SvelteKit frontend sends.
 
 
 class RecipeIngredientInput(CamelModel):
@@ -1023,8 +1056,8 @@ class IngredientAgribalyse(CamelModel):
                     "codeSource": "agribalyse_food_code",
                     "agribalyse": {
                         "code": "10001",
-                        "ciqual_code": "20001",
-                        "name_fr": "Apple",
+                        "ciqualCode": "20001",
+                        "nameFr": "Apple",
                         "score": 0.3,
                     },
                 }
@@ -1186,7 +1219,11 @@ class GreenScoreResponse(CamelModel):
 
 
 class ConvertQuantityRequest(BaseModel):
-    """Query parameters for the ``GET /v1/convert-quantity`` endpoint."""
+    """Query parameters for the ``GET /v1/convert-quantity`` endpoint.
+
+    Kept as a plain ``BaseModel`` so that the query params (``ingredient_id``)
+    stay snake_case, consistently with the other GET endpoints.
+    """
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -1220,9 +1257,9 @@ class ConvertQuantityRequest(BaseModel):
     ] = None
 
 
-class ConvertQuantityResponse(BaseModel):
+class ConvertQuantityResponse(CamelModel):
     """Response model for the ``GET /v1/convert-quantity`` endpoint."""
 
-    model_config = ConfigDict(json_schema_extra={"examples": [{"quantity_g": 2000}]})
+    model_config = ConfigDict(json_schema_extra={"examples": [{"quantityG": 2000}]})
 
     quantity_g: Annotated[float, Field(description="The quantity converted to grams")]

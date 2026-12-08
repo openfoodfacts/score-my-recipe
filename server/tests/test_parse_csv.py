@@ -155,9 +155,9 @@ def test_parse_csv_detects_header_columns_and_assembles_rows(mock_taxonomies):
     assert response.status_code == 200
     body = response.json()
     assert body["detection"]["separator"] == "\t"
-    assert body["detection"]["has_header"] is True
-    assert body["detection"]["row_count"] == 1
-    assert body["detection"]["sample_size"] == 1
+    assert body["detection"]["hasHeader"] is True
+    assert body["detection"]["rowCount"] == 1
+    assert body["detection"]["sampleSize"] == 1
     assert [(column["role"], column["confidence"]) for column in body["detection"]["columns"]] == [
         ("ingredient", 1.0),
         ("quantity", 1.0),
@@ -172,7 +172,7 @@ def test_parse_csv_detects_header_columns_and_assembles_rows(mock_taxonomies):
     assert ingredient["labels"] == [{"id": "en:organic", "label": "organic", "isInTaxonomy": True}]
     # the user's wording and the environment match are separate fields
     assert ingredient["name"] == "apple"
-    assert ingredient["codified_ingredient"] == {
+    assert ingredient["codifiedIngredient"] == {
         "id": "en:apple",
         "label": "apple",
         "isInTaxonomy": True,
@@ -195,7 +195,7 @@ def test_parse_csv_name_is_the_ingredient_cell(mock_taxonomies):
     ingredient = response.json()["ingredients"][0]
     assert ingredient["name"] == "My Grandmas Apples"
     # the match is still OFF's taxonomy resolution, independent from the name
-    assert ingredient["codified_ingredient"]["id"] == "en:apple"
+    assert ingredient["codifiedIngredient"]["id"] == "en:apple"
 
 
 def test_parse_csv_name_uses_the_cell_even_when_off_returns_nothing(mock_taxonomies):
@@ -211,7 +211,7 @@ def test_parse_csv_name_uses_the_cell_even_when_off_returns_nothing(mock_taxonom
     assert response.status_code == 200
     ingredient = response.json()["ingredients"][0]
     assert ingredient["name"] == "secret sauce"
-    assert ingredient["codified_ingredient"] is None
+    assert ingredient["codifiedIngredient"] is None
 
 
 def test_parse_csv_accepts_decimal_comma_in_french(mock_taxonomies):
@@ -254,8 +254,8 @@ def test_parse_csv_without_header_uses_first_row_as_data(mock_taxonomies):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["detection"]["has_header"] is False
-    assert body["detection"]["row_count"] == 2
+    assert body["detection"]["hasHeader"] is False
+    assert body["detection"]["rowCount"] == 2
     mock_parse.assert_awaited_once_with("apple (150 g),\nflour (200 g)", "en")
 
 
@@ -272,7 +272,7 @@ def test_parse_csv_handles_trailing_empty_cells(mock_taxonomies):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["detection"]["row_count"] == 2
+    assert body["detection"]["rowCount"] == 2
     assert len(body["detection"]["columns"]) == 5
 
 

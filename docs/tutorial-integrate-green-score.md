@@ -45,11 +45,14 @@ What follows is about the **data**, not about the screens.
 
 - The API is reachable at `https://api.recipes.openfoodfacts.net`.
 - `POST` endpoints take a JSON body; the `GET` vocabulary endpoints take query parameters.
-- Casing differs by endpoint:
-  the parsing endpoints (`/v1/parse_text`, `/v1/parse_csv`) and the vocabulary endpoints
-  use `snake_case` (`codified_ingredient`, `quantity_g`),
-  while `/v1/green-score` uses `camelCase` (`codifiedIngredient`, `missingIngredientIds`).
-  Each example below uses the exact casing of its endpoint.
+- **JSON fields are `camelCase` everywhere**:
+  the same naming is used by the parsing endpoints (`/v1/parse_text`, `/v1/parse_csv`),
+  the vocabulary endpoints and `/v1/green-score`
+  (eg. `codifiedIngredient`, `quantityG`, `hasEfScore`, `missingIngredientIds`).
+  For backward compatibility, JSON bodies also still accept the legacy `snake_case`
+  spelling on input (`codified_ingredient`, `quantity_g`), but the responses always use `camelCase`.
+- **Query parameters keep `snake_case`** (`include_synonyms`, `ingredient_id`, `taxonomy_id`),
+  as is conventional for URL parameters.
 - Passing `lang` (2- or 5-letter code) localizes labels and messages.
 - Errors use standard HTTP status codes; validation errors are `422` with a `detail` field.
 
@@ -95,49 +98,49 @@ The response contains the same ingredient shape for every row, plus a `detection
   "ingredients": [
     {
       "name": "wheat flour",
-      "codified_ingredient": { "id": "en:wheat-flour", "label": "wheat flour", "isInTaxonomy": true },
-      "quantity_g": 200,
-      "quantity_value": 200,
-      "quantity_unit": { "id": "xx:g", "label": "gram", "isInTaxonomy": true },
+      "codifiedIngredient": { "id": "en:wheat-flour", "label": "wheat flour", "isInTaxonomy": true },
+      "quantityG": 200,
+      "quantityValue": 200,
+      "quantityUnit": { "id": "xx:g", "label": "gram", "isInTaxonomy": true },
       "origins": { "id": "en:france", "label": "France", "isInTaxonomy": true },
       "labels": [{ "id": "en:organic", "label": "Organic", "isInTaxonomy": true }],
-      "is_in_season": null,
-      "is_fresh_plant": null,
+      "isInSeason": null,
+      "isFreshPlant": null,
       "notes": []
     },
     {
       "name": "eggs",
-      "codified_ingredient": { "id": "en:egg", "label": "egg", "isInTaxonomy": true },
-      "quantity_g": 120,
-      "quantity_value": 2,
-      "quantity_unit": { "id": "item", "label": "egg", "isInTaxonomy": true },
+      "codifiedIngredient": { "id": "en:egg", "label": "egg", "isInTaxonomy": true },
+      "quantityG": 120,
+      "quantityValue": 2,
+      "quantityUnit": { "id": "item", "label": "egg", "isInTaxonomy": true },
       "origins": { "id": "en:france", "label": "France", "isInTaxonomy": true },
       "labels": [
         { "id": "en:eu-organic", "label": "EU Organic", "isInTaxonomy": true },
         { "id": "en:fair-trade", "label": "Fair trade", "isInTaxonomy": true }
       ],
-      "is_in_season": null,
-      "is_fresh_plant": null,
+      "isInSeason": null,
+      "isFreshPlant": null,
       "notes": []
     },
     {
       "name": "apple",
-      "codified_ingredient": { "id": "en:apple", "label": "apple", "isInTaxonomy": true },
-      "quantity_g": null,
-      "quantity_value": null,
-      "quantity_unit": { "id": "item", "label": "apple", "isInTaxonomy": true },
+      "codifiedIngredient": { "id": "en:apple", "label": "apple", "isInTaxonomy": true },
+      "quantityG": null,
+      "quantityValue": null,
+      "quantityUnit": { "id": "item", "label": "apple", "isInTaxonomy": true },
       "origins": null,
       "labels": [],
-      "is_in_season": false,
-      "is_fresh_plant": true,
+      "isInSeason": false,
+      "isFreshPlant": true,
       "notes": []
     }
   ],
   "detection": {
     "separator": "\t",
-    "has_header": true,
-    "row_count": 3,
-    "sample_size": 3,
+    "hasHeader": true,
+    "rowCount": 3,
+    "sampleSize": 3,
     "columns": [
       { "index": 0, "header": "Ingredient", "role": "ingredient", "confidence": 1 },
       { "index": 1, "header": "Qty", "role": "quantity", "confidence": 1 },
@@ -190,9 +193,9 @@ What matters when driving it from your data:
   A label cell may hold several values separated by `,`, `;` or `|`.
   Free-text labels and origins are also accepted and returned as custom entries
   (`id: null`, `isInTaxonomy: false`).
-- **`quantity_g` is what the score uses.**
-  `quantity_value` and `quantity_unit` keep your original quantity for display;
-  `quantity_g` is the normalized weight the scoring endpoint needs.
+- **`quantityG` is what the score uses.**
+  `quantityValue` and `quantityUnit` keep your original quantity for display;
+  `quantityG` is the normalized weight the scoring endpoint needs.
 
 > **Alternative: `parse_text`.**
 > `POST /v1/parse_text`
@@ -214,8 +217,8 @@ For each ingredient, keep:
 | Field | Why you keep it |
 | --- | --- |
 | `name` | Your own wording, echoed back by the scoring endpoint for display. |
-| `codified_ingredient` | The taxonomy match; the only field used to find an environmental footprint. `null` when nothing matched. |
-| `quantity_g` | The weight in grams used for scoring. |
+| `codifiedIngredient` | The taxonomy match; the only field used to find an environmental footprint. `null` when nothing matched. |
+| `quantityG` | The weight in grams used for scoring. |
 
 `notes` on an ingredient explain a non-obvious parse decision,
 already translated for `lang` (show `Note.message` if you surface it).
@@ -225,7 +228,7 @@ Note that the parser does a `best effort`:
   (lack of information on average weight of an item, or density of a volume).
   See also [*Convert quantities to grams* section](#convert-quantities-to-grams)
 * The average weight used to compute single items weight might also not be adapted to your context
-* Even if an ingredient as a taxonomy match in `codified_ingredient`, it might not be scorable.
+* Even if an ingredient as a taxonomy match in `codifiedIngredient`, it might not be scorable.
   See [*Fix ingredient that cannot be scored* section ](#fix-ingredients-that-cannot-be-scored)
 
 It's your responsibility to check you have valid information
@@ -253,21 +256,21 @@ GET /v1/ingredients?lang=en&include_synonyms=true
 ```json
 {
   "ingredients": [
-    { "id": "en:apple", "label": "Apple", "synonyms": ["apples"], "has_ef_score": true },
-    { "id": "en:water", "label": "Water", "synonyms": [], "has_ef_score": false }
+    { "id": "en:apple", "label": "Apple", "synonyms": ["apples"], "hasEfScore": true },
+    { "id": "en:water", "label": "Water", "synonyms": [], "hasEfScore": false }
   ]
 }
 ```
 
 - The list is small enough to fetch whole and match client-side
   (cache it: the response sends `Cache-Control: max-age=86400`).
-- **`has_ef_score`** tells whether an ingredient can contribute to the score at all.
+- **`hasEfScore`** tells whether an ingredient can contribute to the score at all.
   Ingredients like water or salt have no Agribalyse footprint.
   Check it on *your* stored ids before sending a recipe,
   so you know which ingredients will simply not count.
 
 The rule of thumb:
-**prefer your own validated id; fall back to `parse_csv` matching; verify both with `has_ef_score`.**
+**prefer your own validated id; fall back to `parse_csv` matching; verify both with `hasEfScore`.**
 
 ---
 
@@ -285,7 +288,7 @@ Use the controlled vocabularies to map your values to taxonomy items:
 | --- | --- |
 | **`GET /v1/origins`** ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_origins_v1_origins_get)) | Origins, used by the EPI and distance modifiers. |
 | **`GET /v1/labels`** ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_labels_v1_labels_get)) | The labels that actually change the score (organic, fair-trade, …). |
-| **`GET /v1/countries`** ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_countries_v1_countries_get)) | Countries for the recipe, each with a `country_code` (ISO 3166-1 alpha-2). |
+| **`GET /v1/countries`** ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/get_countries_v1_countries_get)) | Countries for the recipe, each with a `countryCode` (ISO 3166-1 alpha-2). |
 
 Each returns a small, cacheable list.
 Store the picked value as a taxonomy item
@@ -303,8 +306,8 @@ Two labels on the same ingredient are not stacked past the documented rules;
 
 At this point each ingredient of the recipe has:
 
-`id` (yours), `name`, `codified_ingredient` (id + label), `weight` (grams),
-`labels`, `origin`, `is_fresh_plant`, `is_in_season`.
+`id` (yours), `name`, `codifiedIngredient` (id + label), `weight` (grams),
+`labels`, `origin`, `isFreshPlant`, `isInSeason`.
 
 Send them to **`POST /v1/green-score`**
 ([reference](https://api.recipes.openfoodfacts.net/docs#/compute/green_score_v1_green_score_post)):
@@ -353,7 +356,7 @@ Request notes:
 
 - **`id` must be unique within the recipe.**
   Use your own row ids: they are echoed back, so results join cleanly to your database.
-- **`weight` is in grams** — the `quantity_g` from step 1.
+- **`weight` is in grams** — the `quantityG` from step 1.
 
 - **`codifiedIngredient` is important but not enforced.**
   An ingredient without one is simply not scored (and shown in `missingIngredientIds`).
@@ -438,7 +441,7 @@ Please keep a reasonable timeout between changes (2-4s) to avoid flooding the se
 ### Convert quantities to grams
 
 The scoring endpoint only understands **grams**.
-`parse_csv` already returns `quantity_g`,
+`parse_csv` already returns `quantityG`,
 but your database is not limited to what it sent:
 you may have volumes (ml, cups), counts (pieces) or household units.
 
@@ -457,7 +460,7 @@ GET /v1/convert-quantity?value=1&unit=en:cup&ingredient_id=en:milk
 ```
 
 ```json
-{ "quantity_g": 240.0 }
+{ "quantityG": 240.0 }
 ```
 
 - **Mass units** (`g`, `kg`, …) convert without an `ingredient_id`.
@@ -480,7 +483,7 @@ The rest of the recipe can still be scored.
 
 After matching, some ingredients have no Agribalyse match
 (too generic or simply absent).
-`has_ef_score: false` tells you *whether* an id is scorable.
+`hasEfScore: false` tells you *whether* an id is scorable.
 
 **`GET /v1/suggest-scored-ingredient`**
 ([reference](https://api.recipes.openfoodfacts.net/docs#/suggest/suggest_scored_ingredient_v1_suggest_scored_ingredient_get))
@@ -515,11 +518,11 @@ All references point to `https://api.recipes.openfoodfacts.net/docs`.
 | --- | --- | --- |
 | [`/v1/parse_csv`](https://api.recipes.openfoodfacts.net/docs#/parse/parse_csv_v1_parse_csv_post) | POST | Table of ingredients (with optional origin/labels) → codified ingredients |
 | [`/v1/parse_text`](https://api.recipes.openfoodfacts.net/docs#/parse/parse_text_v1_parse_text_post) | POST | Free-text ingredients → codified ingredients |
-| [`/v1/ingredients`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_ingredients_v1_ingredients_get) | GET | Ingredient lookup, with `has_ef_score` |
+| [`/v1/ingredients`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_ingredients_v1_ingredients_get) | GET | Ingredient lookup, with `hasEfScore` |
 | [`/v1/suggest-scored-ingredient`](https://api.recipes.openfoodfacts.net/docs#/suggest/suggest_scored_ingredient_v1_suggest_scored_ingredient_get) | GET | Scorable alternatives for an unscorable ingredient |
 | [`/v1/origins`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_origins_v1_origins_get) | GET | Origin vocabulary |
 | [`/v1/labels`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_labels_v1_labels_get) | GET | Green-score-relevant labels |
-| [`/v1/countries`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_countries_v1_countries_get) | GET | Recipe countries, with `country_code` |
+| [`/v1/countries`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_countries_v1_countries_get) | GET | Recipe countries, with `countryCode` |
 | [`/v1/units`](https://api.recipes.openfoodfacts.net/docs#/suggest/get_units_v1_units_get) | GET | Units, optionally narrowed by ingredient |
 | [`/v1/convert-quantity`](https://api.recipes.openfoodfacts.net/docs#/compute/convert_quantity_v1_convert_quantity_get) | GET | `(value, unit[, ingredient])` → grams |
 | [`/v1/green-score`](https://api.recipes.openfoodfacts.net/docs#/compute/green_score_v1_green_score_post) | POST | Ingredients → green-score and its breakdown |

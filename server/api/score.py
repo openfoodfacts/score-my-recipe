@@ -215,7 +215,7 @@ async def gather_labels_bonus(
         labels_to_apply = []
         for label in ingredient.labels:
             if label.id not in labels_bonus:
-                metric.add_note("notes.label_not_scored", label_id=label.id, label=label.label)
+                metric.add_note("notes.label_not_scored", labelId=label.id, label=label.label)
                 continue
             if label.id in labels_restrictions:
                 if (
@@ -224,8 +224,8 @@ async def gather_labels_bonus(
                 ):
                     metric.add_note(
                         "notes.label_restricted",
-                        ingredient_id=ingredient.codified_ingredient.id,
-                        label_id=label.id,
+                        ingredientId=ingredient.codified_ingredient.id,
+                        labelId=label.id,
                         label=label.label,
                     )
                     continue
@@ -264,7 +264,7 @@ async def gather_epi_modifiers(
         elif ingredient.origin.id not in epi_modifiers:
             metric.add_note(
                 "notes.epi.not_found",
-                origin_id=ingredient.origin.id,
+                originId=ingredient.origin.id,
                 origin=ingredient.origin.label,
             )
             modifier = epi_modifiers["en:world"]
@@ -304,9 +304,9 @@ async def gather_distances_modifiers(
             ):
                 metric.add_note(
                     "notes.distance.not_found",
-                    origin_id=ingredient.origin.id,
+                    originId=ingredient.origin.id,
                     origin=ingredient.origin.label,
-                    country_id=country,
+                    countryId=country,
                 )
                 modifier = score_data.DEFAULT_DISTANCE_MODIFIER
             else:

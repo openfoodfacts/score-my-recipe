@@ -110,7 +110,7 @@
 				{$_('recipe.country_placeholder', { default: 'Select your country' })}
 			</option>
 			{#each countries as country (country.id)}
-				<option value={country.country_code!}>{country.label}</option>
+				<option value={country.countryCode!}>{country.label}</option>
 			{/each}
 		</select>
 	{/if}

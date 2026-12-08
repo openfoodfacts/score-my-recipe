@@ -308,15 +308,15 @@ export interface components {
 		 * ConvertQuantityResponse
 		 * @description Response model for the ``GET /v1/convert-quantity`` endpoint.
 		 * @example {
-		 *       "quantity_g": 2000
+		 *       "quantityG": 2000
 		 *     }
 		 */
 		ConvertQuantityResponse: {
 			/**
-			 * Quantity G
+			 * Quantityg
 			 * @description The quantity converted to grams
 			 */
-			quantity_g: number;
+			quantityG: number;
 		};
 		/**
 		 * CountriesResponse
@@ -366,10 +366,10 @@ export interface components {
 			 */
 			synonyms?: string[] | null;
 			/**
-			 * Country Code
+			 * Countrycode
 			 * @description ISO 3166-1 alpha-2 country code
 			 */
-			country_code?: string | null;
+			countryCode?: string | null;
 		};
 		/**
 		 * CsvColumn
@@ -441,20 +441,20 @@ export interface components {
 			 */
 			separator: string;
 			/**
-			 * Has Header
+			 * Hasheader
 			 * @description Whether the first non-empty row was treated as a header
 			 */
-			has_header: boolean;
+			hasHeader: boolean;
 			/**
-			 * Row Count
+			 * Rowcount
 			 * @description Number of non-empty data rows
 			 */
-			row_count: number;
+			rowCount: number;
 			/**
-			 * Sample Size
+			 * Samplesize
 			 * @description Number of valid data rows used to detect column roles
 			 */
-			sample_size: number;
+			sampleSize: number;
 			/**
 			 * Columns
 			 * @description Detected columns, in order
@@ -655,9 +655,9 @@ export interface components {
 		 *     so any API client can show which match backed the score.
 		 * @example {
 		 *       "agribalyse": {
-		 *         "ciqual_code": "20001",
+		 *         "ciqualCode": "20001",
 		 *         "code": "10001",
-		 *         "name_fr": "Apple",
+		 *         "nameFr": "Apple",
 		 *         "score": 0.3
 		 *       },
 		 *       "codeSource": "agribalyse_food_code",
@@ -708,12 +708,12 @@ export interface components {
 		 * @example {
 		 *       "ingredients": [
 		 *         {
-		 *           "has_ef_score": true,
+		 *           "hasEfScore": true,
 		 *           "id": "en:apple",
 		 *           "label": "Apple"
 		 *         },
 		 *         {
-		 *           "has_ef_score": false,
+		 *           "hasEfScore": false,
 		 *           "id": "en:wheat-flour",
 		 *           "label": "Wheat flour"
 		 *         }
@@ -782,7 +782,7 @@ export interface components {
 		 *     so that the computation code never depends on a language.
 		 *     API consumers get both the raw material (``id``, ``params``, ``icu_template``) and a ready-to-display ``message``.
 		 * @example {
-		 *       "icu_template": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
+		 *       "icuTemplate": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
 		 *       "id": "notes.epi.not_found",
 		 *       "message": "EPI modifier: EPI score for origin France not found, defaulting to world",
 		 *       "params": {
@@ -798,10 +798,10 @@ export interface components {
 			 */
 			id: string;
 			/**
-			 * Icu Template
+			 * Icutemplate
 			 * @description Translated ICU message template, with its {placeholders}
 			 */
-			icu_template?: string | null;
+			icuTemplate?: string | null;
 			/**
 			 * Params
 			 * @description Parameters used to render the template
@@ -896,13 +896,13 @@ export interface components {
 		 *         "isInTaxonomy": true,
 		 *         "label": "France"
 		 *       },
-		 *       "quantity_g": 150,
-		 *       "quantity_unit": {
+		 *       "quantityG": 150,
+		 *       "quantityUnit": {
 		 *         "id": "xx:kg",
 		 *         "isInTaxonomy": true,
 		 *         "label": "kilogram"
 		 *       },
-		 *       "quantity_value": 0.15
+		 *       "quantityValue": 0.15
 		 *     }
 		 */
 		RecipeIngredient: {
@@ -912,12 +912,12 @@ export interface components {
 			 */
 			name: string;
 			/** @description Matched taxonomy ingredient, null when nothing matched */
-			codified_ingredient?: components['schemas']['CodifiedIngredient'] | null;
+			codifiedIngredient?: components['schemas']['CodifiedIngredient'] | null;
 			/**
-			 * Quantity G
+			 * Quantityg
 			 * @description Quantity in grams
 			 */
-			quantity_g?: number | null;
+			quantityG?: number | null;
 			/** @description Origins of the ingredient */
 			origins?: components['schemas']['TaxonomyItem'] | null;
 			/**
@@ -926,12 +926,12 @@ export interface components {
 			 */
 			labels?: components['schemas']['TaxonomyItem'][] | null;
 			/**
-			 * Quantity Value
+			 * Quantityvalue
 			 * @description Numeric value of the quantity
 			 */
-			quantity_value?: number | null;
+			quantityValue?: number | null;
 			/** @description Unit of the quantity, as a TaxonomyItem. Resolved from the parsed unit string through the units taxonomy (a free-text entry when unresolvable, or the 'item' sentinel for countable ingredients with no unit). */
-			quantity_unit?: components['schemas']['TaxonomyItem'] | null;
+			quantityUnit?: components['schemas']['TaxonomyItem'] | null;
 			/**
 			 * Notes
 			 * @description Notes about the ingredient produced while parsing it. Known ``id`` values:
@@ -940,15 +940,15 @@ export interface components {
 			 */
 			notes?: components['schemas']['Note'][] | null;
 			/**
-			 * Is In Season
+			 * Isinseason
 			 * @description Whether the ingredient is in season
 			 */
-			is_in_season?: boolean | null;
+			isInSeason?: boolean | null;
 			/**
-			 * Is Fresh Plant
+			 * Isfreshplant
 			 * @description Whether the ingredient is a fresh plant
 			 */
-			is_fresh_plant?: boolean | null;
+			isFreshPlant?: boolean | null;
 		};
 		/**
 		 * RecipeIngredientInput
@@ -1063,7 +1063,7 @@ export interface components {
 		 *             "label": "Apple"
 		 *           },
 		 *           "name": "apple",
-		 *           "quantity_g": 150
+		 *           "quantityG": 150
 		 *         }
 		 *       ]
 		 *     }
@@ -1103,7 +1103,7 @@ export interface components {
 		 *             "label": "Apple"
 		 *           },
 		 *           "name": "apple",
-		 *           "quantity_g": 150
+		 *           "quantityG": 150
 		 *         },
 		 *         {
 		 *           "codified_ingredient": {
@@ -1112,7 +1112,7 @@ export interface components {
 		 *             "label": "Wheat flour"
 		 *           },
 		 *           "name": "wheat flour",
-		 *           "quantity_g": 200
+		 *           "quantityG": 200
 		 *         }
 		 *       ]
 		 *     }
@@ -1127,10 +1127,9 @@ export interface components {
 		 *
 		 *     Mirrors the ``Ingredient`` structure (so it can be presented to the user just
 		 *     like the ``get_ingredients`` results) and adds the Agribalyse row code that
-		 *     the suggestion resolves to. Exposes camelCase aliases (matching the frontend
-		 *     convention) for multi-word fields.
+		 *     the suggestion resolves to.
 		 * @example {
-		 *       "agribalyse_code": "10001",
+		 *       "agribalyseCode": "10001",
 		 *       "id": "en:apple",
 		 *       "label": "Apple"
 		 *     }
@@ -1175,12 +1174,12 @@ export interface components {
 		 * @description An ingredient returned by the autocomplete API (``get_ingredients``),
 		 *     annotated with whether it can be scored in the green-score computation.
 		 * @example {
-		 *       "has_ef_score": true,
+		 *       "hasEfScore": true,
 		 *       "id": "en:apple",
 		 *       "label": "Apple"
 		 *     }
 		 * @example {
-		 *       "has_ef_score": false,
+		 *       "hasEfScore": false,
 		 *       "id": "en:water",
 		 *       "label": "Water"
 		 *     }
@@ -1202,14 +1201,14 @@ export interface components {
 			 */
 			synonyms?: string[] | null;
 			/**
-			 * Has Ef Score
+			 * Hasefscore
 			 * @description Whether the ingredient resolves to an Agribalyse row with an EF score, i.e. whether it can be scored in the green-score computation.
 			 */
-			has_ef_score: boolean;
-			/** Is Fresh Plant */
-			is_fresh_plant?: boolean | null;
-			/** Is In Season */
-			is_in_season?: boolean | null;
+			hasEfScore: boolean;
+			/** Isfreshplant */
+			isFreshPlant?: boolean | null;
+			/** Isinseason */
+			isInSeason?: boolean | null;
 		};
 		/**
 		 * TaxonomyItem
@@ -1246,7 +1245,7 @@ export interface components {
 		 * @example {
 		 *       "id": "en:gram",
 		 *       "label": "gram",
-		 *       "standard_unit": "g",
+		 *       "standardUnit": "g",
 		 *       "synonyms": [
 		 *         "g",
 		 *         "grams"
@@ -1270,10 +1269,10 @@ export interface components {
 			 */
 			synonyms?: string[] | null;
 			/**
-			 * Standard Unit
+			 * Standardunit
 			 * @description Standard unit the unit converts to (e.g. 'g', 'ml', 'kJ'). Omitted when the taxonomy does not define one for this unit.
 			 */
-			standard_unit?: string | null;
+			standardUnit?: string | null;
 		};
 		/**
 		 * UnitsResponse
@@ -1283,12 +1282,12 @@ export interface components {
 		 *         {
 		 *           "id": "en:gram",
 		 *           "label": "gram",
-		 *           "standard_unit": "g"
+		 *           "standardUnit": "g"
 		 *         },
 		 *         {
 		 *           "id": "en:cup",
 		 *           "label": "cup",
-		 *           "standard_unit": "ml"
+		 *           "standardUnit": "ml"
 		 *         }
 		 *       ]
 		 *     }

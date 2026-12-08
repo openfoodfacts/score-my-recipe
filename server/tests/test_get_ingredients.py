@@ -238,9 +238,9 @@ async def test_get_ingredients_has_ef_score_false_for_unscored(mock_ingredients_
 
 
 def test_get_ingredients_api_returns_has_ef_score(mock_ingredients_taxonomy):
-    """The /v1/ingredients endpoint exposes has_ef_score for each ingredient."""
+    """The /v1/ingredients endpoint exposes hasEfScore for each ingredient."""
     response = client.get("/v1/ingredients", params={"lang": "en"})
     assert response.status_code == 200
     by_id = {ingredient["id"]: ingredient for ingredient in response.json()["ingredients"]}
-    assert by_id["en:dry-white-wine"]["has_ef_score"] is True
-    assert by_id["en:water"]["has_ef_score"] is False
+    assert by_id["en:dry-white-wine"]["hasEfScore"] is True
+    assert by_id["en:water"]["hasEfScore"] is False

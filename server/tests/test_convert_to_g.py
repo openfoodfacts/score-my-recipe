@@ -317,7 +317,7 @@ def test_api_mass_unit(mock_taxonomies):
     """GET /v1/convert-quantity with a mass unit returns 200."""
     response = client.get("/v1/convert-quantity", params={"value": 2, "unit": "xx:kg"})
     assert response.status_code == 200
-    assert response.json()["quantity_g"] == pytest.approx(2000)
+    assert response.json()["quantityG"] == pytest.approx(2000)
 
 
 def test_api_volume_unit(mock_taxonomies):
@@ -327,7 +327,7 @@ def test_api_volume_unit(mock_taxonomies):
         params={"value": 200, "unit": "en:cup", "ingredient_id": "en:milk"},
     )
     assert response.status_code == 200
-    assert response.json()["quantity_g"] == pytest.approx(49440)
+    assert response.json()["quantityG"] == pytest.approx(49440)
 
 
 def test_api_item_unit(mock_taxonomies):
@@ -337,7 +337,7 @@ def test_api_item_unit(mock_taxonomies):
         params={"value": 3, "unit": "item", "ingredient_id": "en:egg"},
     )
     assert response.status_code == 200
-    assert response.json()["quantity_g"] == pytest.approx(150)
+    assert response.json()["quantityG"] == pytest.approx(150)
 
 
 def test_api_volume_without_ingredient_returns_422(mock_taxonomies):
@@ -374,10 +374,10 @@ def test_api_unknown_ingredient_returns_422(mock_taxonomies):
 
 
 def test_api_zero_value_returns_200(mock_taxonomies):
-    """value=0 returns 200 with quantity_g=0."""
+    """value=0 returns 200 with quantityG=0."""
     response = client.get("/v1/convert-quantity", params={"value": 0, "unit": "xx:kg"})
     assert response.status_code == 200
-    assert response.json()["quantity_g"] == 0
+    assert response.json()["quantityG"] == 0
 
 
 def test_api_negative_value_returns_422(mock_taxonomies):
@@ -412,4 +412,4 @@ def test_api_parent_inheritance(mock_taxonomies):
         params={"value": 3, "unit": "item", "ingredient_id": "en:chicken-egg"},
     )
     assert response.status_code == 200
-    assert response.json()["quantity_g"] == pytest.approx(150)
+    assert response.json()["quantityG"] == pytest.approx(150)
