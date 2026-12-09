@@ -117,6 +117,7 @@
 	<div class="relative z-20 order-2 mt-8 flex w-full flex-col gap-2 md:mt-0 md:w-1/2">
 		<div class="mt-2 flex flex-wrap gap-2">
 			<p>
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 				{@html $_('footer.ademe_funding', {
 					values: {
 						ademe_link: (chunks) =>
