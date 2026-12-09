@@ -235,6 +235,30 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/fr-impact-score': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Fr Impact Score Endpoint
+		 * @description Compute the french environmental impact score of a recipe.
+		 *
+		 *     Same request as ``/v1/green-score`` without ``accounted_weights``.
+		 *     Only France is supported for now: any other (or missing) country is
+		 *     rejected with a 422. OFF failures are surfaced as a 502.
+		 */
+		post: operations['fr_impact_score_endpoint_v1_fr_impact_score_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/convert-quantity': {
 		parameters: {
 			query?: never;
@@ -483,10 +507,244 @@ export interface components {
 			warnings: components['schemas']['Note'][];
 		};
 		/**
+		 * FrImpactCompositionItem
+		 * @description One entry of the ecobalyse composition (a resolved ingredient and its cost).
+		 */
+		FrImpactCompositionItem: {
+			/**
+			 * Name
+			 * @description Name of the resolved ingredient
+			 */
+			name: string;
+			/**
+			 * Mass
+			 * @description Mass of the ingredient in kg
+			 */
+			mass: number;
+			/** @description The entry ecobalyse score */
+			score: components['schemas']['FrImpactCompositionScore'];
+		};
+		/**
+		 * FrImpactCompositionScore
+		 * @description The ecobalyse score of one composition entry.
+		 */
+		FrImpactCompositionScore: {
+			/**
+			 * Ecs
+			 * @description The ECS (ecosystem cost) of the entry
+			 */
+			ecs: number;
+		};
+		/**
+		 * FrImpactEcobalyse
+		 * @description The ecobalyse match of an ingredient, direct or through a proxy.
+		 * @example {
+		 *       "id": "f3410a4c-8760-4d79-b1be-7bc961483b6e",
+		 *       "isProxy": false,
+		 *       "name": "Oeuf, décoquillé, de poule, de cane ou d'oie, cru"
+		 *     }
+		 */
+		FrImpactEcobalyse: {
+			/**
+			 * Id
+			 * @description The ecobalyse id the ingredient resolves to
+			 */
+			id: string;
+			/**
+			 * Name
+			 * @description The ecobalyse name of that id
+			 */
+			name: string;
+			/**
+			 * Isproxy
+			 * @description True when the match comes from ``ecobalyse_proxy_id`` (a proxy food) rather than a direct ``ecobalyse_id``
+			 */
+			isProxy: boolean;
+		};
+		/**
+		 * FrImpactIngredient
+		 * @description One parsed ingredient of the recipe, as seen by OFF.
+		 */
+		FrImpactIngredient: {
+			/**
+			 * Id
+			 * @description The request line id of the ingredient
+			 */
+			id: string;
+			/**
+			 * Name
+			 * @description The ingredient text as OFF parsed it
+			 */
+			name: string;
+			/**
+			 * Taxonomyid
+			 * @description OFF taxonomy id of the ingredient, null when not in taxonomy
+			 */
+			taxonomyId?: string | null;
+			/** @description The ecobalyse match, null when OFF found none (not scored) */
+			ecobalyse?: components['schemas']['FrImpactEcobalyse'] | null;
+		};
+		/**
+		 * FrImpactScoreRequest
+		 * @description Request body for the french environmental impact score endpoint.
+		 *
+		 *     Same shape as the :class:`RecipeScoreRequest` (the green-score request
+		 *     without ``accounted_weights``). The country restriction (only France is
+		 *     supported for now) is a business rule enforced in
+		 *     :func:`api.fr_impact_score.compute_fr_impact_score`,
+		 *     so the request shape stays the same for every country.
+		 * @example {
+		 *       "country": "FR",
+		 *       "ingredients": [
+		 *         {
+		 *           "codifiedIngredient": {
+		 *             "id": "en:apple",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Apple"
+		 *           },
+		 *           "id": "i1",
+		 *           "isInSeason": false,
+		 *           "labels": [],
+		 *           "name": "apple",
+		 *           "weight": 150
+		 *         }
+		 *       ],
+		 *       "lang": "en"
+		 *     }
+		 */
+		FrImpactScoreRequest: {
+			/**
+			 * Ingredients
+			 * @description The ingredients of the recipe
+			 */
+			ingredients: components['schemas']['RecipeIngredientInput'][];
+			/**
+			 * Country
+			 * @description Country code (ISO 3166-1 alpha-2) to compute the distance modifier for the recipe.If not provided, the distance will always be world
+			 */
+			country?: string | null;
+			/**
+			 * Lang
+			 * @description Language code used to translate the notes (e.g. 'fr'). Defaults to 'en'; unknown languages fall back to en-US.
+			 */
+			lang?: string | null;
+		};
+		/**
+		 * FrImpactScoreResponse
+		 * @description Response model for the french environmental impact score endpoint.
+		 *
+		 *     The score is only returned when OFF could compute it: skipped or failed
+		 *     computations are surfaced as HTTP errors instead (see ``api.api``).
+		 * @example {
+		 *       "composition": [
+		 *         {
+		 *           "mass": 1.48,
+		 *           "name": "œuf",
+		 *           "score": {
+		 *             "ecs": 2062.9
+		 *           }
+		 *         },
+		 *         {
+		 *           "mass": 0.23,
+		 *           "name": "lait",
+		 *           "score": {
+		 *             "ecs": 33.83
+		 *           }
+		 *         }
+		 *       ],
+		 *       "ecsPer": "100g",
+		 *       "ecsPer100gOr100ml": 102.67,
+		 *       "ecsPerProduct": 2464.03,
+		 *       "ingredients": [
+		 *         {
+		 *           "ecobalyse": {
+		 *             "id": "f3410a4c-8760-4d79-b1be-7bc961483b6e",
+		 *             "isProxy": false,
+		 *             "name": "Oeuf, décoquillé, cru"
+		 *           },
+		 *           "id": "i1",
+		 *           "name": "œuf",
+		 *           "taxonomyId": "en:egg"
+		 *         }
+		 *       ],
+		 *       "missingIngredientIds": [],
+		 *       "stages": {
+		 *         "assembly": 0,
+		 *         "distribution": 3.81,
+		 *         "endOfLife": 0,
+		 *         "materials": 2122.8,
+		 *         "packaging": 0,
+		 *         "transform": 0,
+		 *         "transports": 337.42,
+		 *         "usage": 0
+		 *       }
+		 *     }
+		 */
+		FrImpactScoreResponse: {
+			/**
+			 * Ecsperproduct
+			 * @description Total ECS of the recipe
+			 */
+			ecsPerProduct: number;
+			/**
+			 * Ecsper100Gor100Ml
+			 * @description ECS of the recipe per 100g or 100ml
+			 */
+			ecsPer100gOr100ml: number;
+			/**
+			 * Ecsper
+			 * @description Basis of the per-100 score (e.g. '100g')
+			 */
+			ecsPer: string;
+			/** @description Impact breakdown by life cycle stage */
+			stages: components['schemas']['FrImpactStages'];
+			/**
+			 * Composition
+			 * @description The ecobalyse composition entries, as resolved by OFF
+			 * @default []
+			 */
+			composition: components['schemas']['FrImpactCompositionItem'][];
+			/**
+			 * Ingredients
+			 * @description The parsed ingredients, aligned with the request lines
+			 * @default []
+			 */
+			ingredients: components['schemas']['FrImpactIngredient'][];
+			/**
+			 * Missingingredientids
+			 * @description Request line ids of the ingredients that resolved to neither an ecobalyse id nor a proxy: they could not be scored
+			 * @default []
+			 */
+			missingIngredientIds: string[];
+		};
+		/**
+		 * FrImpactStages
+		 * @description Impact breakdown by life cycle stage (all optional, OFF may omit some).
+		 */
+		FrImpactStages: {
+			/** Assembly */
+			assembly?: number | null;
+			/** Distribution */
+			distribution?: number | null;
+			/** Endoflife */
+			endOfLife?: number | null;
+			/** Materials */
+			materials?: number | null;
+			/** Packaging */
+			packaging?: number | null;
+			/** Transform */
+			transform?: number | null;
+			/** Transports */
+			transports?: number | null;
+			/** Usage */
+			usage?: number | null;
+		};
+		/**
 		 * GreenScoreRequest
 		 * @description Request body for the green-score computation endpoint.
 		 *
-		 *     It is a thin wrapper around a list of ingredients
+		 *     It is the generic :class:`RecipeScoreRequest` plus the choice of which
+		 *     ingredient weights are accounted for in the ratios.
 		 * @example {
 		 *       "accountedWeights": "scorable",
 		 *       "country": "FR",
@@ -502,18 +760,6 @@ export interface components {
 		 *           "labels": [],
 		 *           "name": "apple",
 		 *           "weight": 150
-		 *         },
-		 *         {
-		 *           "codifiedIngredient": {
-		 *             "id": "en:wheat-flour",
-		 *             "isInTaxonomy": true,
-		 *             "label": "Wheat flour"
-		 *           },
-		 *           "id": "i2",
-		 *           "isInSeason": false,
-		 *           "labels": [],
-		 *           "name": "wheat flour",
-		 *           "weight": 200
 		 *         }
 		 *       ]
 		 *     }
@@ -530,6 +776,11 @@ export interface components {
 			 */
 			country?: string | null;
 			/**
+			 * Lang
+			 * @description Language code used to translate the notes (e.g. 'fr'). Defaults to 'en'; unknown languages fall back to en-US.
+			 */
+			lang?: string | null;
+			/**
 			 * @description Accounted weights for the ponderated sum.
 			 *
 			 *         * scorable takes the ratio of each ingredient compared to the total weight of ingredients that have an EF score
@@ -537,11 +788,6 @@ export interface components {
 			 * @default scorable
 			 */
 			accountedWeights: components['schemas']['AccountedWeights'];
-			/**
-			 * Lang
-			 * @description Language code used to translate the notes (e.g. 'fr'). Defaults to 'en'; unknown languages fall back to en-US.
-			 */
-			lang?: string | null;
 		};
 		/**
 		 * GreenScoreResponse
@@ -1696,6 +1942,39 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['GreenScoreResponse'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	fr_impact_score_endpoint_v1_fr_impact_score_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['FrImpactScoreRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['FrImpactScoreResponse'];
 				};
 			};
 			/** @description Validation Error */

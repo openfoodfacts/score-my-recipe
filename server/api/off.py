@@ -5,9 +5,11 @@ import asyncio
 
 from async_lru import alru_cache as async_cache
 import openfoodfacts
+import openfoodfacts.api as off_api_module
 import openfoodfacts.taxonomy as taxonomy
 
-from api.types import OFFIngredient
+import api.exceptions as exceptions
+from api.types import OFFIngredient, OFFEnvironmentalImpactResponse
 from api.settings import OpenFoodFactsEnvironments, get_settings
 
 USER_AGENT = "Score-my-recipe - openfoodfacts"
@@ -49,6 +51,69 @@ async def parse_text(text: str, lang: str) -> list[OFFIngredient]:
     # TODO: change openfoodfacts package to be able to use async ?
     ingredients_data = await asyncio.to_thread(off_api.product.parse_ingredients, text, lang)
     return [OFFIngredient(**ingredient) for ingredient in ingredients_data]
+
+
+async def get_environmental_impact(
+    text: str, lang: str, country: str
+) -> OFFEnvironmentalImpactResponse:
+    """Ask OFF to compute the french environmental impact score of ``text``.
+
+    We cannot reuse ``product.parse_ingredients`` because it hardcodes the
+    ``fields`` (``ingredients`` only) and does not send ``cc``. This function
+    mirrors it, but also requests ``environmental_impact`` and ``misc_tags``
+    and sends the country.
+
+    The request is the OFF v3 ``PATCH /product/test`` endpoint: using the
+    ``test`` code means nothing is persisted on the OFF side.
+
+    :param text: the ingredient text, already built in the ``lang`` language
+    :param lang: 2-letter language code of ``text`` (``lc``), also set as ``tags_lc``
+    :param country: 2-letter country code (``cc``), lowercased
+    :raises exceptions.FrImpactOFFError: when the HTTP call fails or OFF returns errors
+    """
+    env = get_settings().openfoodfacts_env
+    # The public API v3 "test" product endpoint, on the same server as off_api.
+    url = f"{off_api.product.base_url}/api/v3/product/test"
+    lang = lang.lower()
+    body = {
+        "lc": lang,
+        "tags_lc": lang,
+        # cc is the country the impact is computed for (only France is
+        # supported by the FR impact score, but we don't hardcode it here).
+        "cc": country.lower(),
+        "fields": "ingredients,environmental_impact,misc_tags",
+        "product": {
+            f"ingredients_text_{lang}": text,
+        },
+    }
+
+    def _call():
+        """Send the blocking request, reusing the SDK's session and auth."""
+        return off_api_module.http_session.patch(
+            url,
+            auth=off_api_module.get_http_auth(off_env_setting(env)),
+            json=body,
+            timeout=30,
+        )
+
+    try:
+        response = await asyncio.to_thread(_call)
+    except Exception as e:  # noqa: BLE001 - network errors are varied
+        raise exceptions.FrImpactOFFError(f"environmental impact request failed: {e}") from e
+
+    if not response.ok:
+        raise exceptions.FrImpactOFFError(
+            f"environmental impact request failed: {response.status_code} {response.text}"
+        )
+
+    data = response.json()
+    result = OFFEnvironmentalImpactResponse(**data)
+    if result.errors:
+        raise exceptions.FrImpactOFFError(
+            "environmental impact request returned errors: "
+            + "; ".join(str(error) for error in result.errors)
+        )
+    return result
 
 
 # type helper, we first have the id, then the label, then the synonyms,

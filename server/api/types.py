@@ -937,10 +937,13 @@ RecipeInput = Annotated[
 ]
 
 
-class GreenScoreRequest(CamelModel):
-    """Request body for the green-score computation endpoint.
+class RecipeScoreRequest(CamelModel):
+    """Base request body for the recipe score computation endpoints.
 
-    It is a thin wrapper around a list of ingredients
+    It holds the fields shared by every recipe score (green-score, french
+    environmental impact score): the ingredients, and the ``country`` / ``lang``
+    context. Score-specific requests inherit from it and add the fields they
+    need (e.g. ``accounted_weights`` for the green-score).
     """
 
     model_config = ConfigDict(
@@ -948,7 +951,6 @@ class GreenScoreRequest(CamelModel):
             "examples": [
                 {
                     "country": "FR",
-                    "accountedWeights": "scorable",
                     "ingredients": [
                         {
                             "id": "i1",
@@ -993,14 +995,6 @@ class GreenScoreRequest(CamelModel):
         ),
     ] = None
 
-    accounted_weights: Annotated[
-        score_types.AccountedWeights,
-        Field(
-            default=score_types.AccountedWeights.ONLY_SCORABLE,
-            description=score_types.AccountedWeights.__doc__,
-        ),
-    ] = score_types.AccountedWeights.ONLY_SCORABLE
-
     lang: Annotated[
         Optional[str],
         Field(
@@ -1032,6 +1026,85 @@ class GreenScoreRequest(CamelModel):
         if not await checks.check_country_code(value):
             raise ValueError(f"Country code {value} is not supported")
         return value
+
+
+class GreenScoreRequest(RecipeScoreRequest):
+    """Request body for the green-score computation endpoint.
+
+    It is the generic :class:`RecipeScoreRequest` plus the choice of which
+    ingredient weights are accounted for in the ratios.
+    """
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "country": "FR",
+                    "accountedWeights": "scorable",
+                    "ingredients": [
+                        {
+                            "id": "i1",
+                            "name": "apple",
+                            "weight": 150,
+                            "codifiedIngredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
+                            "labels": [],
+                            "isInSeason": False,
+                            "origin": None,
+                        }
+                    ],
+                }
+            ]
+        }
+    )
+
+    accounted_weights: Annotated[
+        score_types.AccountedWeights,
+        Field(
+            default=score_types.AccountedWeights.ONLY_SCORABLE,
+            description=score_types.AccountedWeights.__doc__,
+        ),
+    ] = score_types.AccountedWeights.ONLY_SCORABLE
+
+
+class FrImpactScoreRequest(RecipeScoreRequest):
+    """Request body for the french environmental impact score endpoint.
+
+    Same shape as the :class:`RecipeScoreRequest` (the green-score request
+    without ``accounted_weights``). The country restriction (only France is
+    supported for now) is a business rule enforced in
+    :func:`api.fr_impact_score.compute_fr_impact_score`,
+    so the request shape stays the same for every country.
+    """
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "country": "FR",
+                    "lang": "en",
+                    "ingredients": [
+                        {
+                            "id": "i1",
+                            "name": "apple",
+                            "weight": 150,
+                            "codifiedIngredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
+                            "labels": [],
+                            "isInSeason": False,
+                            "origin": None,
+                        }
+                    ],
+                }
+            ]
+        }
+    )
 
 
 class IngredientAgribalyse(CamelModel):
@@ -1278,3 +1351,243 @@ class ConvertQuantityResponse(CamelModel):
     model_config = ConfigDict(json_schema_extra={"examples": [{"quantityG": 2000}]})
 
     quantity_g: Annotated[float, Field(description="The quantity converted to grams")]
+
+
+# --- French environmental impact score ----------------------------------------
+#
+# The score is computed by Open Food Facts (ecobalyse) from an ingredient text
+# we build from the recipe. The models below are split in two families:
+#
+# * ``OFF*`` models mirror the raw OFF JSON (snake_case, tolerant/optional), so
+#   we can detect skipped/failed computations before mapping.
+# * the ``FrImpact*`` models are our public (camelCase) response.
+
+
+class OFFEnvironmentalImpactCompositionScore(BaseModel):
+    """OFF raw ecobalyse score of one composition entry."""
+
+    ecs: Optional[float] = None
+    complements: Optional[float] = None
+
+
+class OFFEnvironmentalImpactComposition(BaseModel):
+    """OFF raw ecobalyse composition entry (one resolved ingredient)."""
+
+    name: Optional[str] = None
+    mass: Optional[float] = None
+    complements: Optional[float] = None
+    score: Optional[OFFEnvironmentalImpactCompositionScore] = None
+
+
+class OFFEnvironmentalImpactStages(BaseModel):
+    """OFF raw ecobalyse impact breakdown by life cycle stage."""
+
+    assembly: Optional[float] = None
+    distribution: Optional[float] = None
+    end_of_life: Optional[float] = None
+    materials: Optional[float] = None
+    packaging: Optional[float] = None
+    transform: Optional[float] = None
+    transports: Optional[float] = None
+    usage: Optional[float] = None
+
+
+class OFFEnvironmentalImpactEcobalyseResponse(BaseModel):
+    """OFF raw ``ecobalyse_response`` object.
+
+    Only the fields we consume are modeled; unknown keys are ignored.
+    """
+
+    composition: list[OFFEnvironmentalImpactComposition] = []
+    product_mass: Optional[float] = None
+    score: Optional[OFFEnvironmentalImpactCompositionScore] = None
+    stages: Optional[OFFEnvironmentalImpactStages] = None
+
+
+class OFFEnvironmentalImpact(BaseModel):
+    """OFF raw ``product.environmental_impact`` object."""
+
+    ecs_per: Optional[str] = None
+    ecs_per_100g_or_100ml: Optional[float] = None
+    ecs_per_product: Optional[float] = None
+    ecobalyse_response: Optional[OFFEnvironmentalImpactEcobalyseResponse] = None
+    # When the computation is skipped, OFF explains why (e.g.
+    # "insufficient_ingredients_coverage") instead of returning a response.
+    ecobalyse_skipped: Optional[int] = None
+    ecobalyse_skip_reason: Optional[str] = None
+
+
+class OFFEnvironmentalImpactIngredient(BaseModel):
+    """OFF raw parsed ingredient, restricted to the ecobalyse related fields."""
+
+    id: str
+    text: Optional[str] = None
+    is_in_taxonomy: Optional[int] = None
+    ecobalyse_id: Optional[str] = None
+    ecobalyse_name: Optional[str] = None
+    ecobalyse_proxy_id: Optional[str] = None
+    ecobalyse_proxy_name: Optional[str] = None
+
+    @field_validator("is_in_taxonomy", mode="before")
+    def transform_bool_to_int(cls, value) -> Optional[int]:
+        """Normalize the ``is_in_taxonomy`` flag, returned as int or bool by OFF."""
+        if value is None:
+            return None
+        return 1 if value else 0
+
+
+class OFFEnvironmentalImpactProduct(BaseModel):
+    """OFF raw ``product`` object of the environmental impact response."""
+
+    environmental_impact: Optional[OFFEnvironmentalImpact] = None
+    ingredients: list[OFFEnvironmentalImpactIngredient] = []
+    misc_tags: list[str] = []
+
+
+class OFFEnvironmentalImpactResponse(BaseModel):
+    """OFF raw response of the ``PATCH /api/v3/product/test`` call."""
+
+    errors: list = []
+    product: OFFEnvironmentalImpactProduct
+
+
+class FrImpactEcobalyse(CamelModel):
+    """The ecobalyse match of an ingredient, direct or through a proxy."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": "f3410a4c-8760-4d79-b1be-7bc961483b6e",
+                    "name": "Oeuf, décoquillé, de poule, de cane ou d'oie, cru",
+                    "isProxy": False,
+                }
+            ]
+        }
+    )
+
+    id: Annotated[str, Field(description="The ecobalyse id the ingredient resolves to")]
+    name: Annotated[str, Field(description="The ecobalyse name of that id")]
+    is_proxy: Annotated[
+        bool,
+        Field(
+            description="True when the match comes from ``ecobalyse_proxy_id`` "
+            "(a proxy food) rather than a direct ``ecobalyse_id``"
+        ),
+    ]
+
+
+class FrImpactIngredient(CamelModel):
+    """One parsed ingredient of the recipe, as seen by OFF."""
+
+    id: Annotated[str, Field(description="The request line id of the ingredient")]
+    name: Annotated[str, Field(description="The ingredient text as OFF parsed it")]
+    taxonomy_id: Annotated[
+        Optional[str],
+        Field(description="OFF taxonomy id of the ingredient, null when not in taxonomy"),
+    ] = None
+    ecobalyse: Annotated[
+        Optional[FrImpactEcobalyse],
+        Field(description="The ecobalyse match, null when OFF found none (not scored)"),
+    ] = None
+
+
+class FrImpactCompositionScore(CamelModel):
+    """The ecobalyse score of one composition entry."""
+
+    ecs: Annotated[float, Field(description="The ECS (ecosystem cost) of the entry")]
+
+
+class FrImpactCompositionItem(CamelModel):
+    """One entry of the ecobalyse composition (a resolved ingredient and its cost)."""
+
+    name: Annotated[str, Field(description="Name of the resolved ingredient")]
+    mass: Annotated[float, Field(description="Mass of the ingredient in kg")]
+    score: Annotated[FrImpactCompositionScore, Field(description="The entry ecobalyse score")]
+
+
+class FrImpactStages(CamelModel):
+    """Impact breakdown by life cycle stage (all optional, OFF may omit some)."""
+
+    assembly: Optional[float] = None
+    distribution: Optional[float] = None
+    end_of_life: Optional[float] = None
+    materials: Optional[float] = None
+    packaging: Optional[float] = None
+    transform: Optional[float] = None
+    transports: Optional[float] = None
+    usage: Optional[float] = None
+
+
+class FrImpactScoreResponse(CamelModel):
+    """Response model for the french environmental impact score endpoint.
+
+    The score is only returned when OFF could compute it: skipped or failed
+    computations are surfaced as HTTP errors instead (see ``api.api``).
+    """
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "ecsPerProduct": 2464.03,
+                    "ecsPer100gOr100ml": 102.67,
+                    "ecsPer": "100g",
+                    "stages": {
+                        "assembly": 0,
+                        "distribution": 3.81,
+                        "endOfLife": 0,
+                        "materials": 2122.8,
+                        "packaging": 0,
+                        "transform": 0,
+                        "transports": 337.42,
+                        "usage": 0,
+                    },
+                    "composition": [
+                        {"name": "œuf", "mass": 1.48, "score": {"ecs": 2062.9}},
+                        {"name": "lait", "mass": 0.23, "score": {"ecs": 33.83}},
+                    ],
+                    "ingredients": [
+                        {
+                            "id": "i1",
+                            "name": "œuf",
+                            "taxonomyId": "en:egg",
+                            "ecobalyse": {
+                                "id": "f3410a4c-8760-4d79-b1be-7bc961483b6e",
+                                "name": "Oeuf, décoquillé, cru",
+                                "isProxy": False,
+                            },
+                        }
+                    ],
+                    "missingIngredientIds": [],
+                }
+            ]
+        }
+    )
+
+    ecs_per_product: Annotated[float, Field(description="Total ECS of the recipe")]
+    ecs_per_100g_or_100ml: Annotated[
+        float,
+        Field(
+            serialization_alias="ecsPer100gOr100ml",
+            validation_alias="ecsPer100gOr100ml",
+            description="ECS of the recipe per 100g or 100ml",
+        ),
+    ]
+    ecs_per: Annotated[str, Field(description="Basis of the per-100 score (e.g. '100g')")]
+    stages: Annotated[FrImpactStages, Field(description="Impact breakdown by life cycle stage")]
+    composition: Annotated[
+        list[FrImpactCompositionItem],
+        Field(description="The ecobalyse composition entries, as resolved by OFF"),
+    ] = []
+    ingredients: Annotated[
+        list[FrImpactIngredient],
+        Field(description="The parsed ingredients, aligned with the request lines"),
+    ] = []
+    missing_ingredient_ids: Annotated[
+        list[str],
+        Field(
+            description="Request line ids of the ingredients that resolved to neither "
+            "an ecobalyse id nor a proxy: they could not be scored"
+        ),
+    ] = []
