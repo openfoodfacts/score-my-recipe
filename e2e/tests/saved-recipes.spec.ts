@@ -35,7 +35,7 @@ async function scoreRecipe(page: Page, title: string, description: string) {
 	await page.getByRole('button', { name: 'Score recipe' }).click();
 
 	await expect(page).toHaveURL(/\/score$/);
-	await expect(page.locator('img.h-32')).toBeVisible({ timeout: 15_000 });
+	await expect(page.locator('img#green-score-logo')).toBeVisible({ timeout: 15_000 });
 }
 
 /** Open the save dialog and return it. */

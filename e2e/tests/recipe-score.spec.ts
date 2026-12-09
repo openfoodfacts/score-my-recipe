@@ -159,7 +159,7 @@ test.describe('Recipe green-score integration', () => {
 		//    The GreenScore component renders an <img> whose alt attribute is the
 		//    letter grade.  The score auto-computes after a 3s inactivity timer,
 		//    so allow extra time for that plus the API round-trip.
-		const scoreLogo = page.locator('img.h-32');
+		const scoreLogo = page.locator('img#green-score-logo');
 		await expect(scoreLogo).toBeVisible({ timeout: 15_000 });
 
 		// 9. Assert a valid letter grade is shown and matches the pinned value.
@@ -314,7 +314,7 @@ test.describe('Recipe green-score integration', () => {
 		await page.locator('#recipe-text').fill(RECIPE_TEXT);
 		await page.getByRole('button', { name: 'Noter la recette' }).click();
 		await expect(page).toHaveURL(/\/score$/);
-		await expect(page.locator('img.h-32')).toBeVisible({ timeout: 15_000 });
+		await expect(page.locator('img#green-score-logo')).toBeVisible({ timeout: 15_000 });
 
 		// The additional info section is folded by default; unfold it.
 		const details = page.locator('details', { hasText: 'Informations complémentaires' });
@@ -401,7 +401,7 @@ test.describe('Recipe green-score integration', () => {
 		await page.getByRole('button', { name: 'Continuer vers la notation' }).click();
 		await expect(page).toHaveURL(/\/score$/);
 
-		const scoreLogo = page.locator('img.h-32');
+		const scoreLogo = page.locator('img#green-score-logo');
 		await expect(scoreLogo).toBeVisible({ timeout: 15_000 });
 		const letterGrade = await scoreLogo.getAttribute('alt');
 		expect(letterGrade).toMatch(/^(A\+|[A-F])$/);
