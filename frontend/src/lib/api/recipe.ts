@@ -131,12 +131,12 @@ export async function parseRecipeCsv(
  */
 export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingredient {
 	// The backend already distinguishes the recipe's wording (`name`) from the
-	// taxonomy node it matched (`codified_ingredient`, null when unmatched):
+	// taxonomy node it matched (`codifiedIngredient`, null when unmatched):
 	// keep both as-is, never synthesize a match from the name.
-	const codifiedIngredient: IngredientType | null = apiIngredient.codified_ingredient
+	const codifiedIngredient: IngredientType | null = apiIngredient.codifiedIngredient
 		? {
-				id: apiIngredient.codified_ingredient.id,
-				label: apiIngredient.codified_ingredient.label,
+				id: apiIngredient.codifiedIngredient.id,
+				label: apiIngredient.codifiedIngredient.label,
 				isInTaxonomy: true
 			}
 		: null;
@@ -149,14 +149,14 @@ export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingr
 	return {
 		id: generateIngredientId(),
 		name: apiIngredient.name,
-		weight: apiIngredient.quantity_g ?? null,
-		quantityValue: apiIngredient.quantity_value ?? null,
-		quantityUnit: apiIngredient.quantity_unit ?? null,
+		weight: apiIngredient.quantityG ?? null,
+		quantityValue: apiIngredient.quantityValue ?? null,
+		quantityUnit: apiIngredient.quantityUnit ?? null,
 		codifiedIngredient,
 		labels,
 		origin,
-		isFreshPlant: apiIngredient.is_fresh_plant ?? false,
-		isInSeason: apiIngredient.is_in_season ?? false
+		isFreshPlant: apiIngredient.isFreshPlant ?? false,
+		isInSeason: apiIngredient.isInSeason ?? false
 	};
 }
 
@@ -313,5 +313,5 @@ export async function convertToG(
 	}
 
 	const data = (await response.json()) as ConvertQuantityResponse;
-	return data.quantity_g;
+	return data.quantityG;
 }

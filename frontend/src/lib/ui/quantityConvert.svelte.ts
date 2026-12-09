@@ -42,7 +42,7 @@ export function createQuantityConvert(ingredient: Ingredient) {
 	// --- Last-converted guard ------------------------------------------------
 	// The last (value, unit, ingredient_id) that was converted (or handled
 	// locally). Initialized from the parsed ingredient so the first render
-	// preserves the parser's quantity_g without an unnecessary API call.
+	// preserves the parser's quantityG without an unnecessary API call.
 	// Updated after each successful convert (and by the gram-unit local effect
 	// and the null-quantity shortcut below).
 	let lastValue = $state<number | null>(ingredient.quantityValue);

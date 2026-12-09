@@ -82,7 +82,7 @@ def test_notes_are_translated_in_english_by_default(agribalyse_index):
     notes = body["ingredientsNotes"]["i1"]
     epi_note = next(note for note in notes if note["id"] == "notes.epi.no_origin")
     assert epi_note["params"] == {}
-    assert epi_note["icu_template"] == "EPI modifier: no origin provided, defaulting to world"
+    assert epi_note["icuTemplate"] == "EPI modifier: no origin provided, defaulting to world"
     assert epi_note["message"] == "EPI modifier: no origin provided, defaulting to world"
 
 
@@ -102,12 +102,12 @@ def test_notes_are_translated_in_french(agribalyse_index):
     notes = response.json()["ingredientsNotes"]["i1"]
     epi_note = next(note for note in notes if note["id"] == "notes.epi.no_origin")
     assert "aucune origine fournie" in epi_note["message"]
-    assert "aucune origine fournie" in epi_note["icu_template"]
+    assert "aucune origine fournie" in epi_note["icuTemplate"]
 
 
 def test_origin_note_params_use_localized_label_and_keep_id(agribalyse_index):
     """The API replaces the origin id with its localized label in the note params
-    and keeps the raw id under ``origin_id``."""
+    and keeps the raw id under ``originId``."""
     ingredients_taxonomy = create_taxonomy(
         {
             "en:apple": create_taxonomy_node(
@@ -132,6 +132,6 @@ def test_origin_note_params_use_localized_label_and_keep_id(agribalyse_index):
     assert response.status_code == 200
     notes = response.json()["ingredientsNotes"]["i1"]
     epi_note = next(note for note in notes if note["id"] == "notes.epi.not_found")
-    assert epi_note["params"] == {"origin": "France", "origin_id": "en:france"}
+    assert epi_note["params"] == {"origin": "France", "originId": "en:france"}
     assert "EPI score for origin France not found" in epi_note["message"]
     assert "en:france" not in epi_note["message"]

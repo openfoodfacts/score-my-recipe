@@ -144,8 +144,8 @@
 		// Reset or Prefill seasonality from the suggestion metadata
 		if (tag) {
 			const suggestion = tag as IngredientSuggestion;
-			ingredient.isFreshPlant = suggestion.is_fresh_plant ?? false;
-			ingredient.isInSeason = suggestion.is_in_season ?? false;
+			ingredient.isFreshPlant = suggestion.isFreshPlant ?? false;
+			ingredient.isInSeason = suggestion.isInSeason ?? false;
 		} else {
 			ingredient.isFreshPlant = false;
 			ingredient.isInSeason = false;

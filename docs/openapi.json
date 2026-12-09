@@ -23,7 +23,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/health": {
@@ -46,7 +47,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/parse_text": {
@@ -88,7 +90,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/parse_csv": {
@@ -130,7 +133,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/origins": {
@@ -164,6 +168,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -221,6 +238,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -278,6 +308,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -335,6 +378,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -410,6 +466,38 @@
               "title": "Ingredient Id"
             },
             "description": "Taxonomy id of an ingredient. When provided, the returned units are narrowed to those relevant for that ingredient: ``g`` units are always included, ``ml`` units only if the ingredient defines a positive ``density_g_per_ml``, and the ``item`` unit only if it defines a positive ``average_weight_per_unit``."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
+          },
+          {
+            "name": "ingredientId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alias for **ingredient_id**",
+              "title": "ingredientId"
+            },
+            "description": "Alias for **ingredient_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -478,6 +566,31 @@
               "title": "Taxonomy Id"
             },
             "description": "Taxonomy id of the ingredient to find alternatives for"
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
+          },
+          {
+            "name": "taxonomyId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Alias for **taxonomy_id**",
+              "title": "taxonomyId"
+            },
+            "description": "Alias for **taxonomy_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -543,7 +656,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/convert-quantity": {
@@ -595,6 +709,25 @@
               "title": "Ingredient Id"
             },
             "description": "Taxonomy id of the ingredient.\n\nRequired when the unit is a volume unit (to look up density_g_per_ml) or the 'item' sentinel (to look up average_weight_per_unit).\n\nOptional for mass units."
+          },
+          {
+            "name": "ingredientId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alias for **ingredient_id**",
+              "title": "ingredientId"
+            },
+            "description": "Alias for **ingredient_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -669,21 +802,21 @@
       },
       "ConvertQuantityResponse": {
         "properties": {
-          "quantity_g": {
+          "quantityG": {
             "type": "number",
-            "title": "Quantity G",
+            "title": "Quantityg",
             "description": "The quantity converted to grams"
           }
         },
         "type": "object",
         "required": [
-          "quantity_g"
+          "quantityG"
         ],
         "title": "ConvertQuantityResponse",
         "description": "Response model for the ``GET /v1/convert-quantity`` endpoint.",
         "examples": [
           {
-            "quantity_g": 2000
+            "quantityG": 2000
           }
         ]
       },
@@ -745,7 +878,7 @@
             "title": "Synonyms",
             "description": "Synonyms in the requested language. Only present in the response when include_synonyms is true."
           },
-          "country_code": {
+          "countryCode": {
             "anyOf": [
               {
                 "type": "string"
@@ -754,7 +887,7 @@
                 "type": "null"
               }
             ],
-            "title": "Country Code",
+            "title": "Countrycode",
             "description": "ISO 3166-1 alpha-2 country code"
           }
         },
@@ -863,19 +996,19 @@
             "title": "Separator",
             "description": "Detected column separator character"
           },
-          "has_header": {
+          "hasHeader": {
             "type": "boolean",
-            "title": "Has Header",
+            "title": "Hasheader",
             "description": "Whether the first non-empty row was treated as a header"
           },
-          "row_count": {
+          "rowCount": {
             "type": "integer",
-            "title": "Row Count",
+            "title": "Rowcount",
             "description": "Number of non-empty data rows"
           },
-          "sample_size": {
+          "sampleSize": {
             "type": "integer",
-            "title": "Sample Size",
+            "title": "Samplesize",
             "description": "Number of valid data rows used to detect column roles"
           },
           "columns": {
@@ -899,9 +1032,9 @@
         "type": "object",
         "required": [
           "separator",
-          "has_header",
-          "row_count",
-          "sample_size",
+          "hasHeader",
+          "rowCount",
+          "sampleSize",
           "columns"
         ],
         "title": "CsvDetection",
@@ -916,9 +1049,9 @@
                 "role": "ingredient"
               }
             ],
-            "has_header": true,
-            "row_count": 12,
-            "sample_size": 10,
+            "hasHeader": true,
+            "rowCount": 12,
+            "sampleSize": 10,
             "separator": "\t",
             "warnings": []
           }
@@ -1260,9 +1393,9 @@
         "examples": [
           {
             "agribalyse": {
-              "ciqual_code": "20001",
+              "ciqualCode": "20001",
               "code": "10001",
-              "name_fr": "Apple",
+              "nameFr": "Apple",
               "score": 0.3
             },
             "codeSource": "agribalyse_food_code",
@@ -1297,12 +1430,12 @@
           {
             "ingredients": [
               {
-                "has_ef_score": true,
+                "hasEfScore": true,
                 "id": "en:apple",
                 "label": "Apple"
               },
               {
-                "has_ef_score": false,
+                "hasEfScore": false,
                 "id": "en:wheat-flour",
                 "label": "Wheat flour"
               }
@@ -1393,7 +1526,7 @@
             "title": "Id",
             "description": "Message id, a key in the server translation files"
           },
-          "icu_template": {
+          "icuTemplate": {
             "anyOf": [
               {
                 "type": "string"
@@ -1402,7 +1535,7 @@
                 "type": "null"
               }
             ],
-            "title": "Icu Template",
+            "title": "Icutemplate",
             "description": "Translated ICU message template, with its {placeholders}"
           },
           "params": {
@@ -1433,7 +1566,7 @@
         "description": "A note about the computation of a score or of a parsed ingredient.\n\nThe computation only fills ``id`` and ``params``;\nthe translation fields (``icu_template`` and ``message``) are filled at the API boundary\n(see :func:`api.api_i18n.translate_notes`),\nso that the computation code never depends on a language.\nAPI consumers get both the raw material (``id``, ``params``, ``icu_template``) and a ready-to-display ``message``.",
         "examples": [
           {
-            "icu_template": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
+            "icuTemplate": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
             "id": "notes.epi.not_found",
             "message": "EPI modifier: EPI score for origin France not found, defaulting to world",
             "params": {
@@ -1532,7 +1665,7 @@
             "title": "Name",
             "description": "Ingredient name as written in the recipe (free text)"
           },
-          "codified_ingredient": {
+          "codifiedIngredient": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CodifiedIngredient"
@@ -1543,7 +1676,7 @@
             ],
             "description": "Matched taxonomy ingredient, null when nothing matched"
           },
-          "quantity_g": {
+          "quantityG": {
             "anyOf": [
               {
                 "type": "number"
@@ -1552,7 +1685,7 @@
                 "type": "null"
               }
             ],
-            "title": "Quantity G",
+            "title": "Quantityg",
             "description": "Quantity in grams"
           },
           "origins": {
@@ -1581,7 +1714,7 @@
             "title": "Labels",
             "description": "Labels of the ingredient"
           },
-          "quantity_value": {
+          "quantityValue": {
             "anyOf": [
               {
                 "type": "number"
@@ -1590,10 +1723,10 @@
                 "type": "null"
               }
             ],
-            "title": "Quantity Value",
+            "title": "Quantityvalue",
             "description": "Numeric value of the quantity"
           },
-          "quantity_unit": {
+          "quantityUnit": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TaxonomyItem"
@@ -1619,7 +1752,7 @@
             "title": "Notes",
             "description": "Notes about the ingredient produced while parsing it. Known ``id`` values:\n\n- ``notes.dropped_origins``: the parsed ingredient had several origins, which are not supported, so they were dropped. ``params``: ``origins`` (string), the raw origin string from the parser."
           },
-          "is_in_season": {
+          "isInSeason": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1628,10 +1761,10 @@
                 "type": "null"
               }
             ],
-            "title": "Is In Season",
+            "title": "Isinseason",
             "description": "Whether the ingredient is in season"
           },
-          "is_fresh_plant": {
+          "isFreshPlant": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1640,7 +1773,7 @@
                 "type": "null"
               }
             ],
-            "title": "Is Fresh Plant",
+            "title": "Isfreshplant",
             "description": "Whether the ingredient is a fresh plant"
           }
         },
@@ -1652,7 +1785,7 @@
         "description": "Ingredient model for Score My Recipe API.\n\nIt keeps the user's own wording (``name``, free text)\nseparate from the taxonomy ingredient scoring is based on\n(``codified_ingredient``, the \"environment match\").",
         "examples": [
           {
-            "codified_ingredient": {
+            "codifiedIngredient": {
               "id": "en:apple",
               "isInTaxonomy": true,
               "label": "Apple"
@@ -1670,13 +1803,13 @@
               "isInTaxonomy": true,
               "label": "France"
             },
-            "quantity_g": 150.0,
-            "quantity_unit": {
+            "quantityG": 150.0,
+            "quantityUnit": {
               "id": "xx:kg",
               "isInTaxonomy": true,
               "label": "kilogram"
             },
-            "quantity_value": 0.15
+            "quantityValue": 0.15
           }
         ]
       },
@@ -1834,21 +1967,21 @@
                   "role": "ingredient"
                 }
               ],
-              "has_header": true,
-              "row_count": 1,
-              "sample_size": 1,
+              "hasHeader": true,
+              "rowCount": 1,
+              "sampleSize": 1,
               "separator": "\t",
               "warnings": []
             },
             "ingredients": [
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:apple",
                   "isInTaxonomy": true,
                   "label": "Apple"
                 },
                 "name": "apple",
-                "quantity_g": 150.0
+                "quantityG": 150.0
               }
             ]
           }
@@ -1900,22 +2033,22 @@
           {
             "ingredients": [
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:apple",
                   "isInTaxonomy": true,
                   "label": "Apple"
                 },
                 "name": "apple",
-                "quantity_g": 150.0
+                "quantityG": 150.0
               },
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:wheat-flour",
                   "isInTaxonomy": true,
                   "label": "Wheat flour"
                 },
                 "name": "wheat flour",
-                "quantity_g": 200.0
+                "quantityG": 200.0
               }
             ]
           }
@@ -1961,10 +2094,10 @@
           "agribalyseCode"
         ],
         "title": "ScoredIngredient",
-        "description": "An ingredient alternative with its matching Agribalyse row code.\n\nMirrors the ``Ingredient`` structure (so it can be presented to the user just\nlike the ``get_ingredients`` results) and adds the Agribalyse row code that\nthe suggestion resolves to. Exposes camelCase aliases (matching the frontend\nconvention) for multi-word fields.",
+        "description": "An ingredient alternative with its matching Agribalyse row code.\n\nMirrors the ``Ingredient`` structure (so it can be presented to the user just\nlike the ``get_ingredients`` results) and adds the Agribalyse row code that\nthe suggestion resolves to.",
         "examples": [
           {
-            "agribalyse_code": "10001",
+            "agribalyseCode": "10001",
             "id": "en:apple",
             "label": "Apple"
           },
@@ -2019,12 +2152,12 @@
             "title": "Synonyms",
             "description": "Synonyms in the requested language. Only present in the response when include_synonyms is true."
           },
-          "has_ef_score": {
+          "hasEfScore": {
             "type": "boolean",
-            "title": "Has Ef Score",
+            "title": "Hasefscore",
             "description": "Whether the ingredient resolves to an Agribalyse row with an EF score, i.e. whether it can be scored in the green-score computation."
           },
-          "is_fresh_plant": {
+          "isFreshPlant": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -2033,9 +2166,9 @@
                 "type": "null"
               }
             ],
-            "title": "Is Fresh Plant"
+            "title": "Isfreshplant"
           },
-          "is_in_season": {
+          "isInSeason": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -2044,25 +2177,25 @@
                 "type": "null"
               }
             ],
-            "title": "Is In Season"
+            "title": "Isinseason"
           }
         },
         "type": "object",
         "required": [
           "id",
           "label",
-          "has_ef_score"
+          "hasEfScore"
         ],
         "title": "SuggestedIngredient",
         "description": "An ingredient returned by the autocomplete API (``get_ingredients``),\nannotated with whether it can be scored in the green-score computation.",
         "examples": [
           {
-            "has_ef_score": true,
+            "hasEfScore": true,
             "id": "en:apple",
             "label": "Apple"
           },
           {
-            "has_ef_score": false,
+            "hasEfScore": false,
             "id": "en:water",
             "label": "Water"
           }
@@ -2136,7 +2269,7 @@
             "title": "Synonyms",
             "description": "Synonyms in the requested language. Only present in the response when include_synonyms is true."
           },
-          "standard_unit": {
+          "standardUnit": {
             "anyOf": [
               {
                 "type": "string"
@@ -2145,7 +2278,7 @@
                 "type": "null"
               }
             ],
-            "title": "Standard Unit",
+            "title": "Standardunit",
             "description": "Standard unit the unit converts to (e.g. 'g', 'ml', 'kJ'). Omitted when the taxonomy does not define one for this unit."
           }
         },
@@ -2160,7 +2293,7 @@
           {
             "id": "en:gram",
             "label": "gram",
-            "standard_unit": "g",
+            "standardUnit": "g",
             "synonyms": [
               "g",
               "grams"
@@ -2190,12 +2323,12 @@
               {
                 "id": "en:gram",
                 "label": "gram",
-                "standard_unit": "g"
+                "standardUnit": "g"
               },
               {
                 "id": "en:cup",
                 "label": "cup",
-                "standard_unit": "ml"
+                "standardUnit": "ml"
               }
             ]
           }

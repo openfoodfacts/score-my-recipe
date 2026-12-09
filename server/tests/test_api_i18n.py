@@ -70,43 +70,43 @@ def taxonomies():
 @pytest.mark.asyncio
 async def test_translate_notes_fills_template_and_message_in_place(taxonomies):
     """The computation only sets ``id`` and ``params``; the helper fills the rest."""
-    note = types.Note(id="notes.epi.not_found", params={"origin_id": "en:france"})
+    note = types.Note(id="notes.epi.not_found", params={"originId": "en:france"})
     notes = await api_i18n.translate_notes([note], "en")
 
     assert notes == [note]
     assert note.icu_template is not None
     assert "{origin}" in note.icu_template
     assert note.message is not None
-    # the id is replaced by the localized label, the raw id is kept under ``origin_id``
+    # the id is replaced by the localized label, the raw id is kept under ``originId``
     assert note.message == (
         "EPI modifier: EPI score for origin France not found, defaulting to world"
     )
-    assert note.params == {"origin": "France", "origin_id": "en:france"}
+    assert note.params == {"origin": "France", "originId": "en:france"}
 
 
 @pytest.mark.asyncio
 async def test_translate_notes_localizes_params_in_requested_language(taxonomies):
     """The label added to the params uses the request language."""
-    note = types.Note(id="notes.label_restricted", params={"ingredient_id": "en:apple"})
+    note = types.Note(id="notes.label_restricted", params={"ingredientId": "en:apple"})
     await api_i18n.translate_notes([note], "fr")
 
     assert note.params["ingredient"] == "Pomme"
-    assert note.params["ingredient_id"] == "en:apple"
+    assert note.params["ingredientId"] == "en:apple"
 
 
 @pytest.mark.asyncio
 async def test_translate_notes_falls_back_to_raw_id_when_unknown(taxonomies):
     """An id missing from the taxonomy is used as its own label, so the note renders."""
-    note = types.Note(id="notes.epi.not_found", params={"origin_id": "en:atlantis"})
+    note = types.Note(id="notes.epi.not_found", params={"originId": "en:atlantis"})
     await api_i18n.translate_notes([note], "en")
 
-    assert note.params == {"origin": "en:atlantis", "origin_id": "en:atlantis"}
+    assert note.params == {"origin": "en:atlantis", "originId": "en:atlantis"}
     assert "en:atlantis" in (note.message or "")
 
 
 @pytest.mark.asyncio
 async def test_translate_notes_leaves_unknown_params_untouched(taxonomies):
-    """Params that are not ``<name>_id`` (row numbers, free text) are not localized."""
+    """Params that are not ``<name>Id`` (row numbers, free text) are not localized."""
     note = types.Note(id="notes.dropped_origins", params={"origins": "en:france,en:italy"})
     await api_i18n.translate_notes([note], "en")
 
@@ -143,7 +143,7 @@ async def test_translate_ingredients_notes_translates_every_note(taxonomies):
     ingredients_notes = {
         "i1": [types.Note(id="notes.epi.no_origin")],
         "i2": [
-            types.Note(id="notes.epi.not_found", params={"origin_id": "en:france"}),
+            types.Note(id="notes.epi.not_found", params={"originId": "en:france"}),
             types.Note(id="notes.epi.no_origin"),
         ],
     }
@@ -188,7 +188,7 @@ async def test_translate_green_score_translates_recipe_and_ingredient_notes(taxo
     response = types.GreenScoreResponse(
         notes=[types.Note(id="notes.epi.no_origin")],
         ingredients_notes={
-            "i1": [types.Note(id="notes.epi.not_found", params={"origin_id": "en:france"})]
+            "i1": [types.Note(id="notes.epi.not_found", params={"originId": "en:france"})]
         },
         ingredients=[],
     )

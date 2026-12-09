@@ -7,11 +7,11 @@ This module is the single place that fills the remaining translation fields
 using the server-side translations in :mod:`api.i18n`.
 
 It is also where taxonomy ids in the note params are turned into localized labels.
-The computation passes the raw id under a ``<name>_id`` param
-(``origin_id``, ``ingredient_id``, ``label_id``, ``country_id``);
+The computation passes the raw id under a ``<name>Id`` param
+(``originId``, ``ingredientId``, ``labelId``, ``countryId``);
 here we add the localized label under ``<name>`` (``origin``, ``ingredient``,
 ``label``, ``country``) before rendering the message,
-keeping the raw id in ``<name>_id`` for API consumers.
+keeping the raw id in ``<name>Id`` for API consumers.
 """
 
 from typing import Awaitable, Callable, Optional
@@ -21,34 +21,37 @@ import api.off as off
 import api.types as types
 from api.lang import two_letter_lang_code
 
-# Resolver for a ``<name>_id`` note param: given a language and a raw id,
+# Resolver for a ``<name>Id`` note param: given a language and a raw id,
 # return the localized label (or ``None`` when the id is unknown).
 LabelResolver = Callable[[str, str], Awaitable[Optional[str]]]
 
-# Map a ``<name>_id`` param name to the taxonomy the id belongs to.
-# Only params ending in ``_id`` are considered; the matching label param is
-# named after the param without the ``_id`` suffix (``origin_id`` -> ``origin``).
+# Map a ``<name>Id`` param name to the taxonomy the id belongs to.
+# Only params ending in ``Id`` are considered; the matching label param is
+# named after the param without the ``Id`` suffix (``originId`` -> ``origin``).
+# Note params are camelCase like every other API field; the raw ids are kept
+# unchanged (they are data, e.g. ``en:france``).
+ID_PARAM_SUFFIX = "Id"
 ID_PARAM_RESOLVERS: dict[str, LabelResolver] = {
-    "origin_id": off.localized_origin_label,
-    "ingredient_id": off.localized_ingredient_label,
-    "label_id": off.localized_label_label,
-    "country_id": off.localized_country_label,
+    "originId": off.localized_origin_label,
+    "ingredientId": off.localized_ingredient_label,
+    "labelId": off.localized_label_label,
+    "countryId": off.localized_country_label,
 }
 
 
 async def localize_note_params(note: types.Note, lang: str) -> None:
-    """Add the localized label of each ``<name>_id`` param under ``<name>``.
+    """Add the localized label of each ``<name>Id`` param under ``<name>``.
 
-    The raw id is kept under ``<name>_id``. When the id cannot be resolved in the
+    The raw id is kept under ``<name>Id``. When the id cannot be resolved in the
     taxonomy, the label falls back to the raw id, so the note always renders.
-    Unknown ``_id`` params (no known taxonomy) are left untouched.
+    Unknown ``Id`` params (no known taxonomy) are left untouched.
     """
     two_letter_lang = two_letter_lang_code(lang)
     for param_name, resolver in ID_PARAM_RESOLVERS.items():
         raw_id = note.params.get(param_name)
         if raw_id is None:
             continue
-        label_param_name = param_name[: -len("_id")]
+        label_param_name = param_name[: -len(ID_PARAM_SUFFIX)]
         label = await resolver(two_letter_lang, str(raw_id))
         note.params[label_param_name] = label if label is not None else raw_id
 
