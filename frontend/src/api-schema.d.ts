@@ -1435,6 +1435,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1469,6 +1474,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1503,6 +1513,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1537,6 +1552,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1573,6 +1593,16 @@ export interface operations {
 				include_synonyms?: boolean;
 				/** @description Taxonomy id of an ingredient. When provided, the returned units are narrowed to those relevant for that ingredient: ``g`` units are always included, ``ml`` units only if the ingredient defines a positive ``density_g_per_ml``, and the ``item`` unit only if it defines a positive ``average_weight_per_unit``. */
 				ingredient_id?: string | null;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **ingredient_id**
+				 */
+				ingredientId?: string | null;
 			};
 			header?: never;
 			path?: never;
@@ -1609,6 +1639,16 @@ export interface operations {
 				include_synonyms?: boolean;
 				/** @description Taxonomy id of the ingredient to find alternatives for */
 				taxonomy_id: string;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **taxonomy_id**
+				 */
+				taxonomyId: string;
 			};
 			header?: never;
 			path?: never;
@@ -1684,6 +1724,11 @@ export interface operations {
 				 *     Optional for mass units.
 				 */
 				ingredient_id?: string | null;
+				/**
+				 * @deprecated
+				 * @description Alias for **ingredient_id**
+				 */
+				ingredientId?: string | null;
 			};
 			header?: never;
 			path?: never;

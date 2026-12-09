@@ -23,7 +23,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/health": {
@@ -46,7 +47,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/parse_text": {
@@ -88,7 +90,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/parse_csv": {
@@ -130,7 +133,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/origins": {
@@ -164,6 +168,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -221,6 +238,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -278,6 +308,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -335,6 +378,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -410,6 +466,38 @@
               "title": "Ingredient Id"
             },
             "description": "Taxonomy id of an ingredient. When provided, the returned units are narrowed to those relevant for that ingredient: ``g`` units are always included, ``ml`` units only if the ingredient defines a positive ``density_g_per_ml``, and the ``item`` unit only if it defines a positive ``average_weight_per_unit``."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
+          },
+          {
+            "name": "ingredientId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alias for **ingredient_id**",
+              "title": "ingredientId"
+            },
+            "description": "Alias for **ingredient_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -478,6 +566,31 @@
               "title": "Taxonomy Id"
             },
             "description": "Taxonomy id of the ingredient to find alternatives for"
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
+          },
+          {
+            "name": "taxonomyId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Alias for **taxonomy_id**",
+              "title": "taxonomyId"
+            },
+            "description": "Alias for **taxonomy_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -543,7 +656,8 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/convert-quantity": {
@@ -595,6 +709,25 @@
               "title": "Ingredient Id"
             },
             "description": "Taxonomy id of the ingredient.\n\nRequired when the unit is a volume unit (to look up density_g_per_ml) or the 'item' sentinel (to look up average_weight_per_unit).\n\nOptional for mass units."
+          },
+          {
+            "name": "ingredientId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alias for **ingredient_id**",
+              "title": "ingredientId"
+            },
+            "description": "Alias for **ingredient_id**",
+            "deprecated": true
           }
         ],
         "responses": {

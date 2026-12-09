@@ -10,9 +10,10 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 
 import api.api_i18n as api_i18n
@@ -23,6 +24,7 @@ import api.recipes as recipes
 import api.score as score
 import api.types as types
 import api.units as units
+from api.query_params import normalize_camel_case_query_params, document_camel_case_parameters
 from api.settings import get_settings
 from api.warmup import warmup as warmup_caches
 
@@ -55,7 +57,31 @@ app = FastAPI(
     description="A tool to compute Green-Score of recipes.",
     version="0.1.0",
     lifespan=lifespan,
+    # Accept camelCase (frontend) query parameters along the snake_case ones,
+    # see normalize_camel_case_query_params below.
+    dependencies=[Depends(normalize_camel_case_query_params)],
 )
+
+
+def custom_openapi():
+    if app.openapi_schema is not None:
+        return app.openapi_schema
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+        openapi_version=app.openapi_version,
+    )
+    for path_item in schema["paths"].values():
+        for operation in path_item.values():
+            if isinstance(operation, dict):
+                document_camel_case_parameters(operation)
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = custom_openapi  # ty: ignore[invalid-assignment]
 
 
 @app.exception_handler(exceptions.AsyncRequestValidationError)
