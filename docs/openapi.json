@@ -916,9 +916,9 @@
                 "role": "ingredient"
               }
             ],
-            "has_header": true,
-            "row_count": 12,
-            "sample_size": 10,
+            "hasHeader": true,
+            "rowCount": 12,
+            "sampleSize": 10,
             "separator": "\t",
             "warnings": []
           }
@@ -1652,7 +1652,7 @@
         "description": "Ingredient model for Score My Recipe API.\n\nIt keeps the user's own wording (``name``, free text)\nseparate from the taxonomy ingredient scoring is based on\n(``codified_ingredient``, the \"environment match\").",
         "examples": [
           {
-            "codified_ingredient": {
+            "codifiedIngredient": {
               "id": "en:apple",
               "isInTaxonomy": true,
               "label": "Apple"
@@ -1834,15 +1834,15 @@
                   "role": "ingredient"
                 }
               ],
-              "has_header": true,
-              "row_count": 1,
-              "sample_size": 1,
+              "hasHeader": true,
+              "rowCount": 1,
+              "sampleSize": 1,
               "separator": "\t",
               "warnings": []
             },
             "ingredients": [
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:apple",
                   "isInTaxonomy": true,
                   "label": "Apple"
@@ -1900,7 +1900,7 @@
           {
             "ingredients": [
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:apple",
                   "isInTaxonomy": true,
                   "label": "Apple"
@@ -1909,7 +1909,7 @@
                 "quantityG": 150.0
               },
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:wheat-flour",
                   "isInTaxonomy": true,
                   "label": "Wheat flour"

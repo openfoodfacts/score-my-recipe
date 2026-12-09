@@ -427,9 +427,9 @@ export interface components {
 		 *           "role": "ingredient"
 		 *         }
 		 *       ],
-		 *       "has_header": true,
-		 *       "row_count": 12,
-		 *       "sample_size": 10,
+		 *       "hasHeader": true,
+		 *       "rowCount": 12,
+		 *       "sampleSize": 10,
 		 *       "separator": "\t",
 		 *       "warnings": []
 		 *     }
@@ -878,7 +878,7 @@ export interface components {
 		 *     separate from the taxonomy ingredient scoring is based on
 		 *     (``codified_ingredient``, the "environment match").
 		 * @example {
-		 *       "codified_ingredient": {
+		 *       "codifiedIngredient": {
 		 *         "id": "en:apple",
 		 *         "isInTaxonomy": true,
 		 *         "label": "Apple"
@@ -1049,15 +1049,15 @@ export interface components {
 		 *             "role": "ingredient"
 		 *           }
 		 *         ],
-		 *         "has_header": true,
-		 *         "row_count": 1,
-		 *         "sample_size": 1,
+		 *         "hasHeader": true,
+		 *         "rowCount": 1,
+		 *         "sampleSize": 1,
 		 *         "separator": "\t",
 		 *         "warnings": []
 		 *       },
 		 *       "ingredients": [
 		 *         {
-		 *           "codified_ingredient": {
+		 *           "codifiedIngredient": {
 		 *             "id": "en:apple",
 		 *             "isInTaxonomy": true,
 		 *             "label": "Apple"
@@ -1097,7 +1097,7 @@ export interface components {
 		 * @example {
 		 *       "ingredients": [
 		 *         {
-		 *           "codified_ingredient": {
+		 *           "codifiedIngredient": {
 		 *             "id": "en:apple",
 		 *             "isInTaxonomy": true,
 		 *             "label": "Apple"
@@ -1106,7 +1106,7 @@ export interface components {
 		 *           "quantityG": 150
 		 *         },
 		 *         {
-		 *           "codified_ingredient": {
+		 *           "codifiedIngredient": {
 		 *             "id": "en:wheat-flour",
 		 *             "isInTaxonomy": true,
 		 *             "label": "Wheat flour"

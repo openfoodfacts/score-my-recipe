@@ -242,7 +242,7 @@ class RecipeIngredient(CamelModel):
             "examples": [
                 {
                     "name": "apple",
-                    "codified_ingredient": {
+                    "codifiedIngredient": {
                         "id": "en:apple",
                         "label": "Apple",
                         "isInTaxonomy": True,
@@ -322,7 +322,7 @@ class RecipeParseResponse(CamelModel):
                     "ingredients": [
                         {
                             "name": "apple",
-                            "codified_ingredient": {
+                            "codifiedIngredient": {
                                 "id": "en:apple",
                                 "label": "Apple",
                                 "isInTaxonomy": True,
@@ -331,7 +331,7 @@ class RecipeParseResponse(CamelModel):
                         },
                         {
                             "name": "wheat flour",
-                            "codified_ingredient": {
+                            "codifiedIngredient": {
                                 "id": "en:wheat-flour",
                                 "label": "Wheat flour",
                                 "isInTaxonomy": True,
@@ -460,9 +460,9 @@ class CsvDetection(CamelModel):
             "examples": [
                 {
                     "separator": "\t",
-                    "has_header": True,
-                    "row_count": 12,
-                    "sample_size": 10,
+                    "hasHeader": True,
+                    "rowCount": 12,
+                    "sampleSize": 10,
                     "columns": [
                         {
                             "index": 0,
@@ -527,7 +527,7 @@ class RecipeParseCsvResponse(RecipeParseResponse):
                     "ingredients": [
                         {
                             "name": "apple",
-                            "codified_ingredient": {
+                            "codifiedIngredient": {
                                 "id": "en:apple",
                                 "label": "Apple",
                                 "isInTaxonomy": True,
@@ -537,9 +537,9 @@ class RecipeParseCsvResponse(RecipeParseResponse):
                     ],
                     "detection": {
                         "separator": "\t",
-                        "has_header": True,
-                        "row_count": 1,
-                        "sample_size": 1,
+                        "hasHeader": True,
+                        "rowCount": 1,
+                        "sampleSize": 1,
                         "columns": [
                             {
                                 "index": 0,
