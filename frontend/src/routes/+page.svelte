@@ -25,24 +25,35 @@
 			class="badge badge-outline badge-lg border-primary text-primary bg-base-100 mb-8 gap-2 px-4 py-4 text-sm font-bold shadow-sm"
 		>
 			<span aria-hidden="true">*</span>
-			{$_('homepage.badge')}
+			{$_('homepage.badge', {
+				default: 'The open-source tool for environmental assessment of recipes'
+			})}
 		</div>
 		<h1 class="mb-8 text-5xl leading-[1.1] font-extrabold md:text-6xl">
-			{$_('homepage.hero_title')} <br />
-			<span class="text-primary">{$_('homepage.hero_title_highlight')}</span>
+			{$_('homepage.hero_title', { default: 'Calculate the environmental impact of your recipes' })}
+			<br />
+			<span class="text-primary"
+				>{$_('homepage.hero_title_highlight', { default: 'in real time.' })}</span
+			>
 		</h1>
 		<p class="text-base-content/70 mx-auto mb-12 max-w-2xl text-xl leading-relaxed font-medium">
-			{$_('homepage.hero_description')}
+			{$_('homepage.hero_description', {
+				default:
+					'Come with your existing recipes. Our tool adapts to what you have and instantly calculates the Green-Score and helps you move towards more sustainable menus.'
+			})}
 		</p>
 		<div class="flex items-center justify-center">
 			<a href={resolve('/add')} class="btn btn-primary btn-lg">
-				{$_('homepage.cta_recipe_calculator')}
+				{$_('homepage.cta_recipe_calculator', { default: 'Open the recipe calculator' })}
 			</a>
 		</div>
 		<div class="mx-auto mt-14 max-w-2xl">
 			<img
 				src={recipeGreenScoreImg}
-				alt={$_('homepage.illustration_recipe_score_alt')}
+				alt={$_('homepage.illustration_recipe_score_alt', {
+					default:
+						'Illustration showing a recipe card and cooking pot evaluated with a Green-Score A badge'
+				})}
 				class="border-base-300 w-full rounded-2xl border shadow-sm"
 			/>
 		</div>
@@ -99,7 +110,9 @@
 <section class="bg-base-200/60 border-base-300 border-t px-6 py-20">
 	<div class="mx-auto max-w-6xl">
 		<div class="mb-12 text-center">
-			<h2 class="text-3xl font-extrabold">{$_('homepage.audiences_title')}</h2>
+			<h2 class="text-3xl font-extrabold">
+				{$_('homepage.audiences_title', { default: 'Tailored to your kitchen and your stack' })}
+			</h2>
 		</div>
 
 		<div class="grid gap-8 md:grid-cols-2">
@@ -107,22 +120,30 @@
 				<figure class="bg-base-200/50 px-6 pt-6">
 					<img
 						src={canteenManagerImg}
-						alt={$_('cantines.illustration_manager_alt')}
+						alt={$_('cantines.illustration_manager_alt', {
+							default:
+								'Illustration of a canteen chef and recipe manager viewing a recipe Green-Score A on a tablet'
+						})}
 						class="w-full rounded-xl"
 					/>
 				</figure>
 				<div class="card-body justify-between gap-4">
 					<div>
 						<h3 class="card-title mb-2 text-2xl font-bold">
-							{$_('homepage.audience_cantines_title')}
+							{$_('homepage.audience_cantines_title', {
+								default: 'Collective catering & Canteens'
+							})}
 						</h3>
 						<p class="text-base-content/75 leading-relaxed">
-							{$_('homepage.audience_cantines_desc')}
+							{$_('homepage.audience_cantines_desc', {
+								default:
+									'Calculate the Green-Score of your menus, test ingredient swaps in real time, and share transparent environmental scores with diners and parents.'
+							})}
 						</p>
 					</div>
 					<div class="card-actions">
 						<a href={resolve('/cantines')} class="btn btn-primary">
-							{$_('homepage.audience_cantines_cta')}
+							{$_('homepage.audience_cantines_cta', { default: 'Explore for canteens' })}
 						</a>
 					</div>
 				</div>
@@ -132,20 +153,28 @@
 				<figure class="bg-base-200/50 px-6 pt-6">
 					<img
 						src={ingredientAnalysisImg}
-						alt={$_('api_page.illustration_analysis_alt')}
+						alt={$_('api_page.illustration_analysis_alt', {
+							default:
+								'Illustration of a magnifying glass and kitchen scale analyzing recipe text into structured ingredients, weights, origins, and organic labels'
+						})}
 						class="w-full rounded-xl"
 					/>
 				</figure>
 				<div class="card-body justify-between gap-4">
 					<div>
-						<h3 class="card-title mb-2 text-2xl font-bold">{$_('homepage.audience_api_title')}</h3>
+						<h3 class="card-title mb-2 text-2xl font-bold">
+							{$_('homepage.audience_api_title', { default: 'Startups, FoodTech & Publishers' })}
+						</h3>
 						<p class="text-base-content/75 leading-relaxed">
-							{$_('homepage.audience_api_desc')}
+							{$_('homepage.audience_api_desc', {
+								default:
+									'Integrate an open, neutral recipe Green-Score engine into your app, SaaS, or recipe database—free and open source.'
+							})}
 						</p>
 					</div>
 					<div class="card-actions">
 						<a href={resolve('/api')} class="btn btn-outline">
-							{$_('homepage.audience_api_cta')}
+							{$_('homepage.audience_api_cta', { default: 'Explore the Recipes API' })}
 						</a>
 					</div>
 				</div>
