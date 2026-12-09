@@ -244,7 +244,7 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
         missing_ingredient_ids=result.missing_ingredient_ids,
         notes=result.notes,
         ingredients_notes=result.ingredients_notes,
-        ingredients=result.ingredients,
+        ingredients=result.camel_ingredients,
     )
     return await api_i18n.translate_green_score(response, request.lang)
 

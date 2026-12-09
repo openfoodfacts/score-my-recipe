@@ -1083,6 +1083,13 @@ class IngredientAgribalyse(CamelModel):
         Field(description="The matching Agribalyse row as a dict, null if not found"),
     ] = None
 
+    @property
+    def camelcased_agribalyse(self) -> Optional[dict[str, Any]]:
+        """Return the matching Agribalyse row with camelCase keys, or None if not found."""
+        if self.agribalyse is None:
+            return None
+        return {to_camel(k): v for k, v in self.agribalyse.items()}
+
 
 class GreenScoreResponse(CamelModel):
     """Response model for the green-score computation endpoint."""
@@ -1216,6 +1223,14 @@ class GreenScoreResponse(CamelModel):
             "and the Agribalyse row it resolved to.",
         ),
     ]
+
+    @property
+    def camel_ingredients(self) -> list[IngredientAgribalyse]:
+        """Return the ingredients with camelCase keys for the Agribalyse row."""
+        return [
+            ingredient.model_copy(update={"agribalyse": ingredient.camelcased_agribalyse})
+            for ingredient in self.ingredients
+        ]
 
 
 class ConvertQuantityRequest(BaseModel):

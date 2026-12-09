@@ -78,7 +78,7 @@ def test_unknown_taxonomy_item_rejects_snake_and_camel_consistently():
     assert from_camel.is_in_taxonomy is True
 
 
-def test_green_score_accepts_snake_case_input():
+def test_green_score_accepts_snake_case_input(agribalyse_index):
     """The green-score body still accepts ``codified_ingredient`` (snake_case).
 
     ``populate_by_name=True`` keeps the Python field names accepted on input,
