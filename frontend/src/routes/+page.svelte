@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
 	import { offLinks } from '$lib/offLink';
-        import recipeGreenScoreImg from '$lib/assets/illustrations/recipe-green-score.svg';
+	import recipeGreenScoreImg from '$lib/assets/illustrations/recipe-green-score.svg';
 	import canteenManagerImg from '$lib/assets/illustrations/canteen-recipe-manager.svg';
 	import ingredientAnalysisImg from '$lib/assets/illustrations/ingredient-quantity-analysis.svg';
 </script>
@@ -184,23 +184,19 @@
 				</div>
 			</div>
 		</div>
-<section class="bg-base-200 border-base-300 border-t px-6 py-16">
-	<div class="mx-auto max-w-3xl text-center">
-		<p class="text-base-content/70 mb-8 text-lg leading-relaxed font-medium">
-			{$_('homepage.community_description', {
-				default:
-					'Score My Recipe is built with the vibrant Open Food Facts community: volunteers, researchers and food lovers who share their time and knowledge to make food information more transparent for everyone.'
-			})}
-		</p>
-		<a
-			href="/partners"
-			target="_blank"
-			rel="noopener"
-			class="btn btn-secondary"
-		>
-			{$_('navbar.join_community', { default: 'Join the community' })}
-		</a>
-          </div>
+		<section class="bg-base-200 border-base-300 border-t px-6 py-16">
+			<div class="mx-auto max-w-3xl text-center">
+				<p class="text-base-content/70 mb-8 text-lg leading-relaxed font-medium">
+					{$_('homepage.community_description', {
+						default:
+							'Score My Recipe is built with the vibrant Open Food Facts community: volunteers, researchers and food lovers who share their time and knowledge to make food information more transparent for everyone.'
+					})}
+				</p>
+				<a href="/partners" target="_blank" rel="noopener" class="btn btn-secondary">
+					{$_('navbar.join_community', { default: 'Join the community' })}
+				</a>
+			</div>
+		</section>
 	</div>
 </section>
 
