@@ -1,7 +1,17 @@
 import functools
+from enum import StrEnum
 from typing import Annotated, Any, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
+from pydantic import SerializationInfo
 from pydantic.alias_generators import to_camel
 from pydantic_core import ValidationError
 from pydantic_async_validation import AsyncValidationModelMixin, async_field_validator
@@ -17,7 +27,21 @@ import api.score_types as score_types
 ITEM_UNIT = "item"
 
 
-class Note(BaseModel):
+class CamelModel(BaseModel):
+    """Base model for the whole API.
+
+    Exposes camelCase aliases (matching the frontend) in the OpenAPI schema
+    and in the serialized JSON, while still accepting snake_case (the Python
+    field names) in the input thanks to ``populate_by_name=True``.
+
+    Every API model inherits from this class, so the wire format is camelCase
+    everywhere, with snake_case kept as an accepted input for compatibility.
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class Note(CamelModel):
     """A note about the computation of a score or of a parsed ingredient.
 
     The computation only fills ``id`` and ``params``;
@@ -32,10 +56,10 @@ class Note(BaseModel):
             "examples": [
                 {
                     "id": "notes.epi.not_found",
-                    "icu_template": "EPI modifier: EPI score for origin {origin} not found, "
+                    "icuTemplate": "EPI modifier: EPI score for origin {origin} not found, "
                     "defaulting to world",
-                    "params": {"origin": "en:france"},
-                    "message": "EPI modifier: EPI score for origin en:france not found, "
+                    "params": {"origin": "France", "origin_id": "en:france"},
+                    "message": "EPI modifier: EPI score for origin France not found, "
                     "defaulting to world",
                 }
             ]
@@ -58,6 +82,24 @@ class Note(BaseModel):
         Optional[str],
         Field(description="The message, already translated and formatted (convenience field)"),
     ] = None
+
+    @model_serializer(mode="wrap")
+    def _serialize_with_camel_case_keys(self, handler, info: SerializationInfo):
+        """Serialize with camelCase keys whatever the serialization context.
+
+        Pydantic only applies the alias generator when ``by_alias=True`` is set
+        on the serialization call. FastAPI does that for typed response models,
+        but a ``Note`` embedded in a ``dict[str, Any]`` (eg. the ``params`` of
+        another note) is reached through the plain ``Any`` serializer, which
+        never sets ``by_alias``. Re-serializing in that case keeps the camelCase
+        contract (``icuTemplate``) for every note, wherever it is embedded.
+
+        ``info.by_alias`` being ``None`` is the "schema generation" mode, in
+        which Pydantic already picks the aliases on its own.
+        """
+        if info.by_alias is False:
+            return self.model_dump(by_alias=True)
+        return handler(self)
 
 
 def async_validate_model(fn):
@@ -82,7 +124,7 @@ def async_validate_model(fn):
     return wrapper
 
 
-class SuggestedTaxonomyItem(BaseModel):
+class SuggestedTaxonomyItem(CamelModel):
     """A taxonomy reference with an id and a localized label,
     returned by a suggestion API (eg list of origins, etc.)
     """
@@ -103,12 +145,6 @@ class SuggestedTaxonomyItem(BaseModel):
             "Only present in the response when include_synonyms is true.",
         ),
     ]
-
-
-class CamelModel(BaseModel):
-    """Base model exposing camelCase aliases (matching the frontend) in the OpenAPI schema."""
-
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
 class TaxonomyItem(CamelModel):
@@ -152,7 +188,26 @@ class TaxonomyItem(CamelModel):
         return self
 
 
-class OFFIngredient(BaseModel):
+class CodifiedIngredient(TaxonomyItem):
+    """An ingredient matched to a taxonomy node ("environment match").
+
+    Unlike the generic :class:`TaxonomyItem` (which may describe a free-text
+    label or origin), a codified ingredient always designates a real taxonomy
+    node: "no match" is expressed by the enclosing field being ``None``,
+    never by a free-text item.
+    """
+
+    id: Annotated[str, Field(description="Taxonomy id of the matched ingredient")]
+
+    @model_validator(mode="after")
+    def _enforce_in_taxonomy(self) -> "CodifiedIngredient":
+        """A matched ingredient must be flagged as coming from the taxonomy."""
+        if not self.is_in_taxonomy:
+            raise ValueError("is_in_taxonomy must be true for a codified ingredient")
+        return self
+
+
+class OFFIngredient(CamelModel):
     """Ingredient model for Open Food Facts API"""
 
     # TODO convert str to bool and is_in_taxonomy to bool
@@ -174,29 +229,42 @@ class OFFIngredient(BaseModel):
         return str(value)
 
 
-class RecipeIngredient(BaseModel):
-    """Ingredient model for Score My Recipe API"""
+class RecipeIngredient(CamelModel):
+    """Ingredient model for Score My Recipe API.
+
+    It keeps the user's own wording (``name``, free text)
+    separate from the taxonomy ingredient scoring is based on
+    (``codified_ingredient``, the "environment match").
+    """
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
                 {
-                    "taxonomy_id": "en:apple",
-                    "is_in_taxonomy": True,
-                    "codified_ingredient": "apple",
-                    "quantity_g": 150.0,
+                    "name": "apple",
+                    "codifiedIngredient": {
+                        "id": "en:apple",
+                        "label": "Apple",
+                        "isInTaxonomy": True,
+                    },
+                    "quantityG": 150.0,
                     "origins": {"id": "en:france", "label": "France", "isInTaxonomy": True},
                     "labels": [{"id": "en:organic", "label": "Organic", "isInTaxonomy": True}],
-                    "quantity_value": 0.15,
-                    "quantity_unit": {"id": "xx:kg", "label": "kilogram", "isInTaxonomy": True},
+                    "quantityValue": 0.15,
+                    "quantityUnit": {"id": "xx:kg", "label": "kilogram", "isInTaxonomy": True},
                 }
             ]
         }
     )
 
-    taxonomy_id: Annotated[Optional[str], Field(description="Taxonomy id of the ingredient")] = None
-    is_in_taxonomy: Annotated[bool, Field(description="Whether the ingredient is in the taxonomy")]
-    codified_ingredient: Annotated[str, Field(description="Codified ingredient name")]
+    name: Annotated[
+        str,
+        Field(description="Ingredient name as written in the recipe (free text)"),
+    ]
+    codified_ingredient: Annotated[
+        Optional[CodifiedIngredient],
+        Field(description="Matched taxonomy ingredient, null when nothing matched"),
+    ] = None
     quantity_g: Annotated[Optional[float], Field(description="Quantity in grams")] = None
     origins: Annotated[Optional[TaxonomyItem], Field(description="Origins of the ingredient")] = (
         None
@@ -216,7 +284,16 @@ class RecipeIngredient(BaseModel):
             "sentinel for countable ingredients with no unit)."
         ),
     ] = None
-    notes: Annotated[Optional[list[Note]], Field(description="Notes about the ingredient")] = None
+    notes: Annotated[
+        Optional[list[Note]],
+        Field(
+            description="Notes about the ingredient produced while parsing it. "
+            "Known ``id`` values:\n\n"
+            "- ``notes.dropped_origins``: the parsed ingredient had several origins, "
+            "which are not supported, so they were dropped. "
+            "``params``: ``origins`` (string), the raw origin string from the parser."
+        ),
+    ] = None
     is_in_season: Annotated[
         Optional[bool], Field(description="Whether the ingredient is in season")
     ] = None
@@ -235,7 +312,7 @@ class Origin(SuggestedTaxonomyItem):
     )
 
 
-class RecipeParseResponse(BaseModel):
+class RecipeParseResponse(CamelModel):
     """Response model for parse_text endpoint"""
 
     model_config = ConfigDict(
@@ -244,16 +321,22 @@ class RecipeParseResponse(BaseModel):
                 {
                     "ingredients": [
                         {
-                            "taxonomy_id": "en:apple",
-                            "is_in_taxonomy": True,
-                            "codified_ingredient": "apple",
-                            "quantity_g": 150.0,
+                            "name": "apple",
+                            "codifiedIngredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
+                            "quantityG": 150.0,
                         },
                         {
-                            "taxonomy_id": "en:wheat-flour",
-                            "is_in_taxonomy": True,
-                            "codified_ingredient": "wheat flour",
-                            "quantity_g": 200.0,
+                            "name": "wheat flour",
+                            "codifiedIngredient": {
+                                "id": "en:wheat-flour",
+                                "label": "Wheat flour",
+                                "isInTaxonomy": True,
+                            },
+                            "quantityG": 200.0,
                         },
                     ]
                 }
@@ -265,7 +348,15 @@ class RecipeParseResponse(BaseModel):
 
 
 class LangRequest(AsyncValidationModelMixin, BaseModel):
-    """Request model for parse_text endpoint"""
+    """Request model for parse_text endpoint.
+
+    It stays a plain ``BaseModel`` (no camelCase alias generator) on purpose:
+    FastAPI uses a field alias both for JSON bodies and for query parameters,
+    and keeping the multi-word query params (``include_synonyms``,
+    ``ingredient_id``, ``taxonomy_id``) in snake_case is the documented and
+    backward-compatible behaviour. The single-word fields we use here
+    (``lang``, ``text``, ...) have identical snake_case and camelCase names.
+    """
 
     model_config = ConfigDict(json_schema_extra={"examples": [{"lang": "en"}]})
 
@@ -319,7 +410,172 @@ class RecipeParseRequest(LangRequest):
     text: str
 
 
-class OriginsResponse(BaseModel):
+class CsvColumnRole(StrEnum):
+    """Role inferred for a pasted spreadsheet column."""
+
+    INGREDIENT = "ingredient"
+    QUANTITY = "quantity"
+    UNIT = "unit"
+    ORIGIN = "origin"
+    LABELS = "labels"
+
+
+class CsvColumn(CamelModel):
+    """One column detected in pasted spreadsheet data."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"index": 0, "header": "Ingredient", "role": "ingredient", "confidence": 0.9},
+                {"index": 1, "header": "Qty", "role": "quantity", "confidence": 1.0},
+                {"index": 2, "header": None, "role": None, "confidence": None},
+            ]
+        }
+    )
+
+    index: Annotated[int, Field(description="Zero-based column index")]
+    header: Annotated[
+        Optional[str],
+        Field(description="Header cell value, null when the table has no header"),
+    ] = None
+    role: Annotated[
+        Optional[CsvColumnRole],
+        Field(description="Detected role, null when the column was left unassigned"),
+    ] = None
+    confidence: Annotated[
+        Optional[float],
+        Field(
+            ge=0,
+            le=1,
+            description="Fraction of sampled values matching the detected role",
+        ),
+    ] = None
+
+
+class CsvDetection(CamelModel):
+    """Detection report returned alongside parsed CSV ingredients."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "separator": "\t",
+                    "hasHeader": True,
+                    "rowCount": 12,
+                    "sampleSize": 10,
+                    "columns": [
+                        {
+                            "index": 0,
+                            "header": "Ingredient",
+                            "role": "ingredient",
+                            "confidence": 0.9,
+                        }
+                    ],
+                    "warnings": [],
+                }
+            ]
+        }
+    )
+
+    separator: Annotated[str, Field(description="Detected column separator character")]
+    has_header: Annotated[
+        bool, Field(description="Whether the first non-empty row was treated as a header")
+    ]
+    row_count: Annotated[int, Field(description="Number of non-empty data rows")]
+    sample_size: Annotated[
+        int, Field(description="Number of valid data rows used to detect column roles")
+    ]
+    columns: Annotated[list[CsvColumn], Field(description="Detected columns, in order")]
+    warnings: Annotated[
+        list[Note],
+        Field(
+            description="Non-fatal detection warnings, translated in the request language. "
+            "Known ``id`` values, with their ``params``:\n\n"
+            "- ``csv.warnings.rows_without_number``: rows skipped because they had no numeric quantity "
+            "(``rows``: comma-separated row numbers).\n"
+            "- ``csv.warnings.rows_missing_quantity``: rows skipped because the quantity column was empty, "
+            "un-parsable or invalid (eg. negative) (``rows``).\n"
+            "- ``csv.warnings.rows_missing_ingredient``: rows skipped because they had no ingredient name "
+            "(``rows``).\n"
+            "- ``csv.warnings.ragged_rows``: rows with a different number of columns (``rows``).\n"
+            "- ``csv.warnings.ambiguous_columns``: columns matching several roles equally and left unassigned "
+            "(``columns``: comma-separated column references).\n"
+            "- ``csv.warnings.duplicate_ingredient_columns``: extra ingredient columns ignored (``columns``).\n"
+            "- ``csv.warnings.duplicate_quantity_columns``: extra quantity columns ignored (``columns``).\n"
+            "- ``csv.warnings.duplicate_unit_columns``: extra unit columns ignored (``columns``).\n"
+            "- ``csv.warnings.duplicate_origin_columns``: extra origin columns ignored (``columns``).\n"
+            "- ``csv.warnings.ingredient_fallback_taxonomy``: no clear ingredient column, "
+            "one chosen from taxonomy matches (``column``: 1-based column index or column header).\n"
+            "- ``csv.warnings.ingredient_fallback_shape``: no ingredient name matched the taxonomy, "
+            "one column chosen from its text shape (``column``: 1-based column index or column header).\n"
+            "- ``csv.warnings.multiple_origins``: several origins found, only the first kept (``rows``).\n"
+            "- ``csv.warnings.extra_ingredients``: the parser returned more ingredients than data rows, "
+            "the extra ones were ignored (``count``: number of extra results).\n"
+            "- ``csv.warnings.missing_ingredients``: the parser returned no result for some rows "
+            "(``count``: number of missing rows, ``rows``)."
+        ),
+    ] = []
+
+
+class RecipeParseCsvResponse(RecipeParseResponse):
+    """Response model for the parse_csv endpoint."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "ingredients": [
+                        {
+                            "name": "apple",
+                            "codifiedIngredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
+                            "quantityG": 150.0,
+                        }
+                    ],
+                    "detection": {
+                        "separator": "\t",
+                        "hasHeader": True,
+                        "rowCount": 1,
+                        "sampleSize": 1,
+                        "columns": [
+                            {
+                                "index": 0,
+                                "header": "Ingredient",
+                                "role": "ingredient",
+                                "confidence": 1.0,
+                            }
+                        ],
+                        "warnings": [],
+                    },
+                }
+            ]
+        }
+    )
+
+    detection: Annotated[CsvDetection, Field(description="CSV detection report")]
+
+
+class RecipeParseCsvRequest(LangRequest):
+    """Request model for parse_csv endpoint."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "lang": "en",
+                    "text": "Ingredient\tQuantity\tUnit\napple\t150\tg\nflour\t200\tg",
+                }
+            ]
+        }
+    )
+
+    text: Annotated[str, Field(description="Pasted spreadsheet data")]
+
+
+class OriginsResponse(CamelModel):
     """Response model for get_origins endpoint"""
 
     model_config = ConfigDict(
@@ -355,7 +611,7 @@ class LabelsRequest(TaxonomyRequest):
     pass
 
 
-class LabelsResponse(BaseModel):
+class LabelsResponse(CamelModel):
     """Response model for get_labels endpoint"""
 
     model_config = ConfigDict(
@@ -399,7 +655,7 @@ class CountriesRequest(TaxonomyRequest):
     pass
 
 
-class CountriesResponse(BaseModel):
+class CountriesResponse(CamelModel):
     """Response model for get_countries endpoint"""
 
     model_config = ConfigDict(
@@ -436,8 +692,8 @@ class SuggestedIngredient(Ingredient):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"id": "en:apple", "label": "Apple", "has_ef_score": True},
-                {"id": "en:water", "label": "Water", "has_ef_score": False},
+                {"id": "en:apple", "label": "Apple", "hasEfScore": True},
+                {"id": "en:water", "label": "Water", "hasEfScore": False},
             ]
         }
     )
@@ -461,7 +717,7 @@ class IngredientsRequest(TaxonomyRequest):
     pass
 
 
-class IngredientsResponse(BaseModel):
+class IngredientsResponse(CamelModel):
     """Response model for get_ingredients endpoint"""
 
     model_config = ConfigDict(
@@ -469,8 +725,8 @@ class IngredientsResponse(BaseModel):
             "examples": [
                 {
                     "ingredients": [
-                        {"id": "en:apple", "label": "Apple", "has_ef_score": True},
-                        {"id": "en:wheat-flour", "label": "Wheat flour", "has_ef_score": False},
+                        {"id": "en:apple", "label": "Apple", "hasEfScore": True},
+                        {"id": "en:wheat-flour", "label": "Wheat flour", "hasEfScore": False},
                     ]
                 }
             ]
@@ -486,7 +742,7 @@ class Unit(SuggestedTaxonomyItem):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"id": "en:gram", "label": "gram", "standard_unit": "g", "synonyms": ["g", "grams"]}
+                {"id": "en:gram", "label": "gram", "standardUnit": "g", "synonyms": ["g", "grams"]}
             ]
         }
     )
@@ -528,7 +784,7 @@ class UnitsRequest(TaxonomyRequest):
     ] = None
 
 
-class UnitsResponse(BaseModel):
+class UnitsResponse(CamelModel):
     """Response model for get_units endpoint"""
 
     model_config = ConfigDict(
@@ -536,8 +792,8 @@ class UnitsResponse(BaseModel):
             "examples": [
                 {
                     "units": [
-                        {"id": "en:gram", "label": "gram", "standard_unit": "g"},
-                        {"id": "en:cup", "label": "cup", "standard_unit": "ml"},
+                        {"id": "en:gram", "label": "gram", "standardUnit": "g"},
+                        {"id": "en:cup", "label": "cup", "standardUnit": "ml"},
                     ]
                 }
             ]
@@ -552,23 +808,20 @@ class ScoredIngredient(Ingredient):
 
     Mirrors the ``Ingredient`` structure (so it can be presented to the user just
     like the ``get_ingredients`` results) and adds the Agribalyse row code that
-    the suggestion resolves to. Exposes camelCase aliases (matching the frontend
-    convention) for multi-word fields.
+    the suggestion resolves to.
     """
-
-    model_config = ConfigDict()
 
     agribalyse_code: Annotated[
         str,
         Field(description="The Agribalyse row code (row identity) matching this ingredient"),
     ]
 
+    # json_schema_extra is merged with the inherited CamelModel config
+    # (alias_generator + populate_by_name are preserved).
     model_config = ConfigDict(
-        alias_generator=to_camel,
-        populate_by_name=True,
         json_schema_extra={
             "examples": [
-                {"id": "en:apple", "label": "Apple", "agribalyse_code": "10001"},
+                {"id": "en:apple", "label": "Apple", "agribalyseCode": "10001"},
                 {"id": "en:wheat-flour", "label": "Wheat flour", "agribalyseCode": "10602"},
             ]
         },
@@ -590,7 +843,7 @@ class SuggestScoredIngredientRequest(TaxonomyRequest):
     )
 
 
-class SuggestScoredIngredientResponse(BaseModel):
+class SuggestScoredIngredientResponse(CamelModel):
     """Response model for the suggest-scored-ingredient endpoint."""
 
     ingredients: list[ScoredIngredient]
@@ -599,8 +852,8 @@ class SuggestScoredIngredientResponse(BaseModel):
 # --- Green-score computation -------------------------------------------------
 #
 # The following models mirror the frontend ingredient structures
-# (see `frontend/src/lib/types/ingredient.ts`). They use camelCase aliases
-# so the JSON accepted by the API matches what the SvelteKit frontend sends.
+# (see `frontend/src/lib/types/ingredient.ts`), using the common CamelModel
+# base so the JSON matches what the SvelteKit frontend sends.
 
 
 class RecipeIngredientInput(CamelModel):
@@ -638,12 +891,14 @@ class RecipeIngredientInput(CamelModel):
 
     # TODO: decide if we keep id and name
     id: Annotated[str, Field(description="Unique identifier for the ingredient")]
-    name: Annotated[str, Field(description="Display name of the ingredient")]
+    name: Annotated[str, Field(description="Ingredient name as written in the recipe (free text)")]
     weight: Annotated[float, Field(description="Weight in grams")]
     codified_ingredient: Annotated[
-        TaxonomyItem,
-        Field(description="Codified ingredient"),
-    ]
+        Optional[CodifiedIngredient],
+        Field(
+            description="Matched taxonomy ingredient used for scoring, null when nothing matched"
+        ),
+    ] = None
     labels: Annotated[
         list[TaxonomyItem], Field(description="Labels / certifications (organic, fair-trade...)")
     ] = []
@@ -656,7 +911,30 @@ class RecipeIngredientInput(CamelModel):
     ] = None
 
 
-RecipeInput = list[RecipeIngredientInput]
+def validate_unique_ingredient_ids(
+    ingredients: list[RecipeIngredientInput],
+) -> list[RecipeIngredientInput]:
+    """Ensure that ingredient ids are unique within a recipe.
+
+    Ingredient ids are the key used to correlate per-ingredient results
+    (``missingIngredientIds``, ``ingredientsNotes``...) back to the input rows,
+    so a duplicate id would silently conflate two distinct ingredients.
+    """
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for ingredient in ingredients:
+        if ingredient.id in seen and ingredient.id not in duplicates:
+            duplicates.append(ingredient.id)
+        seen.add(ingredient.id)
+    if duplicates:
+        raise ValueError(f"Duplicate ingredient ids: {', '.join(duplicates)}")
+    return ingredients
+
+
+RecipeInput = Annotated[
+    list[RecipeIngredientInput],
+    AfterValidator(validate_unique_ingredient_ids),
+]
 
 
 class GreenScoreRequest(CamelModel):
@@ -759,8 +1037,8 @@ class GreenScoreRequest(CamelModel):
 class IngredientAgribalyse(CamelModel):
     """Per-ingredient result of the green-score computation.
 
-    For now only the Agribalyse lookup result is returned; the actual score
-    fields will be added later.
+    Agribalyse row it resolved to,
+    so any API client can show which match backed the score.
     """
 
     model_config = ConfigDict(
@@ -768,13 +1046,18 @@ class IngredientAgribalyse(CamelModel):
             "examples": [
                 {
                     "id": "i1",
-                    "name": "apple",
+                    "name": "my grandma's apples",
+                    "codifiedIngredient": {
+                        "id": "en:apple",
+                        "label": "Apple",
+                        "isInTaxonomy": True,
+                    },
                     "matchedCode": "10001",
                     "codeSource": "agribalyse_food_code",
                     "agribalyse": {
                         "code": "10001",
-                        "ciqual_code": "20001",
-                        "name_fr": "Apple",
+                        "ciqualCode": "20001",
+                        "nameFr": "Apple",
                         "score": 0.3,
                     },
                 }
@@ -783,7 +1066,11 @@ class IngredientAgribalyse(CamelModel):
     )
 
     id: Annotated[str, Field(description="The frontend ingredient id")]
-    name: Annotated[str, Field(description="The ingredient display name")]
+    name: Annotated[str, Field(description="The ingredient name as written in the recipe")]
+    codified_ingredient: Annotated[
+        Optional[CodifiedIngredient],
+        Field(description="The taxonomy ingredient this row was scored against, null if none"),
+    ] = None
     matched_code: Annotated[
         Optional[str], Field(description="The code used to find the Agribalyse row, null if none")
     ] = None
@@ -796,6 +1083,13 @@ class IngredientAgribalyse(CamelModel):
         Field(description="The matching Agribalyse row as a dict, null if not found"),
     ] = None
 
+    @property
+    def camelcased_agribalyse(self) -> Optional[dict[str, Any]]:
+        """Return the matching Agribalyse row with camelCase keys, or None if not found."""
+        if self.agribalyse is None:
+            return None
+        return {to_camel(k): v for k, v in self.agribalyse.items()}
+
 
 class GreenScoreResponse(CamelModel):
     """Response model for the green-score computation endpoint."""
@@ -807,6 +1101,19 @@ class GreenScoreResponse(CamelModel):
                     "numericScore": 76.38,
                     "letterGrade": "A",
                     "missingIngredientIds": [],
+                    "ingredients": [
+                        {
+                            "id": "i1",
+                            "name": "my grandma's apples",
+                            "codifiedIngredient": {
+                                "id": "en:apple",
+                                "label": "Apple",
+                                "isInTaxonomy": True,
+                            },
+                            "matchedCode": "10001",
+                            "codeSource": "agribalyse_food_code",
+                        }
+                    ],
                 }
             ]
         }
@@ -816,6 +1123,13 @@ class GreenScoreResponse(CamelModel):
         Optional[float],
         Field(
             description="The computed global EF score of the recipe, null if no ingredients have a score"
+        ),
+    ] = None
+    normalized_ef_score: Annotated[
+        Optional[float],
+        Field(
+            description="The normalized global EF score of the recipe (0-100 higher is better), "
+            "null if no ingredients have a score"
         ),
     ] = None
     labels_bonus: Annotated[
@@ -863,8 +1177,12 @@ class GreenScoreResponse(CamelModel):
     notes: Annotated[
         Optional[list[Note]],
         Field(
-            description="Notes about the recipe-level score computation "
-            "(e.g. seasonality), null when no ingredients have a score"
+            description="Notes about the recipe-level score computation, "
+            "null when no ingredients have a score. Known ``id`` values:\n\n"
+            "- ``notes.seasonality.no_fresh_produce``: the recipe has no fresh produce, "
+            "so there is no seasonality bonus/malus (no ``params``).\n"
+            "- ``notes.seasonality.all_in_season``: all fresh produce is in season, "
+            "maximum seasonality bonus (no ``params``)."
         ),
     ] = None
     ingredients_notes: Annotated[
@@ -872,13 +1190,55 @@ class GreenScoreResponse(CamelModel):
         Field(
             description="Per-ingredient notes keyed by ingredient id, "
             "only entries with at least one note are included, "
-            "null if no ingredients have a score"
+            "null if no ingredients have a score. "
+            "Known ``id`` values, with their ``params``:\n\n"
+            "- ``notes.label_not_scored``: a label does not contribute to the Green-Score "
+            "(``label``: localized label name, ``label_id``: label taxonomy id).\n"
+            "- ``notes.label_restricted``: a label bonus does not apply to this ingredient type "
+            "(``label``: localized label name, ``label_id``: label taxonomy id, "
+            "``ingredient``: localized ingredient name, "
+            "``ingredient_id``: codified ingredient taxonomy id).\n"
+            "- ``notes.epi.label_bonus``: the EPI modifier is skipped because the ingredient already "
+            "has a label bonus (they are not cumulative; no ``params``).\n"
+            "- ``notes.epi.no_origin``: no origin, the EPI modifier defaults to world (no ``params``).\n"
+            "- ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world "
+            "(``origin``: localized origin name, ``origin_id``: origin taxonomy id).\n"
+            "- ``notes.distance.no_country``: the request had no country, "
+            "the distance modifier defaults to world (no ``params``).\n"
+            "- ``notes.distance.no_origin``: the ingredient has no origin, "
+            "the distance modifier defaults to world (no ``params``).\n"
+            "- ``notes.distance.not_found``: no distance score for this origin and country, "
+            "the modifier defaults to world (``origin``: localized origin name, "
+            "``origin_id``: origin taxonomy id, ``country``: localized country name, "
+            "``country_id``: ISO-2 country code)."
         ),
     ] = None
+    ingredients: Annotated[
+        list[IngredientAgribalyse],
+        Field(
+            default_factory=list,
+            description="Per-ingredient results, "
+            "echoing the user's ingredient name, "
+            "the taxonomy ingredient scored "
+            "and the Agribalyse row it resolved to.",
+        ),
+    ]
+
+    @property
+    def camel_ingredients(self) -> list[IngredientAgribalyse]:
+        """Return the ingredients with camelCase keys for the Agribalyse row."""
+        return [
+            ingredient.model_copy(update={"agribalyse": ingredient.camelcased_agribalyse})
+            for ingredient in self.ingredients
+        ]
 
 
 class ConvertQuantityRequest(BaseModel):
-    """Query parameters for the ``GET /v1/convert-quantity`` endpoint."""
+    """Query parameters for the ``GET /v1/convert-quantity`` endpoint.
+
+    Kept as a plain ``BaseModel`` so that the query params (``ingredient_id``)
+    stay snake_case, consistently with the other GET endpoints.
+    """
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -912,9 +1272,9 @@ class ConvertQuantityRequest(BaseModel):
     ] = None
 
 
-class ConvertQuantityResponse(BaseModel):
+class ConvertQuantityResponse(CamelModel):
     """Response model for the ``GET /v1/convert-quantity`` endpoint."""
 
-    model_config = ConfigDict(json_schema_extra={"examples": [{"quantity_g": 2000}]})
+    model_config = ConfigDict(json_schema_extra={"examples": [{"quantityG": 2000}]})
 
     quantity_g: Annotated[float, Field(description="The quantity converted to grams")]

@@ -3,7 +3,6 @@
 		"for_the_recipes": "Voor de recepten",
 		"score_recipe": "Beoordeel een recept",
 		"join_community": "Word lid van de community",
-		"open_food_facts": "Open Food Facts",
 		"methodology": "Over de Green-Score"
 	},
 	"footer": {
@@ -14,30 +13,20 @@
 		"tagline_break": "van over de hele wereld.",
 		"decorative_alt": "Een decoratieve afbeelding",
 		"social": {
-			"x": "X (voorheen Twitter)",
-			"instagram": "Instagram",
-			"github": "GitHub",
-			"facebook": "Facebook",
-			"slack": "Slack"
+			"x": "X (voorheen Twitter)"
 		},
 		"links": {
 			"newsletter": "Nieuwsbrief",
-			"forum": "Forum",
 			"producers": "Producentenplatform",
 			"translate": "Vertalen",
-			"github": "GitHub",
 			"data_api_sdks": "Gegevens, API, SDK's",
-			"wiki": "Wiki",
 			"legal": "Juridische informatie",
-			"privacy": "Privacy",
 			"terms_of_use": "Gebruiksvoorwaarden"
 		},
 		"discover": {
 			"who_we_are": "Wie we zijn",
-			"blog": "Blog",
 			"code_of_conduct": "Gedragscode",
 			"vision_mission_values_and_programs": "Visie, Missie, Waarden en Programma's",
-			"partners": "Partners",
 			"faq": "Veelgestelde vragen",
 			"press": "Pers"
 		}
@@ -48,10 +37,7 @@
 		"ingredient_name": "Naam ingrediënt",
 		"ingredient_name_placeholder": "bijv. Tomaat",
 		"weight": "Gewicht (g)",
-		"quantity": "Quantity",
-		"unit": "Unit",
-		"grams": "Grams",
-		"codified_ingredient": "Gecodeerd",
+		"codified_ingredient": "Milieukoppeling",
 		"labels": "Keurmerken & labels",
 		"seasonality": "Seizoensgebonden",
 		"fresh_plant": "Vers fruit / verse groente",
@@ -61,11 +47,7 @@
 		"unknown": "Onbekend",
 		"delete_ingredient": "Ingrediënt verwijderen",
 		"action": "Actie",
-		"summary": "Samenvatting",
-		"ingredients_count": "ingrediënt(en) toegevoegd",
-		"green_score": "Green-Score",
 		"computing": "Score berekenen...",
-		"numeric_score": "Score",
 		"ignored_ingredients": "genegeerd(e) ingrediënt(en)",
 		"ignored_weight": "van het totale gewicht",
 		"no_score": "Geen score beschikbaar. Voeg ingrediënten met gewicht toe om de score te berekenen.",
@@ -75,17 +57,11 @@
 		"country_load_error": "Kon landen niet laden",
 		"ingredient_not_accounted": "Niet meegeteld",
 		"ingredient_not_accounted_tooltip": "We hebben geen overeenkomst gevonden in onze impactdatabase voor dit ingrediënt",
-		"ingredient_zero_quantity": "Zero quantity",
-		"ingredient_zero_quantity_tooltip": "This ingredient's quantity is 0g, so it cannot be taken into account in the calculation.",
-		"ingredient_conversion_error": "Conversion error",
-		"ingredient_conversion_error_tooltip": "The quantity could not be converted to grams for this unit. Try a different unit or quantity.",
 		"ingredient_scorable": "Dit ingrediënt kan worden meegeteld in de Green-Score"
 	},
 	"homepage": {
-		"title": "Score My Recipe - Open Food Facts",
 		"badge": "De open-source tool voor milieubeoordeling van recepten",
 		"hero_title": "Bereken de milieu-impact van je recepten",
-		"hero_title_highlight": "in realtime.",
 		"hero_description": "Gebruik je bestaande recepten. Onze tool past zich aan je invoer aan, berekent onmiddellijk de Green-Score en helpt je te verduurzamen.",
 		"cta_recipe_calculator": "Open de receptcalculator",
 		"section2_title": "Geschikt voor zowel thuis- als professionele keukens",
@@ -128,10 +104,10 @@
 	},
 	"helpers": {
 		"more_info": "Meer informatie",
+		"ingredient_name": "De naam zoals in het recept geschreven. Als je die wijzigt, bedenk dan of de milieukoppeling moet worden aangepast.",
 		"recipe_text": "Voer elk ingrediënt op een nieuwe regel in met de hoeveelheid (bijv. 200g bloem, 3 eieren, 100g suiker).",
-		"codified_ingredient": "Gestandaardiseerd ingrediënt uit de database van Open Food Facts / Agribalyse.",
+		"codified_ingredient": "Het Open Food Facts-/Agribalyse-ingrediënt waarmee je recept wordt vergeleken om de impact te berekenen. Het moet zo dicht mogelijk bij je echte ingrediënt liggen.",
 		"weight": "Netto gewicht van het ingrediënt in grammen.",
-		"grams": "Quantity in grams, used for the green-score computation(computed)",
 		"labels": "Officiële keurmerken (bijv. Biologisch, Fair Trade) die bonussen opleveren voor de Green-Score.",
 		"seasonality": "Vink aan als seizoensgebonden groenten en fruit in het seizoen geteeld zijn voor een milieubonus.",
 		"origin": "Geografische herkomst van het ingrediënt, gebruikt om transportimpact te berekenen.",
@@ -142,7 +118,6 @@
 	},
 	"recipes": {
 		"quiche": {
-			"name": "Quiche Lorraine",
 			"content": "200g kruimeldeeg\n200g spekreepjes\n3 eieren\n200ml crème fraîche\n150ml melk\n100g geraspte emmentaler"
 		},
 		"apple_pie": {
@@ -150,7 +125,6 @@
 			"content": "1 rol bladerdeeg\n4 appels\n50g suiker\n30g boter"
 		},
 		"ratatouille": {
-			"name": "Ratatouille",
 			"content": "500g tomaten\n300g courgette\n300g aubergine\n200g paprika\n100g uien\n30ml olijfolie"
 		}
 	}

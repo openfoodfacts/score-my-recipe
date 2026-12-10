@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { _ } from '$lib/i18n';
 	import Logo from './Logo.svelte';
+	import AdemeLogo from '$lib/assets/ademe-logo.svg';
 	import { offLinks } from '$lib/offLink';
 
 	import IconSimpleIconsX from '@iconify-svelte/simple-icons/x';
@@ -114,6 +115,20 @@
 		</div>
 	</div>
 	<div class="relative z-20 order-2 mt-8 flex w-full flex-col gap-2 md:mt-0 md:w-1/2">
+		<div class="mt-2 flex flex-wrap gap-2">
+			<p>
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+				{@html $_('footer.ademe_funding', {
+					values: {
+						ademe_link: (chunks) =>
+							`<a href="https://www.ademe.fr/" target="_blank">${chunks.join('')}</a>`
+					}
+				})}
+			</p>
+			<a href="https://www.ademe.fr/" target="_blank" rel="noopener noreferrer">
+				<img src={AdemeLogo} alt="ADEME logo" class="h-20 w-auto" />
+			</a>
+		</div>
 		<h2 class="text-3xl font-extrabold">{$_('footer.discover_title')}</h2>
 		<div class="mt-2 flex flex-wrap gap-2">
 			{#each discoverProjectLinks as link (link.url)}

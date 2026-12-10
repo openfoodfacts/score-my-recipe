@@ -51,6 +51,7 @@ tests/                # tests (using pytest)
 ├── data/             # fixtures for integration tests
 │   ├── taxonomies/   # pinned OFF taxonomy snapshots (offline-safe)
 │   ├── parse_text_recipe.json  # recorded parse_text response
+│   ├── parse_csv_recipe.json   # recorded parse_csv response
 │   ├── update_taxonomies.sh    # refresh taxonomy snapshots (network)
 │   └── capture_parse_text.py   # re-capture parse_text fixture (network)
 └── integration_server.py       # e2e backend entrypoint (OFF mocked)
@@ -100,3 +101,8 @@ uv run python tests/data/capture_parse_text.py
 If the pinned green-score letter grade changes after a refresh, update
 `EXPECTED_LETTER_GRADE` in `e2e/tests/recipe-score.spec.ts` after verifying the
 new score is correct.
+
+## Keeps docs updated
+
+On API changes (or functional changes), look at `docs` folder (on top of this repository)
+and eventually update documents accordingly.

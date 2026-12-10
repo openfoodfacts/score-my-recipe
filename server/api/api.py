@@ -10,18 +10,21 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 
 import api.api_i18n as api_i18n
 import api.exceptions as exceptions
+import api.i18n as i18n
 import api.logging_config as logging_config
 import api.recipes as recipes
 import api.score as score
 import api.types as types
 import api.units as units
+from api.query_params import normalize_camel_case_query_params, document_camel_case_parameters
 from api.settings import get_settings
 from api.warmup import warmup as warmup_caches
 
@@ -54,7 +57,31 @@ app = FastAPI(
     description="A tool to compute Green-Score of recipes.",
     version="0.1.0",
     lifespan=lifespan,
+    # Accept camelCase (frontend) query parameters along the snake_case ones,
+    # see normalize_camel_case_query_params below.
+    dependencies=[Depends(normalize_camel_case_query_params)],
 )
+
+
+def custom_openapi():
+    if app.openapi_schema is not None:
+        return app.openapi_schema
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+        openapi_version=app.openapi_version,
+    )
+    for path_item in schema["paths"].values():
+        for operation in path_item.values():
+            if isinstance(operation, dict):
+                document_camel_case_parameters(operation)
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = custom_openapi  # ty: ignore[invalid-assignment]
 
 
 @app.exception_handler(exceptions.AsyncRequestValidationError)
@@ -95,21 +122,39 @@ async def root() -> dict:
     return {"message": "Score My Recipe API"}
 
 
-@app.get("/v1/health")
+@app.get("/v1/health", tags=["monitoring"])
 async def health() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/v1/parse_text")
+@app.post("/v1/parse_text", tags=["parse"])
 @types.async_validate_model
 async def parse_text(request: types.RecipeParseRequest) -> types.RecipeParseResponse:
     """Parse a text and return a list of ingredients with quantities and eventual modifiers"""
     ingredients = await recipes.parse_text(request.text, request.lang)
-    api_i18n.translate_ingredients(ingredients, request.lang)
+    await api_i18n.translate_ingredients(ingredients, request.lang)
     return types.RecipeParseResponse(ingredients=ingredients)
 
 
-@app.get("/v1/origins", response_model_exclude_none=True)
+@app.post("/v1/parse_csv", tags=["parse"])
+@types.async_validate_model
+async def parse_csv(request: types.RecipeParseCsvRequest) -> types.RecipeParseCsvResponse:
+    """Parse a recipe pasted from a spreadsheet.
+
+    The separator, header row and column roles are auto-detected. The response
+    has the same ingredient shape as ``/v1/parse_text`` plus a detection report.
+    """
+    try:
+        response = await recipes.parse_csv(request.text, request.lang)
+    except exceptions.CsvParseError as exc:
+        _, message = i18n.translate(exc.message_id, exc.params, request.lang)
+        raise HTTPException(status_code=422, detail=message)
+    await api_i18n.translate_ingredients(response.ingredients, request.lang)
+    await api_i18n.translate_notes(response.detection.warnings, request.lang)
+    return response
+
+
+@app.get("/v1/origins", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_origins(
     filter_query: Annotated[types.OriginsRequest, Query()], response: Response
@@ -123,7 +168,7 @@ async def get_origins(
     return types.OriginsResponse(origins=origins)
 
 
-@app.get("/v1/labels", response_model_exclude_none=True)
+@app.get("/v1/labels", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_labels(
     filter_query: Annotated[types.LabelsRequest, Query()], response: Response
@@ -134,7 +179,7 @@ async def get_labels(
     return types.LabelsResponse(labels=labels)
 
 
-@app.get("/v1/countries", response_model_exclude_none=True)
+@app.get("/v1/countries", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_countries(
     filter_query: Annotated[types.CountriesRequest, Query()], response: Response
@@ -145,7 +190,7 @@ async def get_countries(
     return types.CountriesResponse(countries=countries)
 
 
-@app.get("/v1/ingredients", response_model_exclude_none=True)
+@app.get("/v1/ingredients", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_ingredients(
     filter_query: Annotated[types.IngredientsRequest, Query()], response: Response
@@ -156,7 +201,7 @@ async def get_ingredients(
     return types.IngredientsResponse(ingredients=ingredients)
 
 
-@app.get("/v1/units", response_model_exclude_none=True)
+@app.get("/v1/units", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def get_units(
     filter_query: Annotated[types.UnitsRequest, Query()], response: Response
@@ -183,7 +228,7 @@ async def get_units(
     return types.UnitsResponse(units=unit_list)
 
 
-@app.get("/v1/suggest-scored-ingredient", response_model_exclude_none=True)
+@app.get("/v1/suggest-scored-ingredient", response_model_exclude_none=True, tags=["suggest"])
 @types.async_validate_model
 async def suggest_scored_ingredient(
     filter_query: Annotated[types.SuggestScoredIngredientRequest, Query()], response: Response
@@ -201,7 +246,7 @@ async def suggest_scored_ingredient(
     return types.SuggestScoredIngredientResponse(ingredients=ingredients)
 
 
-@app.post("/v1/green-score")
+@app.post("/v1/green-score", tags=["compute"])
 @types.async_validate_model
 async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreResponse:
     """Compute the green-score of a recipe given as a list of ingredients.
@@ -215,6 +260,7 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
     )
     response = types.GreenScoreResponse(
         global_ef_score=result.global_ef_score,
+        normalized_ef_score=result.normalized_ef_score,
         labels_bonus=result.labels_bonus,
         epi_modifier=result.epi_modifier,
         distances_modifier=result.distances_modifier,
@@ -224,11 +270,12 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
         missing_ingredient_ids=result.missing_ingredient_ids,
         notes=result.notes,
         ingredients_notes=result.ingredients_notes,
+        ingredients=result.camel_ingredients,
     )
-    return api_i18n.translate_green_score(response, request.lang)
+    return await api_i18n.translate_green_score(response, request.lang)
 
 
-@app.get("/v1/convert-quantity", response_model_exclude_none=True)
+@app.get("/v1/convert-quantity", response_model_exclude_none=True, tags=["compute"])
 async def convert_quantity(
     filter_query: Annotated[types.ConvertQuantityRequest, Query()], response: Response
 ) -> types.ConvertQuantityResponse:

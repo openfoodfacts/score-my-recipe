@@ -7,10 +7,14 @@ origins/labels/countries/ingredients taxonomies.
 import datetime
 import logging
 import re
+from typing import Optional
 
+import openfoodfacts.taxonomy as taxonomy
 from async_lru import alru_cache as async_lru_cache
 
 import api.agribalyse as agribalyse
+import api.csv_parse as csv_parse
+import api.exceptions as exceptions
 import api.off as off
 import api.score_data as score_data
 import api.types as types
@@ -22,6 +26,24 @@ logger = logging.getLogger(__name__)
 
 # A numeric value (with an eventual dot) and a eventual unit
 QUANTITY_UNIT_REGEX = re.compile(r"^\s*(?P<value>\d+(\.\d+)?)\s*(?P<unit>.+)?\s*$")
+
+
+async def _codified_ingredient(
+    off_ingredient: types.OFFIngredient,
+    lang: str,
+    taxonomy_node: Optional[taxonomy.TaxonomyNode],
+) -> Optional[types.CodifiedIngredient]:
+    """Build the "environment match" of an OFF ingredient, or ``None``.
+
+    The match is the taxonomy node OFF resolved the ingredient to,
+    labelled in the requested language.
+    It is independent from the user's wording (``RecipeIngredient.name``),
+    which never depends on a match.
+    """
+    if taxonomy_node is None:
+        return None
+    label = off.taxonomy_lang_label_and_synonyms(lang, [taxonomy_node])[0][1]
+    return types.CodifiedIngredient(id=taxonomy_node.id, label=label, is_in_taxonomy=True)
 
 
 async def off_ingredient_to_recipe_ingredient(
@@ -81,17 +103,20 @@ async def off_ingredient_to_recipe_ingredient(
     # ingredient's name (e.g. "3 eggs" rather than "3 item").
     quantity_unit = await units.resolve_unit_to_taxonomy_item(raw_unit, lang, off_ingredient.id)
 
-    # fetch seasonality
+    # resolve the taxonomy node (the "environment match") and its seasonality
     is_fresh_plant, is_in_season = None, None
+    taxonomy_node = None
     if off_ingredient.id:
         ingredients_taxonomy = await off.get_ingredients_taxonomy()
         if off_ingredient.id in ingredients_taxonomy:
-            node = ingredients_taxonomy[off_ingredient.id]
-            is_fresh_plant, is_in_season = get_seasonality_info(node)
+            taxonomy_node = ingredients_taxonomy[off_ingredient.id]
+            is_fresh_plant, is_in_season = get_seasonality_info(taxonomy_node)
+    codified_ingredient = await _codified_ingredient(off_ingredient, lang, taxonomy_node)
     ingredient = types.RecipeIngredient(
-        taxonomy_id=off_ingredient.id,
-        codified_ingredient=off_ingredient.text,
-        is_in_taxonomy=bool(off_ingredient.is_in_taxonomy),
+        # we use the name OFF returned, it normally matches the user's text
+        # without labels, origins and quantity
+        name=off_ingredient.text,
+        codified_ingredient=codified_ingredient,
         quantity_g=off_ingredient.quantity_g,
         origins=origins_obj[0] if origins_obj else None,
         labels=labels_obj,
@@ -115,6 +140,105 @@ async def parse_text(text: str, lang: str) -> list[types.RecipeIngredient]:
         for ingredient in off_ingredients
     ]
     return ingredients
+
+
+def _merge_labels(
+    existing: list[types.TaxonomyItem],
+    extra: list[types.TaxonomyItem],
+) -> list[types.TaxonomyItem]:
+    """Merge two label lists, deduplicating by taxonomy id or normalized label.
+
+    Checking both the id and the normalized label prevents a free-text label
+    from duplicating the same taxonomy label detected by OFF.
+    """
+    seen_ids: set[str] = set()
+    seen_labels: set[str] = set()
+    merged: list[types.TaxonomyItem] = []
+    for item in [*existing, *extra]:
+        label_key = csv_parse.normalize_value(item.label)
+        if (item.id is not None and item.id in seen_ids) or label_key in seen_labels:
+            continue
+        if item.id is not None:
+            seen_ids.add(item.id)
+        seen_labels.add(label_key)
+        merged.append(item)
+    return merged
+
+
+async def parse_csv(text: str, lang: str) -> types.RecipeParseCsvResponse:
+    """Parse pasted spreadsheet data into the same ingredients as ``parse_text``.
+
+    The pasted table is detected and assembled into one textual ingredient
+    line per row (see :mod:`api.csv_parse`), then parsed in a single OFF call.
+    Parsed ingredients are aligned with the table rows by index. Explicit
+    label columns are merged with OFF-detected labels; an explicit origin
+    column overrides the OFF-detected origin.
+
+    :raises exceptions.CsvParseError: when the paste cannot be used.
+    """
+    lang = two_letter_lang_code(lang)
+    plan = await csv_parse.detect_and_assemble(text, lang)
+
+    ingredients = await parse_text(plan.assembled_text, lang)
+    if not ingredients:
+        raise exceptions.CsvParseError("csv.errors.no_ingredients_parsed")
+
+    if len(ingredients) > len(plan.rows):
+        plan.warnings.append(
+            types.Note(
+                id="csv.warnings.extra_ingredients",
+                params={"count": len(ingredients) - len(plan.rows)},
+            )
+        )
+    elif len(ingredients) < len(plan.rows):
+        missing_rows = [row.row_number for row in plan.rows[len(ingredients) :]]
+        plan.warnings.append(
+            types.Note(
+                id="csv.warnings.missing_ingredients",
+                params={
+                    "count": len(missing_rows),
+                    "rows": ", ".join(str(row) for row in missing_rows),
+                },
+            )
+        )
+
+    aligned_ingredients = ingredients[: len(plan.rows)]
+    for index, (row, ingredient) in enumerate(zip(plan.rows, aligned_ingredients)):
+        # Origins and labels are overlaid from the dedicated table columns.
+        origins = row.origin if row.origin is not None else ingredient.origins
+        labels = _merge_labels(ingredient.labels or [], row.labels)
+        updates: dict = {"origins": origins, "labels": labels}
+        # Unlike free text, a table has an explicit ingredient column so it replaces OFF's text.
+        if row.ingredient.strip():
+            updates["name"] = row.ingredient
+        changed = (
+            updates["origins"] is not ingredient.origins
+            or updates["labels"] != ingredient.labels
+            or ("name" in updates and updates["name"] != ingredient.name)
+        )
+        if changed:
+            aligned_ingredients[index] = ingredient.model_copy(update=updates)
+
+    detection = types.CsvDetection(
+        separator=plan.separator,
+        has_header=plan.has_header,
+        row_count=plan.row_count,
+        sample_size=plan.sample_size,
+        columns=[
+            types.CsvColumn(
+                index=column.index,
+                header=column.header,
+                role=types.CsvColumnRole(column.role) if column.role else None,
+                confidence=column.confidence,
+            )
+            for column in plan.columns
+        ],
+        warnings=plan.warnings,
+    )
+    return types.RecipeParseCsvResponse(
+        ingredients=aligned_ingredients,
+        detection=detection,
+    )
 
 
 @async_lru_cache(maxsize=200)

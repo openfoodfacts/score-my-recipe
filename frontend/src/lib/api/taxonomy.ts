@@ -272,9 +272,9 @@ export async function getIngredientsTaxonomy(
 		label: ingredient.label,
 		isInTaxonomy: true,
 		synonyms: ingredient.synonyms ?? [],
-		hasEfScore: ingredient.has_ef_score,
-		is_fresh_plant: ingredient.is_fresh_plant,
-		is_in_season: ingredient.is_in_season
+		hasEfScore: ingredient.hasEfScore,
+		isFreshPlant: ingredient.isFreshPlant,
+		isInSeason: ingredient.isInSeason
 	}));
 }
 
@@ -346,7 +346,7 @@ export async function getCountries(lang: string): Promise<Country[]> {
 	}
 
 	const data = (await response.json()) as CountriesResponse;
-	return data.countries.filter((country) => country.country_code != null);
+	return data.countries.filter((country) => country.countryCode != null);
 }
 
 /**

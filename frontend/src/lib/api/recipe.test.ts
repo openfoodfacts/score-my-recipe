@@ -3,6 +3,7 @@ import {
 	apiIngredientToIngredient,
 	apiIngredientsToIngredients,
 	ingredientToGreenScoreInput,
+	parseRecipeCsv,
 	parseRecipeText,
 	computeGreenScore,
 	getOrigins,
@@ -15,10 +16,9 @@ import type { IngredientsList } from '$lib/types/ingredientsList';
 /** Build a fully-populated RecipeIngredient as returned by the parse endpoint. */
 function apiIngredient(overrides: Partial<RecipeIngredient> = {}): RecipeIngredient {
 	return {
-		taxonomy_id: 'en:apple',
-		is_in_taxonomy: true,
-		codified_ingredient: 'apple',
-		quantity_g: 150,
+		name: 'Grandma apples',
+		codifiedIngredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true },
+		quantityG: 150,
 		origins: { id: 'en:france', label: 'France', isInTaxonomy: true },
 		labels: [{ id: 'en:organic', label: 'organic', isInTaxonomy: true }],
 		...overrides
@@ -26,9 +26,9 @@ function apiIngredient(overrides: Partial<RecipeIngredient> = {}): RecipeIngredi
 }
 
 describe('apiIngredientToIngredient', () => {
-	it('maps the codified ingredient name and quantity', () => {
+	it('maps the recipe wording and quantity', () => {
 		const result = apiIngredientToIngredient(apiIngredient());
-		expect(result.name).toBe('apple');
+		expect(result.name).toBe('Grandma apples');
 		expect(result.weight).toBe(150);
 	});
 
@@ -38,25 +38,18 @@ describe('apiIngredientToIngredient', () => {
 		expect(result.id).not.toBe('en:apple');
 	});
 
-	it('builds the codified ingredient from taxonomy_id and is_in_taxonomy', () => {
+	it('maps the codified ingredient to a taxonomy item', () => {
 		expect(apiIngredientToIngredient(apiIngredient()).codifiedIngredient).toEqual({
 			id: 'en:apple',
-			label: 'apple',
+			label: 'Apple',
 			isInTaxonomy: true
 		});
 	});
 
-	it('falls back to codified_ingredient for the id when taxonomy_id is null', () => {
-		const result = apiIngredientToIngredient(
-			apiIngredient({ taxonomy_id: null, codified_ingredient: 'apple' })
-		);
-		expect(result.codifiedIngredient?.id).toBe('apple');
-		expect(result.codifiedIngredient?.label).toBe('apple');
-	});
-
-	it('falls back to codified_ingredient for the id when taxonomy_id is undefined', () => {
-		const result = apiIngredientToIngredient(apiIngredient({ taxonomy_id: undefined }));
-		expect(result.codifiedIngredient?.id).toBe('apple');
+	it('keeps the name and no match when the backend found no codified ingredient', () => {
+		const result = apiIngredientToIngredient(apiIngredient({ codifiedIngredient: null }));
+		expect(result.name).toBe('Grandma apples');
+		expect(result.codifiedIngredient).toBeNull();
 	});
 
 	it('maps origins to a single origin (or null)', () => {
@@ -72,12 +65,12 @@ describe('apiIngredientToIngredient', () => {
 		expect(apiIngredientToIngredient(apiIngredient({ labels: null })).labels).toEqual([]);
 	});
 
-	it('defaults weight to null when quantity_g is absent', () => {
-		expect(apiIngredientToIngredient(apiIngredient({ quantity_g: null })).weight).toBeNull();
+	it('defaults weight to null when quantityG is absent', () => {
+		expect(apiIngredientToIngredient(apiIngredient({ quantityG: null })).weight).toBeNull();
 	});
 
 	it('keeps a zero quantity as zero (not null)', () => {
-		expect(apiIngredientToIngredient(apiIngredient({ quantity_g: 0 })).weight).toBe(0);
+		expect(apiIngredientToIngredient(apiIngredient({ quantityG: 0 })).weight).toBe(0);
 	});
 
 	it('initializes isFreshPlant and isInSeason to false', () => {
@@ -90,11 +83,17 @@ describe('apiIngredientToIngredient', () => {
 describe('apiIngredientsToIngredients', () => {
 	it('maps each api ingredient and preserves order', () => {
 		const result = apiIngredientsToIngredients([
-			apiIngredient({ codified_ingredient: 'apple', taxonomy_id: 'en:apple' }),
-			apiIngredient({ codified_ingredient: 'flour', taxonomy_id: 'en:wheat-flour' })
+			apiIngredient({
+				name: 'pommes',
+				codifiedIngredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true }
+			}),
+			apiIngredient({
+				name: 'farine',
+				codifiedIngredient: { id: 'en:wheat-flour', label: 'Wheat flour', isInTaxonomy: true }
+			})
 		]);
 		expect(result).toHaveLength(2);
-		expect(result.map((i) => i.name)).toEqual(['apple', 'flour']);
+		expect(result.map((i) => i.name)).toEqual(['pommes', 'farine']);
 		expect(result.map((i) => i.codifiedIngredient?.id)).toEqual(['en:apple', 'en:wheat-flour']);
 		// Each gets a distinct generated id.
 		expect(result[0].id).not.toBe(result[1].id);
@@ -141,11 +140,14 @@ describe('ingredientToGreenScoreInput', () => {
 		).toBe(codified);
 	});
 
-	it('synthesizes a non-taxonomy codifiedIngredient from the name when absent', () => {
-		expect(
-			ingredientToGreenScoreInput(ingredient({ codifiedIngredient: null, name: 'custom thing' }))
-				.codifiedIngredient
-		).toEqual({ id: 'custom thing', label: 'custom thing', isInTaxonomy: false });
+	it('sends a null match when the ingredient is not matched', () => {
+		const payload = ingredientToGreenScoreInput(
+			ingredient({ codifiedIngredient: null, name: 'custom thing' })
+		);
+		// The name is kept as the recipe's wording, but no free-text item is
+		// passed off as a match: the backend flags the ingredient instead.
+		expect(payload.name).toBe('custom thing');
+		expect(payload.codifiedIngredient).toBeNull();
 	});
 
 	it("defaults a null weight to 0 to satisfy the API's non-null weight schema", () => {
@@ -207,6 +209,14 @@ function errorResponse(status: number, statusText: string) {
 	};
 }
 
+/** Error response stub whose body carries a translated API ``detail``. */
+function detailErrorResponse(status: number, statusText: string, detail: string) {
+	return {
+		...errorResponse(status, statusText),
+		json: async () => ({ detail })
+	};
+}
+
 describe('parseRecipeText', () => {
 	beforeEach(() => {
 		vi.stubGlobal('fetch', vi.fn());
@@ -241,6 +251,62 @@ describe('parseRecipeText', () => {
 		vi.mocked(fetch).mockResolvedValue(errorResponse(422, 'Unprocessable Entity') as Response);
 
 		await expect(parseRecipeText('bad', 'en')).rejects.toThrow('Error 422: Unprocessable Entity');
+	});
+});
+
+describe('parseRecipeCsv', () => {
+	beforeEach(() => {
+		vi.stubGlobal('fetch', vi.fn());
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('sends a POST with text, lang and an abort signal', async () => {
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({ ingredients: [], detection: {} }) as Response);
+		const controller = new AbortController();
+
+		await parseRecipeCsv('apple\t150', 'fr', controller.signal);
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		const [url, init] = fetchMock.mock.calls[0];
+		expect(url).toContain('/v1/parse_csv');
+		expect(init?.method).toBe('POST');
+		expect(init?.headers).toEqual({ 'Content-Type': 'application/json' });
+		expect(init?.signal).toBe(controller.signal);
+		expect(JSON.parse(init?.body as string)).toEqual({ text: 'apple\t150', lang: 'fr' });
+	});
+
+	it('returns the ingredients and detection report', async () => {
+		const parsed = {
+			ingredients: [apiIngredient()],
+			detection: {
+				separator: '\t',
+				hasHeader: true,
+				rowCount: 1,
+				sampleSize: 1,
+				columns: [],
+				warnings: []
+			}
+		};
+		vi.mocked(fetch).mockResolvedValue(okResponse(parsed) as Response);
+
+		await expect(parseRecipeCsv('apple\t150', 'en')).resolves.toEqual(parsed);
+	});
+
+	it('throws the translated detail from a 422 response', async () => {
+		vi.mocked(fetch).mockResolvedValue(
+			detailErrorResponse(422, 'Unprocessable Entity', 'No row contains a quantity.') as Response
+		);
+
+		await expect(parseRecipeCsv('bad', 'en')).rejects.toThrow('No row contains a quantity.');
+	});
+
+	it('falls back to the status summary when the error body has no detail', async () => {
+		vi.mocked(fetch).mockResolvedValue(errorResponse(500, 'Internal Server Error') as Response);
+
+		await expect(parseRecipeCsv('bad', 'en')).rejects.toThrow('Error 500: Internal Server Error');
 	});
 });
 
@@ -410,7 +476,7 @@ describe('convertToG', () => {
 
 	it('builds the URL with the value and unit query parameters', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		await convertToG(2, 'en:kg');
 
@@ -422,7 +488,7 @@ describe('convertToG', () => {
 
 	it('includes ingredient_id when an ingredient id is provided', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 240 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 240 }) as Response);
 
 		await convertToG(250, 'en:millilitre', 'en:water');
 
@@ -431,7 +497,7 @@ describe('convertToG', () => {
 
 	it('omits ingredient_id when no ingredient id is provided', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		await convertToG(2, 'en:kg');
 
@@ -440,7 +506,7 @@ describe('convertToG', () => {
 
 	it('omits ingredient_id when the ingredient id is null', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		await convertToG(2, 'en:kg', null);
 
@@ -449,7 +515,7 @@ describe('convertToG', () => {
 
 	it('passes the abort signal through to fetch', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		const controller = new AbortController();
 		await convertToG(2, 'en:kg', undefined, controller.signal);
@@ -457,8 +523,8 @@ describe('convertToG', () => {
 		expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
 	});
 
-	it('returns the quantity_g from the response', async () => {
-		vi.mocked(fetch).mockResolvedValue(okResponse({ quantity_g: 1500 }) as Response);
+	it('returns the quantityG from the response', async () => {
+		vi.mocked(fetch).mockResolvedValue(okResponse({ quantityG: 1500 }) as Response);
 
 		await expect(convertToG(1.5, 'en:kg')).resolves.toBe(1500);
 	});

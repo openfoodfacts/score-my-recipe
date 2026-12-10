@@ -35,9 +35,9 @@ import { getMatchingTags, getCompatibleUnits, getLocaleKey, ITEM_UNIT_ID } from 
 /** Ingredients taxonomy returned by the (mocked) backend. */
 const ingredientsBody = {
 	ingredients: [
-		{ id: 'en:apple', label: 'Apple', synonyms: ['pommes'], has_ef_score: true },
-		{ id: 'en:tomato', label: 'Tomato', synonyms: [], has_ef_score: true },
-		{ id: 'en:potato', label: 'Potato', synonyms: [], has_ef_score: false }
+		{ id: 'en:apple', label: 'Apple', synonyms: ['pommes'], hasEfScore: true },
+		{ id: 'en:tomato', label: 'Tomato', synonyms: [], hasEfScore: true },
+		{ id: 'en:potato', label: 'Potato', synonyms: [], hasEfScore: false }
 	]
 };
 

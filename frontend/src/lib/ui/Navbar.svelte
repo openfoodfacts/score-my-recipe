@@ -2,35 +2,39 @@
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
 	import Logo from '$lib/ui/Logo.svelte';
-	import { offLinks } from '$lib/offLink';
 	import LanguageButton from './LanguageButton.svelte';
+	import { resolve } from '$app/paths';
+	import { savedRecipes } from '$lib/stores/savedRecipes.svelte';
 
-	const navItems = $state([
-		{ name: 'navbar.score_recipe', href: resolve('/add') },
-		{ name: 'navbar.methodology', href: `${offLinks.website}/green-score` }
-	]);
+	// Shown only once the browser actually holds saved recipes. `recipes` is
+	// reactive, so the link appears immediately after the first save.
+	let hasSavedRecipes = $derived(savedRecipes.recipes.length > 0);
 </script>
 
-<nav class="bg-base-200 border-base-300 sticky top-0 z-50 border-b">
+<!-- `data-sticky-header` lets `+layout.svelte` measure this sticky bar and expose
+     its height as `--app-navbar-height`, so in-page sticky headers can offset
+     themselves below it. -->
+<nav class="bg-base-200 border-base-300 sticky top-0 z-50 border-b" data-sticky-header>
 	<div
-		class="mx-auto flex w-full max-w-7xl flex-row justify-between gap-4 px-6 py-4 md:items-center"
+		class="mx-auto flex w-full max-w-7xl flex-row flex-wrap justify-between gap-4 px-6 py-4 md:items-center"
 	>
 		<Logo class="flex-2" />
-		<ul class="hidden justify-evenly md:flex md:flex-2">
-			{#each navItems as item (item.name)}
+		<ul
+			class="order-3 flex w-full flex-wrap justify-evenly gap-x-4 gap-y-1 md:order-none md:w-auto md:flex-3"
+		>
+			{#if hasSavedRecipes}
 				<li class="px-4 py-2">
-					<a href={item.href} class="font-medium hover:underline">
-						{$_(item.name)}
+					<a href={resolve('/my-recipes')} class="font-medium hover:underline">
+						{$_('navbar.my_recipes', { default: 'My recipes' })}
 					</a>
 				</li>
-			{/each}
+			{/if}
+			<li class="px-4 py-2">
+				<a href={resolve('/add')} class="font-medium hover:underline">
+					{$_('navbar.score_recipe')}
+				</a>
+			</li>
 		</ul>
-
-		<div class="hidden gap-4 lg:flex lg:flex-1">
-			<button class="btn btn-primary font-bold">
-				{$_('navbar.join_community')}
-			</button>
-		</div>
 
 		<LanguageButton />
 	</div>

@@ -54,6 +54,7 @@ async def match_ingredients_to_agribalyse(
         results[ingredient.id] = types.IngredientAgribalyse(
             id=ingredient.id,
             name=ingredient.name,
+            codified_ingredient=ingredient.codified_ingredient,
             matched_code=code,
             code_source=source,
             agribalyse=row,
@@ -63,13 +64,18 @@ async def match_ingredients_to_agribalyse(
 
 async def gather_ef_metrics(
     recipe: types.RecipeInput,
+    ingredients_agribalyse: Optional[dict[str, types.IngredientAgribalyse]] = None,
 ) -> score_types.RecipeMetrics:
     """Gather the per-ingredient EF score from Agribalyse.
 
     Negative weights are invalid and raise a ``ValueError``. A zero weight is
     tolerated (it does not perturb the computation).
+
+    ``ingredients_agribalyse`` lets the caller pass matches it already computed
+    (see :func:`compute_green_score`) to avoid a second Agribalyse lookup.
     """
-    ingredients_agribalyse = await match_ingredients_to_agribalyse(recipe)
+    if ingredients_agribalyse is None:
+        ingredients_agribalyse = await match_ingredients_to_agribalyse(recipe)
     metrics: list[score_types.IngredientMetrics] = []
     for ingredient in recipe:
         if ingredient.weight < 0:
@@ -208,6 +214,9 @@ async def gather_labels_bonus(
         # filter some labels based on the ingredient type, if needed
         labels_to_apply = []
         for label in ingredient.labels:
+            if label.id not in labels_bonus:
+                metric.add_note("notes.label_not_scored", labelId=label.id, label=label.label)
+                continue
             if label.id in labels_restrictions:
                 if (
                     ingredient.codified_ingredient
@@ -215,14 +224,15 @@ async def gather_labels_bonus(
                 ):
                     metric.add_note(
                         "notes.label_restricted",
-                        label_id=label.id,
-                        ingredient_id=ingredient.codified_ingredient.id,
+                        ingredientId=ingredient.codified_ingredient.id,
+                        labelId=label.id,
+                        label=label.label,
                     )
                     continue
             labels_to_apply.append(label.id)
         if not labels_to_apply:
             continue
-        max_bonus = max(labels_bonus.get(label_id, -1) for label_id in labels_to_apply)
+        max_bonus = max(labels_bonus[label_id] for label_id in labels_to_apply)
         if max_bonus > 0:
             metric.labels_bonus = max_bonus
 
@@ -252,7 +262,11 @@ async def gather_epi_modifiers(
             metric.add_note("notes.epi.no_origin")
             modifier = epi_modifiers["en:world"]
         elif ingredient.origin.id not in epi_modifiers:
-            metric.add_note("notes.epi.not_found", origin=ingredient.origin.id)
+            metric.add_note(
+                "notes.epi.not_found",
+                originId=ingredient.origin.id,
+                origin=ingredient.origin.label,
+            )
             modifier = epi_modifiers["en:world"]
         else:
             modifier = epi_modifiers[ingredient.origin.id]
@@ -289,7 +303,10 @@ async def gather_distances_modifiers(
                 or (country_id, country_origin_id) not in distances_modifiers
             ):
                 metric.add_note(
-                    "notes.distance.not_found", origin=ingredient.origin.id, country=country
+                    "notes.distance.not_found",
+                    originId=ingredient.origin.id,
+                    origin=ingredient.origin.label,
+                    countryId=country,
                 )
                 modifier = score_data.DEFAULT_DISTANCE_MODIFIER
             else:
@@ -398,7 +415,10 @@ async def compute_green_score(
     """
     # TODO handle exceptions
     # compute the EF score for the recipe
-    recipe_metrics = await gather_ef_metrics(recipe)
+    # Per-ingredient results echo the user's name, the scored taxonomy match
+    # and the Agribalyse row, so any client can display how the score was built.
+    ingredient_matches = await match_ingredients_to_agribalyse(recipe)
+    recipe_metrics = await gather_ef_metrics(recipe, ingredient_matches)
     compute_ratios(recipe_metrics, accounted_weights)
     await gather_labels_bonus(recipe, recipe_metrics)
     await gather_epi_modifiers(recipe, recipe_metrics)
@@ -437,6 +457,7 @@ async def compute_green_score(
         ingredients_notes = None
     return types.GreenScoreResponse(
         global_ef_score=ef_score,
+        normalized_ef_score=normalized_ef_score,
         labels_bonus=labels_bonus,
         epi_modifier=epi_modifier,
         distances_modifier=distances_modifier,
@@ -446,6 +467,7 @@ async def compute_green_score(
         missing_ingredient_ids=missing_ingredient_ids,
         notes=notes,
         ingredients_notes=ingredients_notes,
+        ingredients=list(ingredient_matches.values()),
     )
 
 

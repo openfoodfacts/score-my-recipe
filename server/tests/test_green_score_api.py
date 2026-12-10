@@ -7,7 +7,9 @@ from tests.helpers import (
     create_taxonomy,
     create_taxonomy_node,
     build_ingredient_dict,
+    patch_epi_modifiers,
     patch_ingredients_taxonomy,
+    patch_origins_taxonomy,
 )
 
 client = TestClient(app)
@@ -41,6 +43,7 @@ def test_api_empty_recipe():
     assert response.status_code == 200
     assert response.json() == {
         "globalEfScore": None,
+        "normalizedEfScore": None,
         "labelsBonus": None,
         "epiModifier": None,
         "distancesModifier": None,
@@ -50,6 +53,7 @@ def test_api_empty_recipe():
         "missingIngredientIds": [],
         "notes": None,
         "ingredientsNotes": None,
+        "ingredients": [],
     }
 
 
@@ -78,7 +82,7 @@ def test_notes_are_translated_in_english_by_default(agribalyse_index):
     notes = body["ingredientsNotes"]["i1"]
     epi_note = next(note for note in notes if note["id"] == "notes.epi.no_origin")
     assert epi_note["params"] == {}
-    assert epi_note["icu_template"] == "EPI modifier: no origin provided, defaulting to world"
+    assert epi_note["icuTemplate"] == "EPI modifier: no origin provided, defaulting to world"
     assert epi_note["message"] == "EPI modifier: no origin provided, defaulting to world"
 
 
@@ -98,4 +102,36 @@ def test_notes_are_translated_in_french(agribalyse_index):
     notes = response.json()["ingredientsNotes"]["i1"]
     epi_note = next(note for note in notes if note["id"] == "notes.epi.no_origin")
     assert "aucune origine fournie" in epi_note["message"]
-    assert "aucune origine fournie" in epi_note["icu_template"]
+    assert "aucune origine fournie" in epi_note["icuTemplate"]
+
+
+def test_origin_note_params_use_localized_label_and_keep_id(agribalyse_index):
+    """The API replaces the origin id with its localized label in the note params
+    and keeps the raw id under ``originId``."""
+    ingredients_taxonomy = create_taxonomy(
+        {
+            "en:apple": create_taxonomy_node(
+                "en:apple", properties={"agribalyse_food_code": {"en": "10001"}}
+            )
+        }
+    )
+    origins_taxonomy = create_taxonomy(
+        {"en:france": create_taxonomy_node("en:france", names={"en": "France", "fr": "France"})}
+    )
+    payload = {
+        "ingredients": [build_ingredient_dict("i1", "apple", "en:apple", origin="en:france")]
+    }
+    with (
+        patch_ingredients_taxonomy(ingredients_taxonomy),
+        patch_origins_taxonomy(origins_taxonomy),
+        # only the world fallback: the origin is "not found" and triggers the note
+        patch_epi_modifiers({"en:world": 0.0}),
+    ):
+        response = client.post("/v1/green-score", json=payload)
+
+    assert response.status_code == 200
+    notes = response.json()["ingredientsNotes"]["i1"]
+    epi_note = next(note for note in notes if note["id"] == "notes.epi.not_found")
+    assert epi_note["params"] == {"origin": "France", "originId": "en:france"}
+    assert "EPI score for origin France not found" in epi_note["message"]
+    assert "en:france" not in epi_note["message"]

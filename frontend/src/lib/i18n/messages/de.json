@@ -3,7 +3,6 @@
 		"for_the_recipes": "Für Rezepte",
 		"score_recipe": "Rezept bewerten",
 		"join_community": "Der Community beitreten",
-		"open_food_facts": "Open Food Facts",
 		"methodology": "Über den Green-Score"
 	},
 	"footer": {
@@ -14,31 +13,21 @@
 		"tagline_break": "aus aller Welt.",
 		"decorative_alt": "Eine dekorative Grafik",
 		"social": {
-			"x": "X (ehemals Twitter)",
-			"instagram": "Instagram",
-			"github": "GitHub",
-			"facebook": "Facebook",
-			"slack": "Slack"
+			"x": "X (ehemals Twitter)"
 		},
 		"links": {
-			"newsletter": "Newsletter",
-			"forum": "Forum",
 			"producers": "Produzenten-Plattform",
 			"translate": "Übersetzen",
-			"github": "GitHub",
 			"data_api_sdks": "Daten, API, SDKs",
-			"wiki": "Wiki",
 			"legal": "Impressum",
 			"privacy": "Datenschutz",
 			"terms_of_use": "Nutzungsbedingungen"
 		},
 		"discover": {
 			"who_we_are": "Wer wir sind",
-			"blog": "Blog",
 			"code_of_conduct": "Verhaltenskodex",
 			"vision_mission_values_and_programs": "Vision, Mission, Werte und Programme",
 			"partners": "Partner",
-			"faq": "FAQ",
 			"press": "Presse"
 		}
 	},
@@ -48,10 +37,7 @@
 		"ingredient_name": "Zutatenname",
 		"ingredient_name_placeholder": "z. B. Tomate",
 		"weight": "Gewicht (g)",
-		"quantity": "Quantity",
-		"unit": "Unit",
-		"grams": "Grams",
-		"codified_ingredient": "Standardisiert",
+		"codified_ingredient": "Umwelt-Zuordnung",
 		"labels": "Siegel & Labels",
 		"seasonality": "Saisonalität",
 		"fresh_plant": "Frisches Obst/Gemüse",
@@ -61,11 +47,7 @@
 		"unknown": "Unbekannt",
 		"delete_ingredient": "Zutat löschen",
 		"action": "Aktion",
-		"summary": "Zusammenfassung",
-		"ingredients_count": "Zutat(en) hinzugefügt",
-		"green_score": "Green-Score",
 		"computing": "Score wird berechnet...",
-		"numeric_score": "Score",
 		"ignored_ingredients": "Zutat(en) ignoriert",
 		"ignored_weight": "des Gesamtgewichts",
 		"no_score": "Kein Score verfügbar. Füge Zutaten mit Gewichtsangabe hinzu, um den Score zu berechnen.",
@@ -75,14 +57,10 @@
 		"country_load_error": "Länder konnten nicht geladen werden",
 		"ingredient_not_accounted": "Nicht erfasst",
 		"ingredient_not_accounted_tooltip": "Wir konnten für diese Zutat keine Übereinstimmung in unserer Datenbank finden",
-		"ingredient_zero_quantity": "Zero quantity",
-		"ingredient_zero_quantity_tooltip": "This ingredient's quantity is 0g, so it cannot be taken into account in the calculation.",
-		"ingredient_conversion_error": "Conversion error",
-		"ingredient_conversion_error_tooltip": "The quantity could not be converted to grams for this unit. Try a different unit or quantity.",
-		"ingredient_scorable": "Diese Zutat kann für den Green-Score berücksichtigt werden"
+		"ingredient_scorable": "Diese Zutat kann für den Green-Score berücksichtigt werden",
+		"ingredient_labels_not_scored": "This ingredient can be counted in the green score"
 	},
 	"homepage": {
-		"title": "Score My Recipe - Open Food Facts",
 		"badge": "Das Open-Source-Tool zur Umweltbewertung von Rezepten",
 		"hero_title": "Berechne die Umweltauswirkungen deiner Rezepte",
 		"hero_title_highlight": "in Echtzeit.",
@@ -128,10 +106,10 @@
 	},
 	"helpers": {
 		"more_info": "Weitere Informationen",
+		"ingredient_name": "Der Name wie im Rezept geschrieben. Wenn du ihn änderst, überlege, ob die Umwelt-Zuordnung angepasst werden muss.",
 		"recipe_text": "Gib jede Zutat in einer neuen Zeile mit Mengenangabe ein (z. B. 200g Mehl, 3 Eier, 100g Zucker).",
-		"codified_ingredient": "Standardisierte Zutat aus der Datenbank von Open Food Facts / Agribalyse.",
+		"codified_ingredient": "Die Open-Food-Facts-/Agribalyse-Zutat, mit der dein Rezept zur Berechnung der Auswirkung abgeglichen wird. Sie sollte deiner echten Zutat so nah wie möglich kommen.",
 		"weight": "Nettogewicht der Zutat in Gramm.",
-		"grams": "Quantity in grams, used for the green-score computation(computed)",
 		"labels": "Offizielle Siegel (z. B. Bio, Fair Trade), die Boni für den Green-Score einbringen.",
 		"seasonality": "Gib an, ob Obst und Gemüse saisonal angebaut wurden, um einen Umweltbonus zu erhalten.",
 		"origin": "Geografische Herkunft der Zutat zur Bewertung der Transportauswirkungen.",
@@ -142,7 +120,6 @@
 	},
 	"recipes": {
 		"quiche": {
-			"name": "Quiche Lorraine",
 			"content": "200g Mürbeteig\n200g Speckwürfel\n3 Eier\n200ml Crème fraîche\n150ml Milch\n100g geriebener Emmentaler"
 		},
 		"apple_pie": {
@@ -150,7 +127,6 @@
 			"content": "1 Blätterteig\n4 Äpfel\n50g Zucker\n30g Butter"
 		},
 		"ratatouille": {
-			"name": "Ratatouille",
 			"content": "500g Tomaten\n300g Zucchini\n300g Auberginen\n200g Paprika\n100g Zwiebeln\n30ml Olivenöl"
 		}
 	}

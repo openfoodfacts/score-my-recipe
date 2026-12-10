@@ -58,6 +58,29 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/parse_csv': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Parse Csv
+		 * @description Parse a recipe pasted from a spreadsheet.
+		 *
+		 *     The separator, header row and column roles are auto-detected. The response
+		 *     has the same ingredient shape as ``/v1/parse_text`` plus a detection report.
+		 */
+		post: operations['parse_csv_v1_parse_csv_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/origins': {
 		parameters: {
 			query?: never;
@@ -251,18 +274,49 @@ export interface components {
 		 */
 		AccountedWeights: 'scorable' | 'total';
 		/**
+		 * CodifiedIngredient
+		 * @description An ingredient matched to a taxonomy node ("environment match").
+		 *
+		 *     Unlike the generic :class:`TaxonomyItem` (which may describe a free-text
+		 *     label or origin), a codified ingredient always designates a real taxonomy
+		 *     node: "no match" is expressed by the enclosing field being ``None``,
+		 *     never by a free-text item.
+		 * @example {
+		 *       "id": "en:apple",
+		 *       "isInTaxonomy": true,
+		 *       "label": "Apple"
+		 *     }
+		 */
+		CodifiedIngredient: {
+			/**
+			 * Id
+			 * @description Taxonomy id of the matched ingredient
+			 */
+			id: string;
+			/**
+			 * Label
+			 * @description Display label in the current language
+			 */
+			label: string;
+			/**
+			 * Isintaxonomy
+			 * @description Whether the item comes from the taxonomy (true) or is custom
+			 */
+			isInTaxonomy: boolean;
+		};
+		/**
 		 * ConvertQuantityResponse
 		 * @description Response model for the ``GET /v1/convert-quantity`` endpoint.
 		 * @example {
-		 *       "quantity_g": 2000
+		 *       "quantityG": 2000
 		 *     }
 		 */
 		ConvertQuantityResponse: {
 			/**
-			 * Quantity G
+			 * Quantityg
 			 * @description The quantity converted to grams
 			 */
-			quantity_g: number;
+			quantityG: number;
 		};
 		/**
 		 * CountriesResponse
@@ -312,10 +366,121 @@ export interface components {
 			 */
 			synonyms?: string[] | null;
 			/**
-			 * Country Code
+			 * Countrycode
 			 * @description ISO 3166-1 alpha-2 country code
 			 */
-			country_code?: string | null;
+			countryCode?: string | null;
+		};
+		/**
+		 * CsvColumn
+		 * @description One column detected in pasted spreadsheet data.
+		 * @example {
+		 *       "confidence": 0.9,
+		 *       "header": "Ingredient",
+		 *       "index": 0,
+		 *       "role": "ingredient"
+		 *     }
+		 * @example {
+		 *       "confidence": 1,
+		 *       "header": "Qty",
+		 *       "index": 1,
+		 *       "role": "quantity"
+		 *     }
+		 * @example {
+		 *       "index": 2
+		 *     }
+		 */
+		CsvColumn: {
+			/**
+			 * Index
+			 * @description Zero-based column index
+			 */
+			index: number;
+			/**
+			 * Header
+			 * @description Header cell value, null when the table has no header
+			 */
+			header?: string | null;
+			/** @description Detected role, null when the column was left unassigned */
+			role?: components['schemas']['CsvColumnRole'] | null;
+			/**
+			 * Confidence
+			 * @description Fraction of sampled values matching the detected role
+			 */
+			confidence?: number | null;
+		};
+		/**
+		 * CsvColumnRole
+		 * @description Role inferred for a pasted spreadsheet column.
+		 * @enum {string}
+		 */
+		CsvColumnRole: 'ingredient' | 'quantity' | 'unit' | 'origin' | 'labels';
+		/**
+		 * CsvDetection
+		 * @description Detection report returned alongside parsed CSV ingredients.
+		 * @example {
+		 *       "columns": [
+		 *         {
+		 *           "confidence": 0.9,
+		 *           "header": "Ingredient",
+		 *           "index": 0,
+		 *           "role": "ingredient"
+		 *         }
+		 *       ],
+		 *       "hasHeader": true,
+		 *       "rowCount": 12,
+		 *       "sampleSize": 10,
+		 *       "separator": "\t",
+		 *       "warnings": []
+		 *     }
+		 */
+		CsvDetection: {
+			/**
+			 * Separator
+			 * @description Detected column separator character
+			 */
+			separator: string;
+			/**
+			 * Hasheader
+			 * @description Whether the first non-empty row was treated as a header
+			 */
+			hasHeader: boolean;
+			/**
+			 * Rowcount
+			 * @description Number of non-empty data rows
+			 */
+			rowCount: number;
+			/**
+			 * Samplesize
+			 * @description Number of valid data rows used to detect column roles
+			 */
+			sampleSize: number;
+			/**
+			 * Columns
+			 * @description Detected columns, in order
+			 */
+			columns: components['schemas']['CsvColumn'][];
+			/**
+			 * Warnings
+			 * @description Non-fatal detection warnings, translated in the request language. Known ``id`` values, with their ``params``:
+			 *
+			 *     - ``csv.warnings.rows_without_number``: rows skipped because they had no numeric quantity (``rows``: comma-separated row numbers).
+			 *     - ``csv.warnings.rows_missing_quantity``: rows skipped because the quantity column was empty, un-parsable or invalid (eg. negative) (``rows``).
+			 *     - ``csv.warnings.rows_missing_ingredient``: rows skipped because they had no ingredient name (``rows``).
+			 *     - ``csv.warnings.ragged_rows``: rows with a different number of columns (``rows``).
+			 *     - ``csv.warnings.ambiguous_columns``: columns matching several roles equally and left unassigned (``columns``: comma-separated column references).
+			 *     - ``csv.warnings.duplicate_ingredient_columns``: extra ingredient columns ignored (``columns``).
+			 *     - ``csv.warnings.duplicate_quantity_columns``: extra quantity columns ignored (``columns``).
+			 *     - ``csv.warnings.duplicate_unit_columns``: extra unit columns ignored (``columns``).
+			 *     - ``csv.warnings.duplicate_origin_columns``: extra origin columns ignored (``columns``).
+			 *     - ``csv.warnings.ingredient_fallback_taxonomy``: no clear ingredient column, one chosen from taxonomy matches (``column``: 1-based column index or column header).
+			 *     - ``csv.warnings.ingredient_fallback_shape``: no ingredient name matched the taxonomy, one column chosen from its text shape (``column``: 1-based column index or column header).
+			 *     - ``csv.warnings.multiple_origins``: several origins found, only the first kept (``rows``).
+			 *     - ``csv.warnings.extra_ingredients``: the parser returned more ingredients than data rows, the extra ones were ignored (``count``: number of extra results).
+			 *     - ``csv.warnings.missing_ingredients``: the parser returned no result for some rows (``count``: number of missing rows, ``rows``).
+			 * @default []
+			 */
+			warnings: components['schemas']['Note'][];
 		};
 		/**
 		 * GreenScoreRequest
@@ -382,6 +547,19 @@ export interface components {
 		 * GreenScoreResponse
 		 * @description Response model for the green-score computation endpoint.
 		 * @example {
+		 *       "ingredients": [
+		 *         {
+		 *           "codeSource": "agribalyse_food_code",
+		 *           "codifiedIngredient": {
+		 *             "id": "en:apple",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Apple"
+		 *           },
+		 *           "id": "i1",
+		 *           "matchedCode": "10001",
+		 *           "name": "my grandma's apples"
+		 *         }
+		 *       ],
 		 *       "letterGrade": "A",
 		 *       "missingIngredientIds": [],
 		 *       "numericScore": 76.38
@@ -393,6 +571,11 @@ export interface components {
 			 * @description The computed global EF score of the recipe, null if no ingredients have a score
 			 */
 			globalEfScore?: number | null;
+			/**
+			 * Normalizedefscore
+			 * @description The normalized global EF score of the recipe (0-100 higher is better), null if no ingredients have a score
+			 */
+			normalizedEfScore?: number | null;
 			/**
 			 * Labelsbonus
 			 * @description The bonus from ingredient labels, null if no ingredients have a score, 0 if no labels
@@ -431,16 +614,33 @@ export interface components {
 			missingIngredientIds: string[];
 			/**
 			 * Notes
-			 * @description Notes about the recipe-level score computation (e.g. seasonality), null when no ingredients have a score
+			 * @description Notes about the recipe-level score computation, null when no ingredients have a score. Known ``id`` values:
+			 *
+			 *     - ``notes.seasonality.no_fresh_produce``: the recipe has no fresh produce, so there is no seasonality bonus/malus (no ``params``).
+			 *     - ``notes.seasonality.all_in_season``: all fresh produce is in season, maximum seasonality bonus (no ``params``).
 			 */
 			notes?: components['schemas']['Note'][] | null;
 			/**
 			 * Ingredientsnotes
-			 * @description Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score
+			 * @description Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score. Known ``id`` values, with their ``params``:
+			 *
+			 *     - ``notes.label_not_scored``: a label does not contribute to the Green-Score (``label``: localized label name, ``label_id``: label taxonomy id).
+			 *     - ``notes.label_restricted``: a label bonus does not apply to this ingredient type (``label``: localized label name, ``label_id``: label taxonomy id, ``ingredient``: localized ingredient name, ``ingredient_id``: codified ingredient taxonomy id).
+			 *     - ``notes.epi.label_bonus``: the EPI modifier is skipped because the ingredient already has a label bonus (they are not cumulative; no ``params``).
+			 *     - ``notes.epi.no_origin``: no origin, the EPI modifier defaults to world (no ``params``).
+			 *     - ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id).
+			 *     - ``notes.distance.no_country``: the request had no country, the distance modifier defaults to world (no ``params``).
+			 *     - ``notes.distance.no_origin``: the ingredient has no origin, the distance modifier defaults to world (no ``params``).
+			 *     - ``notes.distance.not_found``: no distance score for this origin and country, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id, ``country``: localized country name, ``country_id``: ISO-2 country code).
 			 */
 			ingredientsNotes?: {
 				[key: string]: components['schemas']['Note'][];
 			} | null;
+			/**
+			 * Ingredients
+			 * @description Per-ingredient results, echoing the user's ingredient name, the taxonomy ingredient scored and the Agribalyse row it resolved to.
+			 */
+			ingredients?: components['schemas']['IngredientAgribalyse'][];
 		};
 		/** HTTPValidationError */
 		HTTPValidationError: {
@@ -448,17 +648,72 @@ export interface components {
 			detail?: components['schemas']['ValidationError'][];
 		};
 		/**
+		 * IngredientAgribalyse
+		 * @description Per-ingredient result of the green-score computation.
+		 *
+		 *     Agribalyse row it resolved to,
+		 *     so any API client can show which match backed the score.
+		 * @example {
+		 *       "agribalyse": {
+		 *         "ciqualCode": "20001",
+		 *         "code": "10001",
+		 *         "nameFr": "Apple",
+		 *         "score": 0.3
+		 *       },
+		 *       "codeSource": "agribalyse_food_code",
+		 *       "codifiedIngredient": {
+		 *         "id": "en:apple",
+		 *         "isInTaxonomy": true,
+		 *         "label": "Apple"
+		 *       },
+		 *       "id": "i1",
+		 *       "matchedCode": "10001",
+		 *       "name": "my grandma's apples"
+		 *     }
+		 */
+		IngredientAgribalyse: {
+			/**
+			 * Id
+			 * @description The frontend ingredient id
+			 */
+			id: string;
+			/**
+			 * Name
+			 * @description The ingredient name as written in the recipe
+			 */
+			name: string;
+			/** @description The taxonomy ingredient this row was scored against, null if none */
+			codifiedIngredient?: components['schemas']['CodifiedIngredient'] | null;
+			/**
+			 * Matchedcode
+			 * @description The code used to find the Agribalyse row, null if none
+			 */
+			matchedCode?: string | null;
+			/**
+			 * Codesource
+			 * @description The taxonomy property that yielded the code, null if none
+			 */
+			codeSource?: string | null;
+			/**
+			 * Agribalyse
+			 * @description The matching Agribalyse row as a dict, null if not found
+			 */
+			agribalyse?: {
+				[key: string]: unknown;
+			} | null;
+		};
+		/**
 		 * IngredientsResponse
 		 * @description Response model for get_ingredients endpoint
 		 * @example {
 		 *       "ingredients": [
 		 *         {
-		 *           "has_ef_score": true,
+		 *           "hasEfScore": true,
 		 *           "id": "en:apple",
 		 *           "label": "Apple"
 		 *         },
 		 *         {
-		 *           "has_ef_score": false,
+		 *           "hasEfScore": false,
 		 *           "id": "en:wheat-flour",
 		 *           "label": "Wheat flour"
 		 *         }
@@ -527,11 +782,12 @@ export interface components {
 		 *     so that the computation code never depends on a language.
 		 *     API consumers get both the raw material (``id``, ``params``, ``icu_template``) and a ready-to-display ``message``.
 		 * @example {
-		 *       "icu_template": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
+		 *       "icuTemplate": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
 		 *       "id": "notes.epi.not_found",
-		 *       "message": "EPI modifier: EPI score for origin en:france not found, defaulting to world",
+		 *       "message": "EPI modifier: EPI score for origin France not found, defaulting to world",
 		 *       "params": {
-		 *         "origin": "en:france"
+		 *         "origin": "France",
+		 *         "origin_id": "en:france"
 		 *       }
 		 *     }
 		 */
@@ -542,10 +798,10 @@ export interface components {
 			 */
 			id: string;
 			/**
-			 * Icu Template
+			 * Icutemplate
 			 * @description Translated ICU message template, with its {placeholders}
 			 */
-			icu_template?: string | null;
+			icuTemplate?: string | null;
 			/**
 			 * Params
 			 * @description Parameters used to render the template
@@ -616,10 +872,17 @@ export interface components {
 		};
 		/**
 		 * RecipeIngredient
-		 * @description Ingredient model for Score My Recipe API
+		 * @description Ingredient model for Score My Recipe API.
+		 *
+		 *     It keeps the user's own wording (``name``, free text)
+		 *     separate from the taxonomy ingredient scoring is based on
+		 *     (``codified_ingredient``, the "environment match").
 		 * @example {
-		 *       "codified_ingredient": "apple",
-		 *       "is_in_taxonomy": true,
+		 *       "codifiedIngredient": {
+		 *         "id": "en:apple",
+		 *         "isInTaxonomy": true,
+		 *         "label": "Apple"
+		 *       },
 		 *       "labels": [
 		 *         {
 		 *           "id": "en:organic",
@@ -627,42 +890,34 @@ export interface components {
 		 *           "label": "Organic"
 		 *         }
 		 *       ],
+		 *       "name": "apple",
 		 *       "origins": {
 		 *         "id": "en:france",
 		 *         "isInTaxonomy": true,
 		 *         "label": "France"
 		 *       },
-		 *       "quantity_g": 150,
-		 *       "quantity_unit": {
+		 *       "quantityG": 150,
+		 *       "quantityUnit": {
 		 *         "id": "xx:kg",
 		 *         "isInTaxonomy": true,
 		 *         "label": "kilogram"
 		 *       },
-		 *       "quantity_value": 0.15,
-		 *       "taxonomy_id": "en:apple"
+		 *       "quantityValue": 0.15
 		 *     }
 		 */
 		RecipeIngredient: {
 			/**
-			 * Taxonomy Id
-			 * @description Taxonomy id of the ingredient
+			 * Name
+			 * @description Ingredient name as written in the recipe (free text)
 			 */
-			taxonomy_id?: string | null;
+			name: string;
+			/** @description Matched taxonomy ingredient, null when nothing matched */
+			codifiedIngredient?: components['schemas']['CodifiedIngredient'] | null;
 			/**
-			 * Is In Taxonomy
-			 * @description Whether the ingredient is in the taxonomy
-			 */
-			is_in_taxonomy: boolean;
-			/**
-			 * Codified Ingredient
-			 * @description Codified ingredient name
-			 */
-			codified_ingredient: string;
-			/**
-			 * Quantity G
+			 * Quantityg
 			 * @description Quantity in grams
 			 */
-			quantity_g?: number | null;
+			quantityG?: number | null;
 			/** @description Origins of the ingredient */
 			origins?: components['schemas']['TaxonomyItem'] | null;
 			/**
@@ -671,27 +926,29 @@ export interface components {
 			 */
 			labels?: components['schemas']['TaxonomyItem'][] | null;
 			/**
-			 * Quantity Value
+			 * Quantityvalue
 			 * @description Numeric value of the quantity
 			 */
-			quantity_value?: number | null;
+			quantityValue?: number | null;
 			/** @description Unit of the quantity, as a TaxonomyItem. Resolved from the parsed unit string through the units taxonomy (a free-text entry when unresolvable, or the 'item' sentinel for countable ingredients with no unit). */
-			quantity_unit?: components['schemas']['TaxonomyItem'] | null;
+			quantityUnit?: components['schemas']['TaxonomyItem'] | null;
 			/**
 			 * Notes
-			 * @description Notes about the ingredient
+			 * @description Notes about the ingredient produced while parsing it. Known ``id`` values:
+			 *
+			 *     - ``notes.dropped_origins``: the parsed ingredient had several origins, which are not supported, so they were dropped. ``params``: ``origins`` (string), the raw origin string from the parser.
 			 */
 			notes?: components['schemas']['Note'][] | null;
 			/**
-			 * Is In Season
+			 * Isinseason
 			 * @description Whether the ingredient is in season
 			 */
-			is_in_season?: boolean | null;
+			isInSeason?: boolean | null;
 			/**
-			 * Is Fresh Plant
+			 * Isfreshplant
 			 * @description Whether the ingredient is a fresh plant
 			 */
-			is_fresh_plant?: boolean | null;
+			isFreshPlant?: boolean | null;
 		};
 		/**
 		 * RecipeIngredientInput
@@ -728,7 +985,7 @@ export interface components {
 			id: string;
 			/**
 			 * Name
-			 * @description Display name of the ingredient
+			 * @description Ingredient name as written in the recipe (free text)
 			 */
 			name: string;
 			/**
@@ -736,8 +993,8 @@ export interface components {
 			 * @description Weight in grams
 			 */
 			weight: number;
-			/** @description Codified ingredient */
-			codifiedIngredient: components['schemas']['TaxonomyItem'];
+			/** @description Matched taxonomy ingredient used for scoring, null when nothing matched */
+			codifiedIngredient?: components['schemas']['CodifiedIngredient'] | null;
 			/**
 			 * Labels
 			 * @description Labels / certifications (organic, fair-trade...)
@@ -758,6 +1015,64 @@ export interface components {
 			isInSeason: boolean;
 			/** @description Origin country/region, null if unspecified */
 			origin?: components['schemas']['TaxonomyItem'] | null;
+		};
+		/**
+		 * RecipeParseCsvRequest
+		 * @description Request model for parse_csv endpoint.
+		 * @example {
+		 *       "lang": "en",
+		 *       "text": "Ingredient\tQuantity\tUnit\napple\t150\tg\nflour\t200\tg"
+		 *     }
+		 */
+		RecipeParseCsvRequest: {
+			/**
+			 * Lang
+			 * @description Language for the request (2 or 5 letter code)
+			 */
+			lang: string;
+			/**
+			 * Text
+			 * @description Pasted spreadsheet data
+			 */
+			text: string;
+		};
+		/**
+		 * RecipeParseCsvResponse
+		 * @description Response model for the parse_csv endpoint.
+		 * @example {
+		 *       "detection": {
+		 *         "columns": [
+		 *           {
+		 *             "confidence": 1,
+		 *             "header": "Ingredient",
+		 *             "index": 0,
+		 *             "role": "ingredient"
+		 *           }
+		 *         ],
+		 *         "hasHeader": true,
+		 *         "rowCount": 1,
+		 *         "sampleSize": 1,
+		 *         "separator": "\t",
+		 *         "warnings": []
+		 *       },
+		 *       "ingredients": [
+		 *         {
+		 *           "codifiedIngredient": {
+		 *             "id": "en:apple",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Apple"
+		 *           },
+		 *           "name": "apple",
+		 *           "quantityG": 150
+		 *         }
+		 *       ]
+		 *     }
+		 */
+		RecipeParseCsvResponse: {
+			/** Ingredients */
+			ingredients: components['schemas']['RecipeIngredient'][];
+			/** @description CSV detection report */
+			detection: components['schemas']['CsvDetection'];
 		};
 		/**
 		 * RecipeParseRequest
@@ -782,16 +1097,22 @@ export interface components {
 		 * @example {
 		 *       "ingredients": [
 		 *         {
-		 *           "codified_ingredient": "apple",
-		 *           "is_in_taxonomy": true,
-		 *           "quantity_g": 150,
-		 *           "taxonomy_id": "en:apple"
+		 *           "codifiedIngredient": {
+		 *             "id": "en:apple",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Apple"
+		 *           },
+		 *           "name": "apple",
+		 *           "quantityG": 150
 		 *         },
 		 *         {
-		 *           "codified_ingredient": "wheat flour",
-		 *           "is_in_taxonomy": true,
-		 *           "quantity_g": 200,
-		 *           "taxonomy_id": "en:wheat-flour"
+		 *           "codifiedIngredient": {
+		 *             "id": "en:wheat-flour",
+		 *             "isInTaxonomy": true,
+		 *             "label": "Wheat flour"
+		 *           },
+		 *           "name": "wheat flour",
+		 *           "quantityG": 200
 		 *         }
 		 *       ]
 		 *     }
@@ -806,10 +1127,9 @@ export interface components {
 		 *
 		 *     Mirrors the ``Ingredient`` structure (so it can be presented to the user just
 		 *     like the ``get_ingredients`` results) and adds the Agribalyse row code that
-		 *     the suggestion resolves to. Exposes camelCase aliases (matching the frontend
-		 *     convention) for multi-word fields.
+		 *     the suggestion resolves to.
 		 * @example {
-		 *       "agribalyse_code": "10001",
+		 *       "agribalyseCode": "10001",
 		 *       "id": "en:apple",
 		 *       "label": "Apple"
 		 *     }
@@ -854,12 +1174,12 @@ export interface components {
 		 * @description An ingredient returned by the autocomplete API (``get_ingredients``),
 		 *     annotated with whether it can be scored in the green-score computation.
 		 * @example {
-		 *       "has_ef_score": true,
+		 *       "hasEfScore": true,
 		 *       "id": "en:apple",
 		 *       "label": "Apple"
 		 *     }
 		 * @example {
-		 *       "has_ef_score": false,
+		 *       "hasEfScore": false,
 		 *       "id": "en:water",
 		 *       "label": "Water"
 		 *     }
@@ -881,14 +1201,14 @@ export interface components {
 			 */
 			synonyms?: string[] | null;
 			/**
-			 * Has Ef Score
+			 * Hasefscore
 			 * @description Whether the ingredient resolves to an Agribalyse row with an EF score, i.e. whether it can be scored in the green-score computation.
 			 */
-			has_ef_score: boolean;
-			/** Is Fresh Plant */
-			is_fresh_plant?: boolean | null;
-			/** Is In Season */
-			is_in_season?: boolean | null;
+			hasEfScore: boolean;
+			/** Isfreshplant */
+			isFreshPlant?: boolean | null;
+			/** Isinseason */
+			isInSeason?: boolean | null;
 		};
 		/**
 		 * TaxonomyItem
@@ -925,7 +1245,7 @@ export interface components {
 		 * @example {
 		 *       "id": "en:gram",
 		 *       "label": "gram",
-		 *       "standard_unit": "g",
+		 *       "standardUnit": "g",
 		 *       "synonyms": [
 		 *         "g",
 		 *         "grams"
@@ -949,10 +1269,10 @@ export interface components {
 			 */
 			synonyms?: string[] | null;
 			/**
-			 * Standard Unit
+			 * Standardunit
 			 * @description Standard unit the unit converts to (e.g. 'g', 'ml', 'kJ'). Omitted when the taxonomy does not define one for this unit.
 			 */
-			standard_unit?: string | null;
+			standardUnit?: string | null;
 		};
 		/**
 		 * UnitsResponse
@@ -962,12 +1282,12 @@ export interface components {
 		 *         {
 		 *           "id": "en:gram",
 		 *           "label": "gram",
-		 *           "standard_unit": "g"
+		 *           "standardUnit": "g"
 		 *         },
 		 *         {
 		 *           "id": "en:cup",
 		 *           "label": "cup",
-		 *           "standard_unit": "ml"
+		 *           "standardUnit": "ml"
 		 *         }
 		 *       ]
 		 *     }
@@ -1075,6 +1395,39 @@ export interface operations {
 			};
 		};
 	};
+	parse_csv_v1_parse_csv_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RecipeParseCsvRequest'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RecipeParseCsvResponse'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
 	get_origins_v1_origins_get: {
 		parameters: {
 			query: {
@@ -1082,6 +1435,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1116,6 +1474,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1150,6 +1513,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1184,6 +1552,11 @@ export interface operations {
 				lang: string;
 				/** @description If true, include the synonyms of each item in the response. */
 				include_synonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
 			};
 			header?: never;
 			path?: never;
@@ -1220,6 +1593,16 @@ export interface operations {
 				include_synonyms?: boolean;
 				/** @description Taxonomy id of an ingredient. When provided, the returned units are narrowed to those relevant for that ingredient: ``g`` units are always included, ``ml`` units only if the ingredient defines a positive ``density_g_per_ml``, and the ``item`` unit only if it defines a positive ``average_weight_per_unit``. */
 				ingredient_id?: string | null;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **ingredient_id**
+				 */
+				ingredientId?: string | null;
 			};
 			header?: never;
 			path?: never;
@@ -1256,6 +1639,16 @@ export interface operations {
 				include_synonyms?: boolean;
 				/** @description Taxonomy id of the ingredient to find alternatives for */
 				taxonomy_id: string;
+				/**
+				 * @deprecated
+				 * @description Alias for **include_synonyms**
+				 */
+				includeSynonyms?: boolean;
+				/**
+				 * @deprecated
+				 * @description Alias for **taxonomy_id**
+				 */
+				taxonomyId: string;
 			};
 			header?: never;
 			path?: never;
@@ -1331,6 +1724,11 @@ export interface operations {
 				 *     Optional for mass units.
 				 */
 				ingredient_id?: string | null;
+				/**
+				 * @deprecated
+				 * @description Alias for **ingredient_id**
+				 */
+				ingredientId?: string | null;
 			};
 			header?: never;
 			path?: never;

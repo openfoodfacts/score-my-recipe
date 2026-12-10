@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
-	import recipeGreenScoreImg from '$lib/assets/illustrations/recipe-green-score.svg';
-	import canteenManagerImg from '$lib/assets/illustrations/canteen-recipe-manager.svg';
-	import ingredientAnalysisImg from '$lib/assets/illustrations/ingredient-quantity-analysis.svg';
+	import { offLinks } from '$lib/offLink';
 </script>
 
 <svelte:head>
@@ -42,9 +40,12 @@
 					'Come with your existing recipes. Our tool adapts to what you have and instantly calculates the Green-Score and helps you move towards more sustainable menus.'
 			})}
 		</p>
-		<div class="flex items-center justify-center">
+		<div class="flex flex-wrap items-center justify-center gap-4">
 			<a href={resolve('/add')} class="btn btn-primary btn-lg">
 				{$_('homepage.cta_recipe_calculator', { default: 'Open the recipe calculator' })}
+			</a>
+			<a href={`${offLinks.website}/green-score`} class="btn btn-outline btn-lg">
+				{$_('navbar.methodology', { default: 'About the Green-Score' })}
 			</a>
 		</div>
 		<div class="mx-auto mt-14 max-w-2xl">
@@ -107,6 +108,7 @@
 	</div>
 </section>
 
+<<<<<<< HEAD
 <section class="bg-base-200/60 border-base-300 border-t px-6 py-20">
 	<div class="mx-auto max-w-6xl">
 		<div class="mb-12 text-center">
@@ -180,6 +182,24 @@
 				</div>
 			</div>
 		</div>
+=======
+<section class="bg-base-200 border-base-300 border-t px-6 py-16">
+	<div class="mx-auto max-w-3xl text-center">
+		<p class="text-base-content/70 mb-8 text-lg leading-relaxed font-medium">
+			{$_('homepage.community_description', {
+				default:
+					'Score My Recipe is built with the vibrant Open Food Facts community: volunteers, researchers and food lovers who share their time and knowledge to make food information more transparent for everyone.'
+			})}
+		</p>
+		<a
+			href="https://world.openfoodfacts.org/contribute"
+			target="_blank"
+			rel="noopener"
+			class="btn btn-secondary"
+		>
+			{$_('navbar.join_community', { default: 'Join the community' })}
+		</a>
+>>>>>>> main
 	</div>
 </section>
 
