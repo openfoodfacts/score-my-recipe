@@ -49,8 +49,12 @@ jobs:
       - name: Set various variable for production deployment
         if: matrix.env == 'score-my-recipe-org'
         run: |
-          echo "NO PRODUCTION DEPLOYMENT YET" && exit 1
-
+          echo "SSH_PROXY_HOST=ovh1.openfoodfacts.org" >> $GITHUB_ENV
+          echo "SSH_HOST=10.1.0.201" >> $GITHUB_ENV
+          # application parameters
+          echo "PUBLIC_RECIPE_API_URL=https://api.recipes.openfoodfacts.org" >> $GITHUB_ENV
+          echo "PUBLIC_OFF_BASE_URL=https://world.openfoodfacts.org" >> $GITHUB_ENV
+          echo "OPENFOODFACTS_ENV=prod" >> $GITHUB_ENV
       - name: Wait for frontend image container build workflow
         uses: tomchv/wait-my-workflow@v1.1.0
         id: wait-build-service-frontend-image
