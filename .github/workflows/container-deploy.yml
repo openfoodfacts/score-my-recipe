@@ -160,8 +160,9 @@ jobs:
           proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -e
+            mkdir -p .local/bin
             # set .local/bin in path
-            . /home/${{ env.SSH_USERNAME }}/.local/bin/env
+            [ "$PATH" != *"$HOME/.local/bin"* ] && export PATH="$HOME/.local/bin:$PATH"
             cd ${{ matrix.env }}
             # install just
             ./scripts/dev-setup.sh just
@@ -172,7 +173,6 @@ jobs:
             # cleanup taxonomies caches to catch up with recent one in product opener
             # if they are older than 2 days
             find server/data/cache -name "*.json" -type f -mtime +2 -delete
-            
 
       - name: Re-start services
         uses: appleboy/ssh-action@v1.2.5
