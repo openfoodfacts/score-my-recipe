@@ -44,10 +44,12 @@
 </script>
 
 <div id="environmental-score-panel" class="bg-base-200 rounded-lg p-4">
-	<h2 class="text-lg font-semibold">
-		{$_('recipe.environmental_score', { default: 'Environmental Score' })}
-	</h2>
-
+	<div class="indicator mt-2 flex">
+		<h2 class="text-lg font-semibold">
+			{$_('recipe.environmental_score', { default: 'Environmental Score' })}
+			<span class="badge badge-warning">beta</span>
+		</h2>
+	</div>
 	{#if isLoading}
 		<div class="flex items-center gap-3 py-4">
 			<span class="loading loading-spinner loading-lg"></span>

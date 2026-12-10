@@ -86,7 +86,7 @@ async def build_ingredient_line(ingredient: types.RecipeIngredientInput, lang: s
         parts.append(f"({ORIGIN_LABEL[lang]}: {origin})")
     parts.append(f"{ingredient.weight} g")
     # ALEX: disabled for now because OFF does not parse labels well
-    #for label in ingredient.labels:
+    # for label in ingredient.labels:
     #    parts.append(await localized_label_name(lang, label))
     return " ".join(parts)
 

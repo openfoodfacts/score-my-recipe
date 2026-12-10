@@ -276,7 +276,7 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
     return await api_i18n.translate_green_score(response, request.lang)
 
 
-@app.post("/v1/fr-impact-score", tags=["compute"])
+@app.post("/v1/fr-impact-score", tags=["compute", "beta"])
 @types.async_validate_model
 async def fr_impact_score_endpoint(
     request: types.FrImpactScoreRequest,
@@ -286,6 +286,9 @@ async def fr_impact_score_endpoint(
     Same request as ``/v1/green-score`` without ``accounted_weights``.
     Only France is supported for now: any other (or missing) country is
     rejected with a 422. OFF failures are surfaced as a 502.
+
+    This is a beta endpoint, result is not yet guaranteed to be accurate,
+    and the API may change in the future.
     """
     try:
         return await fr_impact_score.compute_fr_impact_score(request)

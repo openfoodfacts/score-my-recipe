@@ -46,7 +46,9 @@ RECIPE = [
         id="i2",
         name="lait",
         weight=300,
-        codified_ingredient=types.CodifiedIngredient(id="en:milk", label="Milk", is_in_taxonomy=True),
+        codified_ingredient=types.CodifiedIngredient(
+            id="en:milk", label="Milk", is_in_taxonomy=True
+        ),
         labels=[],
         origin=None,
     ),
@@ -64,7 +66,9 @@ RECIPE = [
         id="i4",
         name="beurre",
         weight=30,
-        codified_ingredient=types.CodifiedIngredient(id="en:butter", label="Butter", is_in_taxonomy=True),
+        codified_ingredient=types.CodifiedIngredient(
+            id="en:butter", label="Butter", is_in_taxonomy=True
+        ),
         labels=[],
         origin=None,
     ),
