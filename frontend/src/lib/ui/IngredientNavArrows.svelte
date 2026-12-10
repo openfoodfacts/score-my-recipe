@@ -14,6 +14,8 @@
   - onNext: Called when the down arrow is activated.
   - canGoPrevious: Whether a previous ingredient exists (disables the up arrow).
   - canGoNext: Whether a next ingredient exists (disables the down arrow).
+  - onFocusOut: Forwarded `focusout` handler on the root, so the parent can clear
+    the active ingredient when focus leaves the arrows.
   - element: Bindable root element, so the parent can keep the arrows visible
     while it has focus (see `RecipeRowEditor`'s `focusout` handling).
 -->
@@ -27,10 +29,18 @@
 		onNext: () => void;
 		canGoPrevious: boolean;
 		canGoNext: boolean;
+		onFocusOut?: (event: FocusEvent) => void;
 		element?: HTMLElement | null;
 	};
 
-	let { onPrevious, onNext, canGoPrevious, canGoNext, element = $bindable(null) }: Props = $props();
+	let {
+		onPrevious,
+		onNext,
+		canGoPrevious,
+		canGoNext,
+		onFocusOut,
+		element = $bindable(null)
+	}: Props = $props();
 
 	/**
 	 * Keep focus on the ingredient field when an arrow is pressed.
@@ -51,6 +61,7 @@
 	bind:this={element}
 	class="fixed right-3 bottom-20 z-30 pb-[env(safe-area-inset-bottom)] lg:hidden"
 	data-ingredient-nav
+	onfocusout={onFocusOut}
 >
 	<div class="join join-vertical shadow-lg">
 		<button

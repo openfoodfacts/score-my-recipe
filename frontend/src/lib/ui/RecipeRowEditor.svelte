@@ -68,8 +68,10 @@
 	 *
 	 * Checks the new focus target rather than the removed one: with `focusout`,
 	 * `relatedTarget` is where focus is going, so moving between fields of the
-	 * same ingredient keeps the arrows visible. Focus that lands in the nav also
-	 * keeps them (the nav buttons already prevent focus stealing on press).
+	 * same ingredient, or between the table and the nav, keeps the arrows.
+	 *
+	 * Bound on both roots (table and nav) since `focusout` does not bubble
+	 * across siblings: leaving the nav into the page must also clear `activeId`.
 	 */
 	function handleFocusOut(event: FocusEvent) {
 		const next = event.relatedTarget as Node | null;
@@ -149,6 +151,7 @@
 		bind:element={navEl}
 		canGoPrevious={hasPrevious}
 		canGoNext={hasNext}
+		onFocusOut={handleFocusOut}
 		onPrevious={() => jumpToIngredient(activeIndex - 1)}
 		onNext={() => jumpToIngredient(activeIndex + 1)}
 	/>
