@@ -3,7 +3,6 @@
 	import { _ } from '$lib/i18n';
 	import Logo from '$lib/ui/Logo.svelte';
 	import LanguageButton from './LanguageButton.svelte';
-	import { resolve } from '$app/paths';
 	import { savedRecipes } from '$lib/stores/savedRecipes.svelte';
 
 	// Shown only once the browser actually holds saved recipes. `recipes` is

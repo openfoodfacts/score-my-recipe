@@ -2,6 +2,9 @@
 	import { resolve } from '$app/paths';
 	import { _ } from '$lib/i18n';
 	import { offLinks } from '$lib/offLink';
+        import recipeGreenScoreImg from '$lib/assets/illustrations/recipe-green-score.svg';
+	import canteenManagerImg from '$lib/assets/illustrations/canteen-recipe-manager.svg';
+	import ingredientAnalysisImg from '$lib/assets/illustrations/ingredient-quantity-analysis.svg';
 </script>
 
 <svelte:head>
@@ -108,7 +111,6 @@
 	</div>
 </section>
 
-<<<<<<< HEAD
 <section class="bg-base-200/60 border-base-300 border-t px-6 py-20">
 	<div class="mx-auto max-w-6xl">
 		<div class="mb-12 text-center">
@@ -144,7 +146,7 @@
 						</p>
 					</div>
 					<div class="card-actions">
-						<a href={resolve('/cantines')} class="btn btn-primary">
+						<a href={resolve('/cantines')} class="btn btn-outline">
 							{$_('homepage.audience_cantines_cta', { default: 'Explore for canteens' })}
 						</a>
 					</div>
@@ -182,7 +184,6 @@
 				</div>
 			</div>
 		</div>
-=======
 <section class="bg-base-200 border-base-300 border-t px-6 py-16">
 	<div class="mx-auto max-w-3xl text-center">
 		<p class="text-base-content/70 mb-8 text-lg leading-relaxed font-medium">
@@ -192,14 +193,14 @@
 			})}
 		</p>
 		<a
-			href="https://world.openfoodfacts.org/contribute"
+			href="/partners"
 			target="_blank"
 			rel="noopener"
 			class="btn btn-secondary"
 		>
 			{$_('navbar.join_community', { default: 'Join the community' })}
 		</a>
->>>>>>> main
+          </div>
 	</div>
 </section>
 
