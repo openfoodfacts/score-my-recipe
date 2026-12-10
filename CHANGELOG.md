@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.1](https://github.com/openfoodfacts/score-my-recipe/compare/v1.1.0...v1.1.1) (2026-12-10)
+
+
+### Features
+
+* ingredients navigation arrows on mobile ([#159](https://github.com/openfoodfacts/score-my-recipe/issues/159)) ([2ff1d70](https://github.com/openfoodfacts/score-my-recipe/commit/2ff1d703ea0ef1a258f6b353470f5b9879d0b810))
+
+
+### Miscellaneous Chores
+
+* release 1.1.1 ([#157](https://github.com/openfoodfacts/score-my-recipe/issues/157)) ([2089b8f](https://github.com/openfoodfacts/score-my-recipe/commit/2089b8f18c55739654813d62c9864d11fb0f23a4))
+
 ## [1.1.0](https://github.com/openfoodfacts/score-my-recipe/compare/v1.0.0...v1.1.0) (2026-12-10)
 
 
