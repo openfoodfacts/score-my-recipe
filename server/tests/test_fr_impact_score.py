@@ -155,6 +155,24 @@ async def test_build_ingredients_text_joins_lines_with_single_newline():
     assert text == "Apple 100.0 g\nEgg 50.0 g"
 
 
+def test_build_quantity_sums_weights_in_grams():
+    """The quantity is the sum of ingredient grams, as ``"<n> g"`` (no trailing zeros)."""
+    recipe = [
+        build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.0),
+        build_ingredient_obj("i2", "egg", taxonomy_id="en:egg", weight=50.0),
+    ]
+    assert fr_impact_score.build_quantity(recipe) == "150 g"
+
+
+def test_build_quantity_keeps_fractional_grams():
+    """Fractional weights are summed and kept without trailing zeros."""
+    recipe = [
+        build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.5),
+        build_ingredient_obj("i2", "egg", taxonomy_id="en:egg", weight=0.25),
+    ]
+    assert fr_impact_score.build_quantity(recipe) == "100.75 g"
+
+
 # --- ecobalyse match ----------------------------------------------------------
 
 
@@ -330,7 +348,7 @@ async def test_compute_raises_on_skipped(monkeypatch):
     ]
     impact = types.OFFEnvironmentalImpact(ecobalyse_skipped=1, ecobalyse_skip_reason="too_little")
 
-    async def fake_call(text, lang, country):
+    async def fake_call(text, lang, country, quantity):
         return _off_response(impact, off_ingredients)
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
@@ -349,7 +367,7 @@ async def test_compute_raises_parse_error_on_count_mismatch(monkeypatch):
         types.OFFEnvironmentalImpactIngredient(id="en:apple", text="apple", is_in_taxonomy=1),
     ]
 
-    async def fake_call(text, lang, country):
+    async def fake_call(text, lang, country, quantity):
         return _off_response(_impact(), off_ingredients)
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
@@ -368,7 +386,7 @@ async def test_compute_raises_off_error_when_response_is_missing(monkeypatch):
     ]
     impact = types.OFFEnvironmentalImpact(ecs_per="100g")
 
-    async def fake_call(text, lang, country):
+    async def fake_call(text, lang, country, quantity):
         return _off_response(impact, off_ingredients)
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
@@ -382,10 +400,11 @@ async def test_compute_happy_path(monkeypatch):
     """A valid response is mapped, and the text is built in the request language."""
     seen = {}
 
-    async def fake_call(text, lang, country):
+    async def fake_call(text, lang, country, quantity):
         seen["text"] = text
         seen["lang"] = lang
         seen["country"] = country
+        seen["quantity"] = quantity
         off_ingredients = [
             types.OFFEnvironmentalImpactIngredient(
                 id="en:egg",
@@ -403,5 +422,6 @@ async def test_compute_happy_path(monkeypatch):
     assert seen["text"] == "Egg 120.0 g"
     assert seen["lang"] == "en"
     assert seen["country"] == "FR"
+    assert seen["quantity"] == "120 g"
     assert response.ecs_per_product == 2464.03
     assert response.ingredients[0].id == "i1"

@@ -40,6 +40,22 @@ Beurre\t30\tg\tFrance\t`;
 const EXPECTED_LETTER_GRADE = 'A';
 
 /**
+ * Expected environmental-cost logo URL for the recorded OFF fixture
+ * (`server/tests/data/fr_impact_score.json`).
+ *
+ * The integration backend mocks `api.off.get_environmental_impact` with this
+ * fixture, ignoring the recipe actually sent: the panel always shows the
+ * recorded values. The two ECS numbers are rounded to integers
+ * (`Math.round`): ecsPerProduct 663.293 -> 663, ecsPer100gOr100ml
+ * 120.599 -> 121. The static host is derived from `PUBLIC_OFF_BASE_URL`
+ * (`world.` -> `static.`), which the e2e `.env` sets to the `.net` host.
+ * Re-capture the fixture with `server/tests/data/capture_fr_impact_score.py`
+ * and update these values together.
+ */
+const EXPECTED_ENV_LOGO_SRC =
+	'https://static.openfoodfacts.net/images/environmental-cost/v1/663-121-g.svg';
+
+/**
  * Select an origin for an ingredient by its position in the editor.
  *
  * The origin tag widget has no id, and the ingredient name input exposes its
@@ -406,5 +422,59 @@ test.describe('Recipe green-score integration', () => {
 		const letterGrade = await scoreLogo.getAttribute('alt');
 		expect(letterGrade).toMatch(/^(A\+|[A-F])$/);
 		expect(letterGrade).toBe(EXPECTED_LETTER_GRADE);
+	});
+
+	test('the environmental score panel appears only for France and shows the recorded logo', async ({
+		page
+	}) => {
+		// Same offline setup as the main scenario: aborts every non-localhost
+		// request. The logo is a static OFF image (blocked here), so we assert on
+		// its `src` attribute rather than on image load.
+		await page.route('**/*', (route) => {
+			const { hostname } = new URL(route.request().url());
+			return hostname === 'localhost' || hostname === '127.0.0.1'
+				? route.continue()
+				: route.abort();
+		});
+		await page.goto('/');
+		await page.waitForLoadState('networkidle');
+		await page.locator('.locale-selector select').selectOption('fr-FR');
+		await page.getByRole('link', { name: 'Notez une recette' }).click();
+		await page.locator('#recipe-text').fill(RECIPE_TEXT);
+		await page.getByRole('button', { name: 'Noter la recette' }).click();
+		await expect(page).toHaveURL(/\/score$/);
+
+		// With no country (the default), the panel is not displayed at all.
+		await expect(page.locator('#environmental-score-panel')).toHaveCount(0);
+
+		// Selecting France mounts the panel. Before the 3s timer resolves, it
+		// shows the pending message (no stale/blank logo).
+		await page.locator('#country-select-bottom').selectOption('FR');
+		const panel = page.locator('#environmental-score-panel');
+		await expect(panel).toBeVisible();
+		await expect(
+			panel.getByText('Le score environnemental sera mis à jour bientôt…')
+		).toBeVisible();
+
+		// The environmental-score request is fired after the inactivity delay.
+		const envResponse = page.waitForResponse(
+			(res) => res.url().endsWith('/v1/fr-impact-score') && res.request().method() === 'POST'
+		);
+		const response = await envResponse;
+		expect(response.ok()).toBe(true);
+
+		// The logo is built from the recorded ECS values (rounded to integers).
+		const logo = page.locator('img#environmental-score-logo');
+		await expect(logo).toBeVisible({ timeout: 15_000 });
+		await expect(logo).toHaveAttribute('src', EXPECTED_ENV_LOGO_SRC);
+
+		// The caption repeats the (rounded) numbers with the per-100 basis.
+		await expect(
+			panel.getByText('Coût environnemental : 663 points pour la recette, 121 points pour 100g')
+		).toBeVisible();
+
+		// Switching the country away from France hides the panel again.
+		await page.locator('#country-select-bottom').selectOption('ES');
+		await expect(page.locator('#environmental-score-panel')).toHaveCount(0);
 	});
 });

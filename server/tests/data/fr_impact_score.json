@@ -1,0 +1,133 @@
+{
+  "errors": [],
+  "product": {
+    "environmental_impact": {
+      "ecs_per": "100g",
+      "ecs_per_100g_or_100ml": 120.598727272727,
+      "ecs_per_product": 663.293,
+      "ecobalyse_response": {
+        "composition": [
+          {
+            "name": "egg",
+            "mass": 0.353265,
+            "complements": {},
+            "score": {
+              "ecs": 492.451,
+              "complements": 0.0
+            }
+          },
+          {
+            "name": "milk",
+            "mass": 0.108735,
+            "complements": {},
+            "score": {
+              "ecs": 16.0819,
+              "complements": 0.0
+            }
+          },
+          {
+            "name": "wheat flour",
+            "mass": 0.05456,
+            "complements": {},
+            "score": {
+              "ecs": 5.80518,
+              "complements": 0.0
+            }
+          },
+          {
+            "name": "butter",
+            "mass": 0.03344,
+            "complements": {},
+            "score": {
+              "ecs": 51.8989,
+              "complements": 0.0
+            }
+          }
+        ],
+        "product_mass": null,
+        "score": {
+          "ecs": 663.293,
+          "complements": 0.0
+        },
+        "stages": {
+          "assembly": 0.0,
+          "distribution": 1.07786,
+          "end_of_life": null,
+          "materials": 566.237,
+          "packaging": 0.0,
+          "transform": 0.0,
+          "transports": 95.9776,
+          "usage": 0.0
+        }
+      },
+      "ecobalyse_skipped": null,
+      "ecobalyse_skip_reason": null
+    },
+    "ingredients": [
+      {
+        "id": "en:egg",
+        "text": "egg",
+        "is_in_taxonomy": 1,
+        "ecobalyse_id": "f3410a4c-8760-4d79-b1be-7bc961483b6e",
+        "ecobalyse_name": "Oeuf, décoquillé, de poule, de cane ou d'oie, cru Origine Inconnue",
+        "ecobalyse_proxy_id": null,
+        "ecobalyse_proxy_name": null
+      },
+      {
+        "id": "en:milk",
+        "text": "milk",
+        "is_in_taxonomy": 1,
+        "ecobalyse_id": null,
+        "ecobalyse_name": null,
+        "ecobalyse_proxy_id": "413dbd30-f224-580c-bf02-51664910430e",
+        "ecobalyse_proxy_name": "Lait de vache HORS UE"
+      },
+      {
+        "id": "en:wheat-flour",
+        "text": "wheat flour",
+        "is_in_taxonomy": 1,
+        "ecobalyse_id": "a2e25aca-1f42-4bc8-bc0e-4d7c751775aa",
+        "ecobalyse_name": "Farine UE agrégée -2025-",
+        "ecobalyse_proxy_id": null,
+        "ecobalyse_proxy_name": null
+      },
+      {
+        "id": "en:butter",
+        "text": "butter",
+        "is_in_taxonomy": 1,
+        "ecobalyse_id": "9f7ca704-e3b6-4ad9-b376-6c0662ebeeec",
+        "ecobalyse_name": "Beurre à 82% MG ou huile de beurre Origine Inconnue",
+        "ecobalyse_proxy_id": null,
+        "ecobalyse_proxy_name": null
+      }
+    ],
+    "misc_tags": [
+      "en:ecobalyse-api-called",
+      "en:ecobalyse-api-success",
+      "en:ecobalyse-ingredients-matched-between-90-and-100",
+      "en:ecobalyse-reference-quantity-from-product-quantity",
+      "en:environmental-score-not-computed",
+      "en:estimated-ingredients-with-recipe-estimator-cvxpy",
+      "en:forest-footprint-b",
+      "en:forest-footprint-computed",
+      "en:forest-footprint-grade-b",
+      "en:nutrients-estimated-from-ingredients",
+      "en:nutriscore-estimated-energy",
+      "en:nutriscore-estimated-fat",
+      "en:nutriscore-estimated-fiber",
+      "en:nutriscore-estimated-proteins",
+      "en:nutriscore-estimated-saturated-fat",
+      "en:nutriscore-estimated-sodium",
+      "en:nutriscore-estimated-sugars",
+      "en:nutriscore-missing-category",
+      "en:nutriscore-not-computed",
+      "en:nutrition-all-nutriscore-values-known",
+      "en:nutrition-fruits-vegetables-legumes-estimate-from-ingredients",
+      "en:nutrition-fruits-vegetables-nuts-estimate-from-ingredients",
+      "en:packagings-empty",
+      "en:packagings-not-complete",
+      "en:packagings-number-of-components-0",
+      "en:storage-conditions-not-set"
+    ]
+  }
+}

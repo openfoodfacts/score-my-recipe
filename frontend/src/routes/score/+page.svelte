@@ -21,6 +21,7 @@
 	import RecipeRowEditor from '$lib/ui/RecipeRowEditor.svelte';
 	import RecipeSummary from '$lib/ui/RecipeSummary.svelte';
 	import ScoreDisplay from '$lib/ui/ScoreDisplay.svelte';
+	import EnvironmentalScorePanel from '$lib/ui/EnvironmentalScorePanel.svelte';
 	import CountrySelect from '$lib/ui/CountrySelect.svelte';
 	import RecipeDetailsFields from '$lib/ui/RecipeDetailsFields.svelte';
 	import SaveRecipeAction from '$lib/ui/SaveRecipeAction.svelte';
@@ -31,7 +32,13 @@
 	import type { RecipeDraft } from '$lib/types/recipe';
 	import type { SavedRecipe, SavedRecipeInput } from '$lib/types/savedRecipe';
 	import { isIngredientNotEmpty, ingredientSignature } from '$lib/types/ingredient';
-	import { computeGreenScore, type GreenScoreResponse } from '$lib/api/recipe';
+	import {
+		computeGreenScore,
+		type GreenScoreResponse,
+		computeEnvironmentalScore,
+		type EnvironmentalScoreResponse
+	} from '$lib/api/recipe';
+	import { environmentalScoreErrorKey } from '$lib/api/environmentalScoreError';
 	import { getLocale as getLocaleKey } from '$lib/i18n';
 	import { createSavedRecipeSession } from '$lib/stores/savedRecipeSession.svelte';
 
@@ -152,6 +159,41 @@
 	/** Inactivity delay (in ms) before the green-score is recomputed automatically. */
 	const SCORE_INACTIVITY_DELAY = 3000;
 
+	// --- Environmental-score state -----------------------------------------
+	// The french environmental impact score is only computed for France, and
+	// only shown when `country === 'FR'`. Its lifecycle mirrors the green-score
+	// (3s inactivity delay, stale-request abort) but is fully independent, so a
+	// slow or failing OFF call never blocks or aborts the green-score.
+	let environmentalScore = $state<EnvironmentalScoreResponse | null>(null);
+	let isEnvScoreLoading = $state(false);
+	let envScoreError = $state<string | null>(null);
+	let currentEnvRequestController = $state<AbortController | null>(null);
+
+	/**
+	 * Signature of the last successful environmental-score computation.
+	 * Like the green-score, it lets the inactivity effect skip a recomputation
+	 * that would duplicate a fresh result.
+	 */
+	let lastComputedEnvSignature = $state<string | null>(null);
+
+	/** Whether the recipe has at least one non-empty ingredient to score. */
+	let hasIngredients = $derived(ingredients.some(isIngredientNotEmpty));
+
+	/** Whether the environmental-score panel applies: France only. */
+	let showsEnvironmentalScore = $derived(country === 'FR' && hasIngredients);
+
+	/**
+	 * Whether the displayed environmental score no longer matches the current
+	 * recipe, or has not been computed yet. The stale logo is hidden while
+	 * pending so it is never paired with the wrong recipe.
+	 */
+	let isEnvScorePending = $derived(
+		showsEnvironmentalScore &&
+			!isEnvScoreLoading &&
+			!envScoreError &&
+			(environmentalScore === null || ingredientsSignature !== lastComputedEnvSignature)
+	);
+
 	// --- Saved-recipe session ----------------------------------------------
 
 	/** Apply a stored or shared recipe to the editor and request a fresh score. */
@@ -166,6 +208,7 @@
 		greenScore = null;
 		scoreError = null;
 		lastComputedSignature = null;
+		resetEnvironmentalScore();
 		void fetchGreenScore();
 	}
 
@@ -182,6 +225,7 @@
 		greenScore = null;
 		scoreError = null;
 		lastComputedSignature = null;
+		resetEnvironmentalScore();
 	}
 
 	/**
@@ -256,6 +300,10 @@
 		currentScoreRequestController = null;
 		isScoreLoading = false;
 
+		// The environmental score is not persisted: refresh it in the background
+		// so the panel stays current without gating the save.
+		refreshEnvironmentalScoreInBackground();
+
 		if (!ingredients.some(isIngredientNotEmpty)) {
 			greenScore = null;
 			scoreError = null;
@@ -284,6 +332,92 @@
 		}
 	}
 
+	/**
+	 * Abort any in-flight environmental-score request and clear its state.
+	 *
+	 * Called when the panel no longer applies (country left France), when a
+	 * recipe is loaded or cleared, and on unmount, so a late response can never
+	 * resurrect a score for a different recipe.
+	 */
+	function resetEnvironmentalScore() {
+		currentEnvRequestController?.abort();
+		currentEnvRequestController = null;
+		isEnvScoreLoading = false;
+		environmentalScore = null;
+		envScoreError = null;
+		lastComputedEnvSignature = null;
+	}
+
+	/**
+	 * Compute the environmental score for the current ingredients, for France.
+	 *
+	 * Mirrors `fetchGreenScore`: guards against concurrent/outdated requests by
+	 * only applying the most recent one. Does nothing when the panel does not
+	 * apply (country is not France or there is nothing to score).
+	 *
+	 * @returns The fresh response, or null when not applicable, failed or aborted.
+	 */
+	async function fetchEnvironmentalScore(): Promise<EnvironmentalScoreResponse | null> {
+		currentEnvRequestController?.abort(); // abort previous request
+		if (country !== 'FR' || !ingredients.some(isIngredientNotEmpty)) {
+			currentEnvRequestController = null;
+			isEnvScoreLoading = false;
+			return null;
+		}
+		const requestController = new AbortController();
+		currentEnvRequestController = requestController;
+		isEnvScoreLoading = true;
+		envScoreError = null;
+		const signature = ingredientsSignature;
+		try {
+			const result = await computeEnvironmentalScore(ingredients, {
+				country,
+				lang: getLocaleKey(),
+				signal: requestController.signal
+			});
+			environmentalScore = result;
+			lastComputedEnvSignature = signature;
+			return result;
+		} catch (e) {
+			if (e instanceof DOMException && e.name === 'AbortError') return null;
+			// Store the i18n key of a friendly message; the panel translates it
+			// (never show the raw "Error 422: ..." to the user).
+			envScoreError = environmentalScoreErrorKey(e);
+			environmentalScore = null;
+			return null;
+		} finally {
+			if (currentEnvRequestController === requestController) {
+				currentEnvRequestController = null;
+				isEnvScoreLoading = false;
+			}
+		}
+	}
+
+	/**
+	 * Refresh the environmental score in the background (not persisted).
+	 *
+	 * Used by the save flow: it must not delay nor gate the save, so the result
+	 * is fire-and-forget and only applies when the panel is shown.
+	 */
+	function refreshEnvironmentalScoreInBackground() {
+		if (showsEnvironmentalScore) {
+			void fetchEnvironmentalScore();
+		}
+	}
+
+	/**
+	 * Compute every score the current recipe supports, on user request.
+	 *
+	 * The "Compute score" button reflects the green-score loading state only
+	 * (the primary score); the environmental score loads independently.
+	 */
+	function computeAllScores() {
+		void fetchGreenScore();
+		if (showsEnvironmentalScore) {
+			void fetchEnvironmentalScore();
+		}
+	}
+
 	// Reset the inactivity timer whenever the ingredients change.
 	// After the delay without edits, the score is recomputed automatically.
 	$effect(() => {
@@ -299,9 +433,35 @@
 		return () => clearTimeout(timer);
 	});
 
+	// Same inactivity timer for the environmental score, but it only fires when
+	// the panel applies (France + ingredients) and the result is outdated.
+	$effect(() => {
+		void ingredientsSignature;
+		if (country !== 'FR' || !hasIngredients) {
+			return;
+		}
+		const timer = setTimeout(() => {
+			if (ingredientsSignature !== lastComputedEnvSignature) {
+				void fetchEnvironmentalScore();
+			}
+		}, SCORE_INACTIVITY_DELAY);
+		return () => clearTimeout(timer);
+	});
+
+	// Drop any environmental score when the panel stops applying (country left
+	// France) so a stale score from another country is never kept around.
+	$effect(() => {
+		if (country !== 'FR' || !hasIngredients) {
+			resetEnvironmentalScore();
+		}
+	});
+
 	// Abort any in-flight score computation when leaving the page.
 	$effect(() => {
-		return () => currentScoreRequestController?.abort();
+		return () => {
+			currentScoreRequestController?.abort();
+			currentEnvRequestController?.abort();
+		};
 	});
 
 	// --- Save flow ---------------------------------------------------------
@@ -384,6 +544,15 @@
 					isPending={isScoreStale}
 					error={scoreError}
 				/>
+
+				{#if showsEnvironmentalScore}
+					<EnvironmentalScorePanel
+						score={environmentalScore}
+						isLoading={isEnvScoreLoading}
+						isPending={isEnvScorePending}
+						error={envScoreError}
+					/>
+				{/if}
 			</div>
 
 			<!-- Left half: read-only title, description and ingredients table -->
@@ -430,7 +599,7 @@
 			/>
 			<button
 				class="btn btn-primary"
-				onclick={fetchGreenScore}
+				onclick={computeAllScores}
 				disabled={isScoreLoading || !ingredients.some(isIngredientNotEmpty)}
 			>
 				{#if isScoreLoading}

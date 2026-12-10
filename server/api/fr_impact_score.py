@@ -85,8 +85,9 @@ async def build_ingredient_line(ingredient: types.RecipeIngredientInput, lang: s
         origin = await localized_origin_name(lang, ingredient.origin)
         parts.append(f"({ORIGIN_LABEL[lang]}: {origin})")
     parts.append(f"{ingredient.weight} g")
-    for label in ingredient.labels:
-        parts.append(await localized_label_name(lang, label))
+    # ALEX: disabled for now because OFF does not parse labels well
+    #for label in ingredient.labels:
+    #    parts.append(await localized_label_name(lang, label))
     return " ".join(parts)
 
 
@@ -94,6 +95,19 @@ async def build_ingredients_text(ingredients: list[types.RecipeIngredientInput],
     """The full OFF ingredient text: one line per ingredient, ``\\n``-separated."""
     lines = [await build_ingredient_line(ingredient, lang) for ingredient in ingredients]
     return "\n".join(lines)
+
+
+def build_quantity(ingredients: list[types.RecipeIngredientInput]) -> str:
+    """The total product quantity sent to OFF, as ``"<grams> g"``.
+
+    OFF's ecobalyse computation needs a product quantity to turn the per-100
+    values into a per-product score; without it the computation is skipped
+    (``unknown_product_quantity``). It is the sum of the ingredient weights,
+    which are all expressed in grams.
+    """
+    total_grams = sum(ingredient.weight for ingredient in ingredients)
+    # ``g`` format drops trailing zeros (e.g. "630 g" rather than "630.0 g").
+    return f"{total_grams:g} g"
 
 
 def ecobalyse_match(
@@ -224,7 +238,8 @@ async def compute_fr_impact_score(
 
     lang = text_language(request.lang)
     text = await build_ingredients_text(request.ingredients, lang)
-    off_response = await off.get_environmental_impact(text, lang, request.country)
+    quantity = build_quantity(request.ingredients)
+    off_response = await off.get_environmental_impact(text, lang, request.country, quantity)
 
     impact = off_response.product.environmental_impact
     if impact is None:

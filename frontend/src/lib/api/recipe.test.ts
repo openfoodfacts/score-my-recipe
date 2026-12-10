@@ -6,6 +6,8 @@ import {
 	parseRecipeCsv,
 	parseRecipeText,
 	computeGreenScore,
+	computeEnvironmentalScore,
+	EnvironmentalScoreError,
 	getOrigins,
 	convertToG,
 	type RecipeIngredient
@@ -418,6 +420,90 @@ describe('computeGreenScore', () => {
 		await expect(computeGreenScore([namedIngredient('i1', 'apple')])).rejects.toThrow(
 			'Error 500: Internal Server Error'
 		);
+	});
+});
+
+describe('computeEnvironmentalScore', () => {
+	beforeEach(() => {
+		vi.stubGlobal('fetch', vi.fn());
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('posts to the fr-impact-score endpoint and returns the response', async () => {
+		const fetchMock = vi.mocked(fetch);
+		const impactResponse = { ecsPerProduct: 2464.03, ecsPer100gOr100ml: 102.67, ecsPer: '100g' };
+		fetchMock.mockResolvedValue(okResponse(impactResponse) as Response);
+
+		const result = await computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			country: 'FR'
+		});
+
+		expect(fetchMock.mock.calls[0][0]).toContain('/v1/fr-impact-score');
+		expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+		expect(result).toEqual(impactResponse);
+	});
+
+	it('reuses the green-score ingredient payload (no accountedWeights)', async () => {
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		const ingredients: IngredientsList = [namedIngredient('i1', 'apple'), createEmptyIngredient()];
+		await computeEnvironmentalScore(ingredients, { country: 'FR', lang: 'fr' });
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.ingredients).toHaveLength(1);
+		expect(body.ingredients[0].id).toBe('i1');
+		expect(body.accountedWeights).toBeUndefined();
+		expect(body.country).toBe('FR');
+		expect(body.lang).toBe('fr');
+	});
+
+	it('sends country as null when no country is provided', async () => {
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')]);
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.country).toBeNull();
+	});
+
+	it('passes the abort signal through to fetch', async () => {
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		const controller = new AbortController();
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			signal: controller.signal
+		});
+
+		expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
+	});
+
+	it('throws an EnvironmentalScoreError with status and detail on a non-ok response', async () => {
+		vi.mocked(fetch).mockResolvedValue(
+			detailErrorResponse(422, 'Unprocessable Entity', 'could not compute: too_little') as Response
+		);
+
+		const promise = computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			country: 'FR'
+		});
+		await expect(promise).rejects.toBeInstanceOf(EnvironmentalScoreError);
+		await expect(promise).rejects.toMatchObject({
+			status: 422,
+			detail: 'could not compute: too_little'
+		});
+	});
+
+	it('keeps a null detail when the error body has none', async () => {
+		vi.mocked(fetch).mockResolvedValue(errorResponse(502, 'Bad Gateway') as Response);
+
+		const promise = computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			country: 'FR'
+		});
+		await expect(promise).rejects.toMatchObject({ status: 502, detail: null });
 	});
 });
 

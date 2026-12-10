@@ -54,7 +54,7 @@ async def parse_text(text: str, lang: str) -> list[OFFIngredient]:
 
 
 async def get_environmental_impact(
-    text: str, lang: str, country: str
+    text: str, lang: str, country: str, quantity: str
 ) -> OFFEnvironmentalImpactResponse:
     """Ask OFF to compute the french environmental impact score of ``text``.
 
@@ -69,6 +69,9 @@ async def get_environmental_impact(
     :param text: the ingredient text, already built in the ``lang`` language
     :param lang: 2-letter language code of ``text`` (``lc``), also set as ``tags_lc``
     :param country: 2-letter country code (``cc``), lowercased
+    :param quantity: total product quantity (e.g. ``"630 g"``). OFF's ecobalyse
+        computation needs it to turn the per-100 values into a per-product
+        score; without it the computation is skipped.
     :raises exceptions.FrImpactOFFError: when the HTTP call fails or OFF returns errors
     """
     env = get_settings().openfoodfacts_env
@@ -84,6 +87,7 @@ async def get_environmental_impact(
         "fields": "ingredients,environmental_impact,misc_tags",
         "product": {
             f"ingredients_text_{lang}": text,
+            "quantity": quantity,
         },
     }
 
@@ -105,7 +109,6 @@ async def get_environmental_impact(
         raise exceptions.FrImpactOFFError(
             f"environmental impact request failed: {response.status_code} {response.text}"
         )
-
     data = response.json()
     result = OFFEnvironmentalImpactResponse(**data)
     if result.errors:

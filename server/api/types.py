@@ -1375,7 +1375,10 @@ class OFFEnvironmentalImpactComposition(BaseModel):
 
     name: Optional[str] = None
     mass: Optional[float] = None
-    complements: Optional[float] = None
+    # OFF returns a per-entry breakdown object here (e.g. ``{}``), unlike the
+    # numeric ``score.complements`` below; we do not consume it, so keep it
+    # permissive to accept the object form.
+    complements: Optional[dict] = None
     score: Optional[OFFEnvironmentalImpactCompositionScore] = None
 
 

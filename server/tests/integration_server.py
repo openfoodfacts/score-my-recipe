@@ -80,7 +80,7 @@ def _load_environmental_impact_mock():
     off_response = types.OFFEnvironmentalImpactResponse(**raw)
 
     async def mock_get_environmental_impact(
-        text: str, lang: str, country: str
+        text: str, lang: str, country: str, quantity: str
     ) -> types.OFFEnvironmentalImpactResponse:
         return off_response
 
