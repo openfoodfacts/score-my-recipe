@@ -5,7 +5,7 @@
 	import type { LayoutProps } from './$types';
 	import Navbar from '$lib/ui/Navbar.svelte';
 	import Footer from '$lib/ui/Footer.svelte';
-	import { navigating } from '$app/state';
+	import { navigating, page } from '$app/state';
 
 	import { _ } from '$lib/i18n';
 	import { Matomo } from '$lib/matomo';
@@ -43,6 +43,8 @@
 			document.documentElement.style.removeProperty('--app-navbar-height');
 		};
 	});
+
+	const hostname = page.url.hostname;
 </script>
 
 <Matomo url={MATOMO_HOST} siteId={MATOMO_SITE_ID} doNotTrack disableCookies />
@@ -60,6 +62,15 @@
 {/if}
 
 <div class="bg-base-100 text-base-content min-h-screen font-sans">
+	<!-- quick hack to identify staging and localhost -->
+	{#if hostname === 'localhost' || hostname === 'ui.recipes.openfoodfacts.net'}
+		<div
+			style="background:repeating-linear-gradient( -30deg, white, orange 15px);text-wrap: nowrap;"
+			class="p-1 text-center"
+		>
+			<span>{(hostname === 'localhost' ? 'LOCALHOST - ' : 'STAGING - ').repeat(8)}</span>
+		</div>
+	{/if}
 	<Navbar />
 	<div class="w-full">
 		{@render children?.()}
