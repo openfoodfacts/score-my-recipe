@@ -66,6 +66,8 @@
 		"origin": "Origine",
 		"unknown": "Inconnu",
 		"delete_ingredient": "Supprimer l'ingrédient",
+		"previous_ingredient": "Ingrédient précédent",
+		"next_ingredient": "Ingrédient suivant",
 		"action": "Action",
 		"green_score": "Green Score",
 		"score_details": {

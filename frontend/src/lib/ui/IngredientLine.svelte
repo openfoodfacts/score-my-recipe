@@ -42,6 +42,8 @@
 		scoreNotes?: components['schemas']['Note'][];
 		onDelete?: (id: string) => void;
 		onNotEmpty?: () => void; // Optional callback for when line becomes non-empty
+		// Called when focus enters this row, so the parent can track the row it should scroll from.
+		onFocus?: (id: string) => void;
 	};
 
 	let {
@@ -51,7 +53,8 @@
 		missingIngredientIds = [],
 		scoreNotes = [],
 		onDelete,
-		onNotEmpty
+		onNotEmpty,
+		onFocus
 	}: Props = $props();
 
 	/**
@@ -113,6 +116,17 @@
 	}
 
 	/**
+	 * Notify the parent when focus enters this row.
+	 *
+	 * `focusin` bubbles (unlike `focus`), so a single listener on the row root
+	 * catches focus on any field inside it, which lets the parent reveal the
+	 * mobile previous/next navigation for the ingredient being edited.
+	 */
+	function handleFocusIn() {
+		onFocus?.(ingredient.id);
+	}
+
+	/**
 	 * Toggle the "fresh fruit or vegetable" flag.
 	 *
 	 * When the ingredient is no longer a fresh plant, seasonality is reset to
@@ -170,7 +184,13 @@
      defined by INGREDIENT_GRID_CLASSES on the parent (see RecipeRowEditor.svelte).
      Captions are only rendered on mobile (`lg:hidden`); from `lg` up the shared
      header row takes over. -->
-<div class="contents" data-ingredient-row data-ingredient-id={ingredient.id} role="row">
+<div
+	class="contents"
+	data-ingredient-row
+	data-ingredient-id={ingredient.id}
+	role="row"
+	onfocusin={handleFocusIn}
+>
 	<!-- Mobile-only separator: spans both columns to draw a single clean dashed
 	     line above each non-first row. On `lg` the per-cell top borders
 	     (`cellClasses`) take over, so this element is hidden there. -->
