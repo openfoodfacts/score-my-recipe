@@ -64,6 +64,29 @@ def _load_fixture(name: str) -> list[types.OFFIngredient]:
     return [types.OFFIngredient(**item) for item in raw]
 
 
+def _load_environmental_impact_mock():
+    """Build a mock for ``api.off.get_environmental_impact`` from a fixture.
+
+    Returns ``None`` when the fixture (``data/fr_impact_score.json``) is absent,
+    so the e2e suite keeps working without a recorded environmental impact: the
+    FR impact endpoint is not exercised until a fixture is captured with
+    ``tests/data/capture_fr_impact_score.py``.
+    """
+    fixture_path = TESTS_DIR / "data" / "fr_impact_score.json"
+    if not fixture_path.exists():
+        return None
+    raw = json.loads(fixture_path.read_text(encoding="utf-8"))
+    # Reuse the production parsing so the mapping code is exercised for real.
+    off_response = types.OFFEnvironmentalImpactResponse(**raw)
+
+    async def mock_get_environmental_impact(
+        text: str, lang: str, country: str, quantity: str
+    ) -> types.OFFEnvironmentalImpactResponse:
+        return off_response
+
+    return mock_get_environmental_impact
+
+
 def main() -> None:
     """Patch OFF parse_text with the fixtures and run uvicorn."""
     text_ingredients = _load_fixture("parse_text_recipe.json")
@@ -87,6 +110,13 @@ def main() -> None:
     # text and spreadsheet e2e flows stay fully offline.
     patcher = patch("api.recipes.off.parse_text", new=mock_parse)
     patcher.start()  # kept active for the server's lifetime
+
+    # Patch the FR environmental impact call only when a fixture was captured,
+    # so the endpoint stays fully offline once a fixture exists.
+    environmental_impact_mock = _load_environmental_impact_mock()
+    if environmental_impact_mock is not None:
+        impact_patcher = patch("api.off.get_environmental_impact", new=environmental_impact_mock)
+        impact_patcher.start()  # kept active for the server's lifetime
 
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
 

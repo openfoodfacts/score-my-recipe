@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse
 
 import api.api_i18n as api_i18n
 import api.exceptions as exceptions
+import api.fr_impact_score as fr_impact_score
 import api.i18n as i18n
 import api.logging_config as logging_config
 import api.recipes as recipes
@@ -273,6 +274,28 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
         ingredients=result.camel_ingredients,
     )
     return await api_i18n.translate_green_score(response, request.lang)
+
+
+@app.post("/v1/fr-impact-score", tags=["compute", "beta"])
+@types.async_validate_model
+async def fr_impact_score_endpoint(
+    request: types.FrImpactScoreRequest,
+) -> types.FrImpactScoreResponse:
+    """Compute the french environmental impact score of a recipe.
+
+    Same request as ``/v1/green-score`` without ``accounted_weights``.
+    Only France is supported for now: any other (or missing) country is
+    rejected with a 422. OFF failures are surfaced as a 502.
+
+    This is a beta endpoint, result is not yet guaranteed to be accurate,
+    and the API may change in the future.
+    """
+    try:
+        return await fr_impact_score.compute_fr_impact_score(request)
+    except exceptions.FrImpactClientError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except exceptions.FrImpactOFFError as exc:
+        raise HTTPException(status_code=502, detail=exc.message)
 
 
 @app.get("/v1/convert-quantity", response_model_exclude_none=True, tags=["compute"])
