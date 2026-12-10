@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/openfoodfacts/score-my-recipe/compare/v1.0.0...v1.1.0) (2026-12-10)
+
+
+### Features
+
+* scroll to top when user asks score computation ([#152](https://github.com/openfoodfacts/score-my-recipe/issues/152)) ([0907677](https://github.com/openfoodfacts/score-my-recipe/commit/0907677c18ebc934a782368a8aa36ecfcbe784b0))
+
 ## 1.0.0 (2026-12-10)
 
 
