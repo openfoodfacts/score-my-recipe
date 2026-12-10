@@ -228,6 +228,9 @@ async def compute_fr_impact_score(
        would be about a different recipe),
     5. map OFF's response to our own response.
 
+    When ``request.debug`` is set, the response ``debug`` field is filled with
+    the ingredient text sent to OFF and OFF's whole raw response.
+
     :raises exceptions.FrImpactUnsupportedCountryError: unsupported country
     :raises exceptions.FrImpactSkippedError: OFF skipped the computation
     :raises exceptions.FrImpactParseError: OFF parsed a different number of ingredients
@@ -239,7 +242,15 @@ async def compute_fr_impact_score(
     lang = text_language(request.lang)
     text = await build_ingredients_text(request.ingredients, lang)
     quantity = build_quantity(request.ingredients)
-    off_response = await off.get_environmental_impact(text, lang, request.country, quantity)
+    if request.debug:
+        off_response, off_raw = await off.get_environmental_impact_raw(
+            text, lang, request.country, quantity
+        )
+    else:
+        off_response, off_raw = (
+            await off.get_environmental_impact(text, lang, request.country, quantity),
+            None,
+        )
 
     impact = off_response.product.environmental_impact
     if impact is None:
@@ -253,4 +264,7 @@ async def compute_fr_impact_score(
     if len(off_ingredients) != len(request.ingredients):
         raise exceptions.FrImpactParseError(len(request.ingredients), len(off_ingredients))
 
-    return build_response(request.ingredients, off_ingredients, impact)
+    response = build_response(request.ingredients, off_ingredients, impact)
+    if off_raw is not None:
+        response.debug = types.FrImpactScoreDebug(off_text=text, off_response=off_raw)
+    return response

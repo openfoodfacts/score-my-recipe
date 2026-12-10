@@ -92,6 +92,37 @@ def test_happy_path_camel_case_and_response(agribalyse_index):
     assert body["missingIngredientIds"] == []
 
 
+def test_debug_field_absent_by_default(agribalyse_index):
+    """Without ``debug``, the response ``debug`` field is null."""
+    with (
+        patch("api.off.get_environmental_impact", new_callable=AsyncMock) as mock_off,
+        patch_language_check(),
+    ):
+        mock_off.return_value = _off_response()
+        response = client.post("/v1/fr-impact-score", json=_payload())
+
+    assert response.status_code == 200
+    assert response.json()["debug"] is None
+    mock_off.assert_called_once()
+
+
+def test_debug_field_contains_off_text_and_raw_response(agribalyse_index):
+    """With ``debug``, the response has the OFF text and OFF's raw JSON."""
+    off_response = _off_response()
+    raw = off_response.model_dump(mode="json")
+    with (
+        patch("api.off.get_environmental_impact_raw", new_callable=AsyncMock) as mock_off_raw,
+        patch_language_check(),
+    ):
+        mock_off_raw.return_value = (off_response, raw)
+        response = client.post("/v1/fr-impact-score", json=_payload(debug=True))
+
+    assert response.status_code == 200
+    debug = response.json()["debug"]
+    assert debug["offText"] == "egg 100.0 g"
+    assert debug["offResponse"] == raw
+
+
 def test_non_fr_country_is_rejected_422(agribalyse_index):
     """A non-FR country is a client error."""
     with (

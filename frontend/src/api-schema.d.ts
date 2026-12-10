@@ -251,6 +251,9 @@ export interface paths {
 		 *     Same request as ``/v1/green-score`` without ``accounted_weights``.
 		 *     Only France is supported for now: any other (or missing) country is
 		 *     rejected with a 422. OFF failures are surfaced as a 502.
+		 *
+		 *     This is a beta endpoint, result is not yet guaranteed to be accurate,
+		 *     and the API may change in the future.
 		 */
 		post: operations['fr_impact_score_endpoint_v1_fr_impact_score_post'];
 		delete?: never;
@@ -585,6 +588,24 @@ export interface components {
 			ecobalyse?: components['schemas']['FrImpactEcobalyse'] | null;
 		};
 		/**
+		 * FrImpactScoreDebug
+		 * @description Debug details of an FR impact score computation (only when requested).
+		 */
+		FrImpactScoreDebug: {
+			/**
+			 * Offtext
+			 * @description The ingredient text constructed and sent to OFF
+			 */
+			offText: string;
+			/**
+			 * Offresponse
+			 * @description The whole raw JSON response returned by OFF
+			 */
+			offResponse: {
+				[key: string]: unknown;
+			};
+		};
+		/**
 		 * FrImpactScoreRequest
 		 * @description Request body for the french environmental impact score endpoint.
 		 *
@@ -593,6 +614,9 @@ export interface components {
 		 *     supported for now) is a business rule enforced in
 		 *     :func:`api.fr_impact_score.compute_fr_impact_score`,
 		 *     so the request shape stays the same for every country.
+		 *
+		 *     Setting ``debug`` to true adds a ``debug`` field to the response,
+		 *     containing the ingredient text sent to OFF and OFF's whole raw response.
 		 * @example {
 		 *       "country": "FR",
 		 *       "ingredients": [
@@ -628,6 +652,12 @@ export interface components {
 			 * @description Language code used to translate the notes (e.g. 'fr'). Defaults to 'en'; unknown languages fall back to en-US.
 			 */
 			lang?: string | null;
+			/**
+			 * Debug
+			 * @description When true, the response includes a ``debug`` field with the ingredient text sent to OFF and OFF's whole raw response. Meant for troubleshooting only.
+			 * @default false
+			 */
+			debug: boolean;
 		};
 		/**
 		 * FrImpactScoreResponse
@@ -716,6 +746,8 @@ export interface components {
 			 * @default []
 			 */
 			missingIngredientIds: string[];
+			/** @description Debug details (OFF text and raw OFF response), only filled when the request asked for it (null otherwise). */
+			debug?: components['schemas']['FrImpactScoreDebug'] | null;
 		};
 		/**
 		 * FrImpactStages

@@ -53,6 +53,23 @@ export type OriginsResponse = components['schemas']['OriginsResponse'];
 
 /** Base URL of the Score My Recipe backend. */
 const API_BASE_URL = env.PUBLIC_RECIPE_API_URL ?? '';
+
+/**
+ * Whether to ask the backend for debug info in its responses.
+ *
+ * Convenience for development: when the app is served from localhost, the
+ * `fr-impact-score` request sets `debug: true`, so the network console shows
+ * the OFF text and OFF's raw response. The frontend does not read that field.
+ *
+ * @returns True when the current hostname is a localhost one, false otherwise.
+ */
+export function shouldRequestDebug(): boolean {
+	if (typeof location === 'undefined') {
+		return false;
+	}
+	return location.hostname === 'localhost' || location.hostname.endsWith('.localhost');
+}
+
 /**
  * Parse a free-form recipe text and return the list of detected ingredients
  * with their quantities and taxonomy information.
@@ -270,7 +287,10 @@ export async function computeEnvironmentalScore(
 	const payload: FrImpactScoreRequest = {
 		ingredients: ingredients.filter(isIngredientNotEmpty).map(ingredientToGreenScoreInput),
 		country: country ?? null,
-		...(lang ? { lang } : {})
+		...(lang ? { lang } : {}),
+		// Ask for the OFF text and raw response for inspection in the network
+		// console, only when running on localhost (see `shouldRequestDebug`).
+		...(shouldRequestDebug() ? { debug: true } : {})
 	};
 	const response = await fetch(`${API_BASE_URL}/v1/fr-impact-score`, {
 		method: 'POST',

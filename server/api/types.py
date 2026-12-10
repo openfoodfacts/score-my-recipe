@@ -1078,6 +1078,9 @@ class FrImpactScoreRequest(RecipeScoreRequest):
     supported for now) is a business rule enforced in
     :func:`api.fr_impact_score.compute_fr_impact_score`,
     so the request shape stays the same for every country.
+
+    Setting ``debug`` to true adds a ``debug`` field to the response,
+    containing the ingredient text sent to OFF and OFF's whole raw response.
     """
 
     model_config = ConfigDict(
@@ -1105,6 +1108,16 @@ class FrImpactScoreRequest(RecipeScoreRequest):
             ]
         }
     )
+
+    debug: Annotated[
+        bool,
+        Field(
+            default=False,
+            description="When true, the response includes a ``debug`` field "
+            "with the ingredient text sent to OFF and OFF's whole raw response. "
+            "Meant for troubleshooting only.",
+        ),
+    ] = False
 
 
 class IngredientAgribalyse(CamelModel):
@@ -1522,6 +1535,19 @@ class FrImpactStages(CamelModel):
     usage: Optional[float] = None
 
 
+class FrImpactScoreDebug(CamelModel):
+    """Debug details of an FR impact score computation (only when requested)."""
+
+    off_text: Annotated[
+        str,
+        Field(description="The ingredient text constructed and sent to OFF"),
+    ]
+    off_response: Annotated[
+        dict,
+        Field(description="The whole raw JSON response returned by OFF"),
+    ]
+
+
 class FrImpactScoreResponse(CamelModel):
     """Response model for the french environmental impact score endpoint.
 
@@ -1594,3 +1620,11 @@ class FrImpactScoreResponse(CamelModel):
             "an ecobalyse id nor a proxy: they could not be scored"
         ),
     ] = []
+    debug: Annotated[
+        Optional[FrImpactScoreDebug],
+        Field(
+            default=None,
+            description="Debug details (OFF text and raw OFF response), "
+            "only filled when the request asked for it (null otherwise).",
+        ),
+    ] = None

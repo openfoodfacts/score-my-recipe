@@ -7,6 +7,7 @@ import {
 	parseRecipeText,
 	computeGreenScore,
 	computeEnvironmentalScore,
+	shouldRequestDebug,
 	EnvironmentalScoreError,
 	getOrigins,
 	convertToG,
@@ -470,6 +471,28 @@ describe('computeEnvironmentalScore', () => {
 		expect(body.country).toBeNull();
 	});
 
+	it('sends debug: true when running on localhost', async () => {
+		vi.stubGlobal('location', { hostname: 'localhost' });
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')], { country: 'FR' });
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.debug).toBe(true);
+	});
+
+	it('omits debug on a non-localhost host', async () => {
+		vi.stubGlobal('location', { hostname: 'score-my-recipe.org' });
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')], { country: 'FR' });
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.debug).toBeUndefined();
+	});
+
 	it('passes the abort signal through to fetch', async () => {
 		const fetchMock = vi.mocked(fetch);
 		fetchMock.mockResolvedValue(okResponse({}) as Response);
@@ -504,6 +527,30 @@ describe('computeEnvironmentalScore', () => {
 			country: 'FR'
 		});
 		await expect(promise).rejects.toMatchObject({ status: 502, detail: null });
+	});
+});
+
+describe('shouldRequestDebug', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it.each(['localhost', 'foo.localhost'])('is true on %s', (hostname) => {
+		vi.stubGlobal('location', { hostname });
+		expect(shouldRequestDebug()).toBe(true);
+	});
+
+	it.each(['score-my-recipe.org', 'world.openfoodfacts.net', 'notlocalhost'])(
+		'is false on %s',
+		(hostname) => {
+			vi.stubGlobal('location', { hostname });
+			expect(shouldRequestDebug()).toBe(false);
+		}
+	);
+
+	it('is false when there is no location (server side)', () => {
+		vi.stubGlobal('location', undefined);
+		expect(shouldRequestDebug()).toBe(false);
 	});
 });
 

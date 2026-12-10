@@ -305,10 +305,11 @@ def test_build_response_camel_cases_the_wire_keys():
 # --- compute_fr_impact_score --------------------------------------------------
 
 
-def _request(country="FR", lang="en", ingredients=None) -> types.FrImpactScoreRequest:
+def _request(country="FR", lang="en", ingredients=None, debug=False) -> types.FrImpactScoreRequest:
     return types.FrImpactScoreRequest(
         country=country,
         lang=lang,
+        debug=debug,
         ingredients=ingredients
         or [build_ingredient_obj("i1", "egg", taxonomy_id="en:egg", weight=120.0)],
     )
@@ -425,3 +426,37 @@ async def test_compute_happy_path(monkeypatch):
     assert seen["quantity"] == "120 g"
     assert response.ecs_per_product == 2464.03
     assert response.ingredients[0].id == "i1"
+    # No debug asked: debug stays empty and the raw-OFF call is not used.
+    assert response.debug is None
+
+
+@pytest.mark.asyncio
+async def test_compute_debug_fills_off_text_and_raw_response(monkeypatch):
+    """With ``debug``, the response carries the OFF text and OFF's raw JSON."""
+    off_ingredients = [
+        types.OFFEnvironmentalImpactIngredient(
+            id="en:egg",
+            text="egg",
+            is_in_taxonomy=1,
+            ecobalyse_id="direct-id",
+            ecobalyse_name="Direct",
+        )
+    ]
+    off_response = _off_response(_impact(), off_ingredients)
+    raw = {"product": {"environmental_impact": {}}}
+    seen = {}
+
+    async def fake_call_raw(text, lang, country, quantity):
+        seen["text"] = text
+        return off_response, raw
+
+    async def fake_call(*args, **kwargs):
+        raise AssertionError("the debug path must use get_environmental_impact_raw")
+
+    monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact_raw", fake_call_raw)
+    monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
+    with patch_ingredients_taxonomy(_ingredients_taxonomy()):
+        response = await fr_impact_score.compute_fr_impact_score(_request(debug=True))
+    assert response.debug is not None
+    assert response.debug.off_text == seen["text"] == "Egg 120.0 g"
+    assert response.debug.off_response == raw

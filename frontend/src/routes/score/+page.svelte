@@ -418,6 +418,17 @@
 		}
 	}
 
+	/**
+	 * Handle a click on the "Compute score" button.
+	 *
+	 * Scrolls back up to the top band (recipe summary + score display) so the
+	 * user immediately sees the result, then starts the computation.
+	 */
+	function handleComputeScore() {
+		scrollToSummary();
+		computeAllScores();
+	}
+
 	// Reset the inactivity timer whenever the ingredients change.
 	// After the delay without edits, the score is recomputed automatically.
 	$effect(() => {
@@ -447,6 +458,30 @@
 		}, SCORE_INACTIVITY_DELAY);
 		return () => clearTimeout(timer);
 	});
+
+	// --- Scroll to summary -------------------------------------------------
+
+	/** Anchor id of the top band (recipe summary + score display). */
+	const SUMMARY_ANCHOR_ID = 'recipe-summary';
+
+	/**
+	 * Smoothly scroll the top band (summary + score) into view.
+	 *
+	 * Scrolls the window explicitly (instead of `scrollIntoView`) so it works the
+	 * same in every browser, and offsets by the sticky navbar height so the band
+	 * is not hidden under it.
+	 */
+	function scrollToSummary() {
+		if (typeof document === 'undefined') return;
+		const target = document.getElementById(SUMMARY_ANCHOR_ID);
+		if (!target) return;
+		const navbarHeight =
+			parseFloat(
+				getComputedStyle(document.documentElement).getPropertyValue('--app-navbar-height')
+			) || 0;
+		const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 16;
+		window.scrollTo({ top: Math.max(top, 0) });
+	}
 
 	// Drop any environmental score when the panel stops applying (country left
 	// France) so a stale score from another country is never kept around.
@@ -502,7 +537,10 @@
 		<!-- Top band: read-only recipe summary (left) and score (right).
 		     On mobile the summary column comes first (see the order utilities) so
 		     the user can check the parsed ingredients before reading the score. -->
-		<div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-start">
+		<div
+			id={SUMMARY_ANCHOR_ID}
+			class="mb-8 flex scroll-mt-4 flex-col gap-4 lg:flex-row lg:items-start"
+		>
 			<!-- Right half: score -->
 			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
 				<!-- Country selector + save recipe, in a panel above the score -->
@@ -599,7 +637,7 @@
 			/>
 			<button
 				class="btn btn-primary"
-				onclick={computeAllScores}
+				onclick={handleComputeScore}
 				disabled={isScoreLoading || !ingredients.some(isIngredientNotEmpty)}
 			>
 				{#if isScoreLoading}

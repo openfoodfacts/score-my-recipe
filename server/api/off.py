@@ -74,6 +74,18 @@ async def get_environmental_impact(
         score; without it the computation is skipped.
     :raises exceptions.FrImpactOFFError: when the HTTP call fails or OFF returns errors
     """
+    result, _raw = await get_environmental_impact_raw(text, lang, country, quantity)
+    return result
+
+
+async def get_environmental_impact_raw(
+    text: str, lang: str, country: str, quantity: str
+) -> tuple[OFFEnvironmentalImpactResponse, dict]:
+    """Like :func:`get_environmental_impact`, also returning OFF's raw JSON.
+
+    The second item is the response body exactly as decoded from OFF,
+    so callers can expose it for debugging.
+    """
     env = get_settings().openfoodfacts_env
     # The public API v3 "test" product endpoint, on the same server as off_api.
     url = f"{off_api.product.base_url}/api/v3/product/test"
@@ -116,7 +128,7 @@ async def get_environmental_impact(
             "environmental impact request returned errors: "
             + "; ".join(str(error) for error in result.errors)
         )
-    return result
+    return result, data
 
 
 # type helper, we first have the id, then the label, then the synonyms,
