@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/openfoodfacts/score-my-recipe/compare/v1.1.1...v1.1.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* fix container deploy server ([#162](https://github.com/openfoodfacts/score-my-recipe/issues/162)) ([7816d63](https://github.com/openfoodfacts/score-my-recipe/commit/7816d63a52b068230b53d3c43aa17b96a47027e2))
+
 ## [1.1.1](https://github.com/openfoodfacts/score-my-recipe/compare/v1.1.0...v1.1.1) (2026-12-10)
 
 
