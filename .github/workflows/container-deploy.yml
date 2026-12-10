@@ -5,9 +5,8 @@ on:
     branches:
       - main
       - deploy/*
-    # NO Production deployement yet
-    #tags:
-    #  - v*.*.*
+    tags:
+      - v*.*.*
 
 # Note on secrets used for connection
 # They are configured as environment secrets
