@@ -170,9 +170,14 @@ jobs:
             docker compose pull
             # fetch agribalyse data if needed
             docker compose run --rm recipe_server typer api/cli.py run fetch-agribalyse
+            # copy needed data files
+            for file in server/data/greenscore*.csv; do \
+              docker compose cp $file recipe_server:/app/data/; \
+            done
+
             # cleanup taxonomies caches to catch up with recent one in product opener
             # if they are older than 2 days
-            find server/data/cache -name "*.json" -type f -mtime +2 -delete
+            docker compose run --rm recipe_server find data/cache -name "*.json" -type f -mtime +2 -delete
 
       - name: Re-start services
         uses: appleboy/ssh-action@v1.2.5
