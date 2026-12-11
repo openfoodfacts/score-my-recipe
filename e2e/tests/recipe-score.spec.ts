@@ -229,6 +229,62 @@ test.describe('Recipe green-score integration', () => {
 		await expect(page).toHaveTitle(editedTitle);
 	});
 
+	test('an older ingredient search cannot replace the latest suggestions', async ({ page }) => {
+		const firstRequest = Promise.withResolvers<void>();
+		const releaseFirstSearch = Promise.withResolvers<void>();
+		const ingredients = {
+			ingredients: [
+				{ id: 'en:egg', label: 'oeuf' },
+				{ id: 'en:cream', label: 'creme' }
+			]
+		};
+		let searchCount = 0;
+		await page.route('**/*', (route) => {
+			const { hostname } = new URL(route.request().url());
+			return hostname === 'localhost' || hostname === '127.0.0.1'
+				? route.continue()
+				: route.abort();
+		});
+		await page.route('**/v1/ingredients?*', async (route) => {
+			if (++searchCount === 1) {
+				firstRequest.resolve();
+				await releaseFirstSearch.promise;
+			}
+			await route.fulfill({ json: ingredients });
+		});
+
+		await page.goto('/');
+		await page.waitForLoadState('networkidle');
+		await page.locator('.locale-selector select').selectOption('fr-FR');
+		await page.getByRole('link', { name: 'Notez une recette' }).click();
+		await page.locator('#recipe-text').fill(RECIPE_TEXT);
+		await page.getByRole('button', { name: 'Noter la recette' }).click();
+		await expect(page).toHaveURL(/\/score$/);
+
+		const ingredient = page.locator('[id^="ingredient-codified-"]').nth(2);
+		const tag = ingredient.locator('span[title="Double-click to edit"]');
+		await tag.dispatchEvent('dblclick');
+		const input = ingredient.locator('input:focus');
+		await input.fill('oeuf');
+		await firstRequest.promise;
+
+		await input.fill('creme');
+		const cream = ingredient.getByRole('button', { name: 'creme', exact: true });
+		await expect(cream).toBeVisible();
+		const lateResponse = page.waitForResponse((response) =>
+			response.url().includes('/v1/ingredients?')
+		);
+		releaseFirstSearch.resolve();
+		await (await lateResponse).finished();
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+
+		await expect(ingredient.getByRole('button', { name: 'oeuf', exact: true })).toHaveCount(0);
+		await expect(cream).toBeVisible();
+		await input.press('ArrowDown');
+		await input.press('Enter');
+		await expect(tag).toHaveText('creme');
+	});
+
 	test('a delayed blur cannot save the next edit of a codified ingredient', async ({ page }) => {
 		await page.route('**/*', (route) => {
 			const { hostname } = new URL(route.request().url());
