@@ -1,7 +1,9 @@
-name: '🏷️ PR Labeler'
+name: "🏷️ PR Labeler"
 
 on:
-  pull_request_target:
+  schedule:
+    - cron: '32 0,12 * * *'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -12,8 +14,25 @@ permissions:
   pull-requests: write
 
 jobs:
-  labeler:
-    name: 'Label Pull Request'
-    runs-on: ubuntu-latest
+  label:
+    name: Auto-Labelling Pull Request
+    runs-on: ubuntu-slim
     steps:
-      - uses: actions/labeler@v5
+      - name: Get open pull requests
+        id: open-prs
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const prs = await github.paginate(github.rest.pulls.list, {
+              ...context.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            return prs.map(pr => pr.number).join('\n');
+          result-encoding: string
+      - name: Label open pull requests
+        if: steps.open-prs.outputs.result != ''
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          pr-number: ${{ steps.open-prs.outputs.result }}
