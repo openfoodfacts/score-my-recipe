@@ -378,18 +378,31 @@
 			// Only commit when this request is still the current one: an aborted
 			// request or a superseded one must not overwrite newer state.
 			if (currentEnvRequestController === requestController && !requestController.signal.aborted) {
-				environmentalScore = result;
-				lastComputedEnvSignature = signature;
+				if (signature === ingredientsSignature) {
+					environmentalScore = result;
+					lastComputedEnvSignature = signature;
+				} else {
+					// The recipe changed while the request was in flight without a
+					// superseding request (e.g. a background refresh after save):
+					// discard the stale result and reschedule, so the panel is never
+					// left showing (or caching) a score for the wrong recipe.
+					void fetchEnvironmentalScore();
+				}
 			}
 			return result;
 		} catch (e) {
 			if (e instanceof DOMException && e.name === 'AbortError') return null;
 			// Same ownership check: don't let a stale failure clobber fresh state.
 			if (currentEnvRequestController === requestController && !requestController.signal.aborted) {
-				// Store the i18n key of a friendly message; the panel translates it
-				// (never show the raw "Error 422: ..." to the user).
-				envScoreError = environmentalScoreErrorKey(e);
-				environmentalScore = null;
+				if (signature === ingredientsSignature) {
+					// Store the i18n key of a friendly message; the panel translates it
+					// (never show the raw "Error 422: ..." to the user).
+					envScoreError = environmentalScoreErrorKey(e);
+					environmentalScore = null;
+				} else {
+					// as above, reschedule a fresh computation
+					void fetchEnvironmentalScore();
+				}
 			}
 			return null;
 		} finally {
