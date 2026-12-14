@@ -86,14 +86,10 @@ def _load_environmental_impact_mock():
     off_response = types.OFFEnvironmentalImpactResponse(**raw)
 
     async def mock_get_environmental_impact(ingredients, total_mass_g):
-        """Return the recorded response, ignoring the recipe actually sent."""
-        return off_response
-
-    async def mock_get_environmental_impact(ingredients, total_mass_g):
         """Return the recorded response and its raw JSON (debug path)."""
         return off_response, raw
 
-    return mock_get_environmental_impact, mock_get_environmental_impact
+    return mock_get_environmental_impact
 
 
 def main() -> None:
@@ -124,11 +120,9 @@ def main() -> None:
     # so the endpoint stays fully offline once a fixture exists. Both entry
     # points are patched: the e2e frontend runs on localhost, so the endpoint
     # goes through the ``_raw`` variant (debug path), not the plain one.
-    environmental_impact_mocks = _load_environmental_impact_mock()
-    if environmental_impact_mocks is not None:
-        mock_impact, mock_impact_raw = environmental_impact_mocks
-        patch("api.off.get_environmental_impact", new=mock_impact).start()
-        patch("api.off.get_environmental_impact", new=mock_impact_raw).start()
+    environmental_impact_mock = _load_environmental_impact_mock()
+    if environmental_impact_mock is not None:
+        patch("api.off.get_environmental_impact", new=environmental_impact_mock).start()
         # Both patches are kept active for the server's lifetime.
 
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
