@@ -343,7 +343,7 @@ async def test_compute_raises_on_skipped(monkeypatch):
     impact = types.OFFEnvironmentalImpact(ecobalyse_skipped=1, ecobalyse_skip_reason="too_little")
 
     async def fake_call(ingredients, total_mass_g):
-        return _off_response(impact, off_ingredients)
+        return _off_response(impact, off_ingredients), {}
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
     with patch_ingredients_taxonomy(_ingredients_taxonomy()):
@@ -362,7 +362,7 @@ async def test_compute_raises_parse_error_on_count_mismatch(monkeypatch):
     ]
 
     async def fake_call(ingredients, total_mass_g):
-        return _off_response(_impact(), off_ingredients)
+        return _off_response(_impact(), off_ingredients), {}
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
     with patch_ingredients_taxonomy(_ingredients_taxonomy()):
@@ -379,7 +379,7 @@ async def test_compute_raises_off_error_when_response_is_missing(monkeypatch):
     impact = types.OFFEnvironmentalImpact(ecs_per="100g")
 
     async def fake_call(ingredients, total_mass_g):
-        return _off_response(impact, off_ingredients)
+        return _off_response(impact, off_ingredients), {}
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
     with patch_ingredients_taxonomy(_ingredients_taxonomy()):
@@ -403,7 +403,7 @@ async def test_compute_passes_request_and_total_mass(monkeypatch):
                 ecobalyse_name="Direct",
             )
         ]
-        return _off_response(_impact(), off_ingredients)
+        return _off_response(_impact(), off_ingredients), {}
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
     request = _request()
@@ -432,14 +432,10 @@ async def test_compute_debug_fills_raw_response(monkeypatch):
     raw = {"product": {"environmental_impact": {}}}
     seen = {}
 
-    async def fake_call_raw(ingredients, total_mass_g):
+    async def fake_call(ingredients, total_mass_g):
         seen["mass"] = total_mass_g
         return off_response, raw
 
-    async def fake_call(*args, **kwargs):
-        raise AssertionError("the debug path must use get_environmental_impact")
-
-    monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call_raw)
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
     with patch_ingredients_taxonomy(_ingredients_taxonomy()):
         response = await fr_impact_score.compute_fr_impact_score(_request(debug=True))
