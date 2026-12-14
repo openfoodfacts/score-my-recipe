@@ -34,13 +34,16 @@ export function offStaticBaseUrl(): string {
  *
  * @param ecsPerProduct - Total ECS of the recipe (`ecsPerProduct`).
  * @param ecsPer100gOr100ml - ECS of the recipe per 100g or 100ml.
+ * @param ecsPer - The unit of the ECS per value, either `100g` or `100ml`.
  * @returns The absolute URL of the environmental cost SVG.
  */
 export function buildEnvironmentalCostLogoUrl(
 	ecsPerProduct: number,
-	ecsPer100gOr100ml: number
+	ecsPer100gOr100ml: number,
+	ecsPer: string
 ): string {
 	const product = Math.round(ecsPerProduct);
 	const per100 = Math.round(ecsPer100gOr100ml);
-	return `${offStaticBaseUrl()}/images/environmental-cost/v1/${product}-${per100}-g.svg`;
+	const ecsPerUnit = ecsPer === '100ml' ? 'ml' : 'g'; // default to g if unknown
+	return `${offStaticBaseUrl()}/images/environmental-cost/v1/${product}-${per100}-${ecsPerUnit}.svg`;
 }

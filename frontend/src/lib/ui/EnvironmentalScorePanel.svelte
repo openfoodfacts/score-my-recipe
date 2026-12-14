@@ -39,7 +39,9 @@
 
 	/** Logo URL for the current score, null until a score is available. */
 	let logoUrl = $derived(
-		score ? buildEnvironmentalCostLogoUrl(score.ecsPerProduct, score.ecsPer100gOr100ml) : null
+		score
+			? buildEnvironmentalCostLogoUrl(score.ecsPerProduct, score.ecsPer100gOr100ml, score.ecsPer)
+			: null
 	);
 </script>
 
