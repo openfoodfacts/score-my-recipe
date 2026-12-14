@@ -695,7 +695,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StrDetailError"
+                    }
+                  ],
+                  "title": "Response 422 Fr Impact Score Endpoint V1 Fr Impact Score Post"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Open Food Facts failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StrDetailError"
                 }
               }
             }
@@ -2560,6 +2578,21 @@
           }
         ]
       },
+      "StrDetailError": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "The error message, ready to display"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "StrDetailError",
+        "description": "Error body whose ``detail`` is a ready-to-display message.\n\nUsed by the endpoints raising ``HTTPException`` with a plain string detail\n(e.g. ``/v1/fr-impact-score``), as opposed to FastAPI's default validation\nerror body whose ``detail`` is a list of field errors."
+      },
       "SuggestScoredIngredientResponse": {
         "properties": {
           "ingredients": {
@@ -2825,6 +2858,55 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValidationErrorItem": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctx"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationErrorItem",
+        "description": "One field error, as returned by FastAPI in a validation ``detail`` list.\n\nFastAPI only defines that shape as a raw dict when generating the schema,\nso we model it to be able to document the validation error response."
       }
     }
   }

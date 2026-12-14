@@ -1070,6 +1070,37 @@ class GreenScoreRequest(RecipeScoreRequest):
     ] = score_types.AccountedWeights.ONLY_SCORABLE
 
 
+class ValidationErrorItem(CamelModel):
+    """One field error, as returned by FastAPI in a validation ``detail`` list.
+
+    FastAPI only defines that shape as a raw dict when generating the schema,
+    so we model it to be able to document the validation error response.
+    """
+
+    loc: list[str | int]
+    msg: str
+    type: str
+    input: Any = None
+    ctx: Optional[dict[str, Any]] = None
+
+
+class HTTPValidationError(CamelModel):
+    """Validation error body, whose ``detail`` is a list of field errors."""
+
+    detail: list[ValidationErrorItem] = []
+
+
+class StrDetailError(CamelModel):
+    """Error body whose ``detail`` is a ready-to-display message.
+
+    Used by the endpoints raising ``HTTPException`` with a plain string detail
+    (e.g. ``/v1/fr-impact-score``), as opposed to FastAPI's default validation
+    error body whose ``detail`` is a list of field errors.
+    """
+
+    detail: Annotated[str, Field(description="The error message, ready to display")]
+
+
 class FrImpactScoreRequest(RecipeScoreRequest):
     """Request body for the french environmental impact score endpoint.
 

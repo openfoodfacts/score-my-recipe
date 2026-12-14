@@ -223,3 +223,23 @@ def test_parse_count_mismatch_is_422(agribalyse_index):
         response = client.post("/v1/fr-impact-score", json=_payload())
     assert response.status_code == 422
     assert "expected 1 ingredients, got 2" in response.json()["detail"]
+
+
+def test_openapi_documents_error_responses():
+    """The generated contract declares both 422 shapes and the 502 response."""
+    schema = app.openapi()
+    responses = schema["paths"]["/v1/fr-impact-score"]["post"]["responses"]
+
+    validation_schema = responses["422"]["content"]["application/json"]["schema"]
+    assert [option["$ref"] for option in validation_schema["anyOf"]] == [
+        "#/components/schemas/HTTPValidationError",
+        "#/components/schemas/StrDetailError",
+    ]
+    assert (
+        responses["502"]["content"]["application/json"]["schema"]["$ref"]
+        == "#/components/schemas/StrDetailError"
+    )
+    # both error models are part of the components
+    components = schema["components"]["schemas"]
+    assert components["StrDetailError"]["properties"]["detail"]["type"] == "string"
+    assert components["HTTPValidationError"]["properties"]["detail"]["type"] == "array"

@@ -1434,6 +1434,21 @@ export interface components {
 			agribalyseCode: string;
 		};
 		/**
+		 * StrDetailError
+		 * @description Error body whose ``detail`` is a ready-to-display message.
+		 *
+		 *     Used by the endpoints raising ``HTTPException`` with a plain string detail
+		 *     (e.g. ``/v1/fr-impact-score``), as opposed to FastAPI's default validation
+		 *     error body whose ``detail`` is a list of field errors.
+		 */
+		StrDetailError: {
+			/**
+			 * Detail
+			 * @description The error message, ready to display
+			 */
+			detail: string;
+		};
+		/**
 		 * SuggestScoredIngredientResponse
 		 * @description Response model for the suggest-scored-ingredient endpoint.
 		 */
@@ -1580,6 +1595,27 @@ export interface components {
 			input?: unknown;
 			/** Context */
 			ctx?: Record<string, never>;
+		};
+		/**
+		 * ValidationErrorItem
+		 * @description One field error, as returned by FastAPI in a validation ``detail`` list.
+		 *
+		 *     FastAPI only defines that shape as a raw dict when generating the schema,
+		 *     so we model it to be able to document the validation error response.
+		 */
+		ValidationErrorItem: {
+			/** Loc */
+			loc: (string | number)[];
+			/** Msg */
+			msg: string;
+			/** Type */
+			type: string;
+			/** Input */
+			input?: unknown;
+			/** Ctx */
+			ctx?: {
+				[key: string]: unknown;
+			} | null;
 		};
 	};
 	responses: never;
@@ -2009,7 +2045,18 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content: {
-					'application/json': components['schemas']['HTTPValidationError'];
+					'application/json':
+						| components['schemas']['HTTPValidationError']
+						| components['schemas']['StrDetailError'];
+				};
+			};
+			/** @description Open Food Facts failure */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StrDetailError'];
 				};
 			};
 		};

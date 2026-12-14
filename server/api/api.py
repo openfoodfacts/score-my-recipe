@@ -276,7 +276,18 @@ async def green_score(request: types.GreenScoreRequest) -> types.GreenScoreRespo
     return await api_i18n.translate_green_score(response, request.lang)
 
 
-@app.post("/v1/fr-impact-score", tags=["compute", "beta"])
+@app.post(
+    "/v1/fr-impact-score",
+    tags=["compute", "beta"],
+    responses={
+        # we hade specific 422 and 502 responses
+        422: {
+            "model": types.HTTPValidationError | types.StrDetailError,
+            "description": "Validation Error",
+        },
+        502: {"model": types.StrDetailError, "description": "Open Food Facts failure"},
+    },
+)
 @types.async_validate_model
 async def fr_impact_score_endpoint(
     request: types.FrImpactScoreRequest,
