@@ -1080,7 +1080,7 @@ class FrImpactScoreRequest(RecipeScoreRequest):
     so the request shape stays the same for every country.
 
     Setting ``debug`` to true adds a ``debug`` field to the response,
-    containing the ingredient text sent to OFF and OFF's whole raw response.
+    containing OFF's whole raw response.
     """
 
     model_config = ConfigDict(
@@ -1114,7 +1114,7 @@ class FrImpactScoreRequest(RecipeScoreRequest):
         Field(
             default=False,
             description="When true, the response includes a ``debug`` field "
-            "with the ingredient text sent to OFF and OFF's whole raw response. "
+            "with OFF's whole raw response. "
             "Meant for troubleshooting only.",
         ),
     ] = False
@@ -1368,8 +1368,9 @@ class ConvertQuantityResponse(CamelModel):
 
 # --- French environmental impact score ----------------------------------------
 #
-# The score is computed by Open Food Facts (ecobalyse) from an ingredient text
-# we build from the recipe. The models below are split in two families:
+# The score is computed by Open Food Facts (ecobalyse) from the recipe
+# ingredients we send to its ``product_services`` endpoint. The models below are
+# split in two families:
 #
 # * ``OFF*`` models mirror the raw OFF JSON (snake_case, tolerant/optional), so
 #   we can detect skipped/failed computations before mapping.
@@ -1434,11 +1435,24 @@ class OFFEnvironmentalImpact(BaseModel):
 
 
 class OFFEnvironmentalImpactIngredient(BaseModel):
-    """OFF raw parsed ingredient, restricted to the ecobalyse related fields."""
+    """OFF raw ingredient of the ``product_services`` response.
+
+    Unknown keys are ignored, so this stays valid whichever ``services`` are
+    requested. We only consume the ecobalyse match; the other fields
+    (percents, quantity, ciqual codes) are declared for documentation and
+    forward compatibility.
+    """
 
     id: str
     text: Optional[str] = None
     is_in_taxonomy: Optional[int] = None
+    percent: Optional[float] = None
+    percent_estimate: Optional[float] = None
+    percent_min: Optional[float] = None
+    percent_max: Optional[float] = None
+    quantity_g: Optional[float] = None
+    ciqual_food_code: Optional[str] = None
+    ciqual_proxy_food_code: Optional[str] = None
     ecobalyse_id: Optional[str] = None
     ecobalyse_name: Optional[str] = None
     ecobalyse_proxy_id: Optional[str] = None
@@ -1461,10 +1475,16 @@ class OFFEnvironmentalImpactProduct(BaseModel):
 
 
 class OFFEnvironmentalImpactResponse(BaseModel):
-    """OFF raw response of the ``PATCH /api/v3/product/test`` call."""
+    """OFF raw response of the ``POST /api/v3/product_services`` call."""
 
     errors: list = []
     product: OFFEnvironmentalImpactProduct
+    # Also returned by the endpoint; kept for forward compatibility (e.g. to
+    # surface the ``en:ecobalyse-*`` status later).
+    status: Optional[str] = None
+    services: list[str] = []
+    fields: list[str] = []
+    warnings: list = []
 
 
 class FrImpactEcobalyse(CamelModel):
@@ -1497,7 +1517,13 @@ class FrImpactIngredient(CamelModel):
     """One parsed ingredient of the recipe, as seen by OFF."""
 
     id: Annotated[str, Field(description="The request line id of the ingredient")]
-    name: Annotated[str, Field(description="The ingredient text as OFF parsed it")]
+    name: Annotated[
+        str,
+        Field(
+            description="The ingredient name: its taxonomy label in the request language, "
+            "or the recipe's free-text name when it has no match"
+        ),
+    ]
     taxonomy_id: Annotated[
         Optional[str],
         Field(description="OFF taxonomy id of the ingredient, null when not in taxonomy"),
@@ -1538,10 +1564,6 @@ class FrImpactStages(CamelModel):
 class FrImpactScoreDebug(CamelModel):
     """Debug details of an FR impact score computation (only when requested)."""
 
-    off_text: Annotated[
-        str,
-        Field(description="The ingredient text constructed and sent to OFF"),
-    ]
     off_response: Annotated[
         dict,
         Field(description="The whole raw JSON response returned by OFF"),

@@ -1,8 +1,8 @@
 """Tests for the french environmental impact score business logic.
 
-These tests exercise the text building, the OFF response mapping and the
-request-level rules (country, skip, parse count) without any network call: the
-OFF call is replaced by an inline response built with the same models the
+These tests exercise the OFF request building, the OFF response mapping and the
+request-level rules (country, skip, ingredient count) without any network call:
+the OFF call is replaced by an inline response built with the same models the
 production code consumes.
 """
 
@@ -10,14 +10,13 @@ import pytest
 
 import api.exceptions as exceptions
 import api.fr_impact_score as fr_impact_score
+import api.off as off
 import api.types as types
 from tests.helpers import (
     build_ingredient_obj,
     create_taxonomy,
     create_taxonomy_node,
     patch_ingredients_taxonomy,
-    patch_labels_taxonomy,
-    patch_origins_taxonomy,
 )
 
 
@@ -31,47 +30,11 @@ def _ingredients_taxonomy():
     )
 
 
-def _origins_taxonomy():
-    return create_taxonomy(
-        {"en:france": create_taxonomy_node("en:france", names={"en": "France", "fr": "France"})}
-    )
+# --- product_services request building ----------------------------------------
 
 
-def _labels_taxonomy():
-    return create_taxonomy(
-        {
-            "en:organic": create_taxonomy_node("en:organic", names={"en": "Organic", "fr": "Bio"}),
-            "en:vegan": create_taxonomy_node("en:vegan", names={"en": "Vegan", "fr": "Végan"}),
-        }
-    )
-
-
-# --- text language ------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    "lang,expected",
-    [
-        (None, "en"),
-        ("en", "en"),
-        ("en-US", "en"),
-        ("fr", "fr"),
-        ("fr-FR", "fr"),
-        ("fr_FR", "fr"),
-        ("es", "en"),
-    ],
-)
-def test_text_language(lang, expected):
-    """Only french uses french, every other language uses english."""
-    assert fr_impact_score.text_language(lang) == expected
-
-
-# --- ingredient text building -------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_build_ingredient_line_english_full():
-    """Every part (name, origin, weight, labels) is present, in english."""
+def test_product_service_ingredient_matched_with_labels_and_origin():
+    """A matched ingredient sends its taxonomy id, weight, labels and origin."""
     ingredient = build_ingredient_obj(
         "i1",
         "my apple",
@@ -80,104 +43,135 @@ async def test_build_ingredient_line_english_full():
         origin="en:france",
         labels=["en:organic", "en:vegan"],
     )
-    with (
-        patch_ingredients_taxonomy(_ingredients_taxonomy()),
-        patch_origins_taxonomy(_origins_taxonomy()),
-        patch_labels_taxonomy(_labels_taxonomy()),
-    ):
-        line = await fr_impact_score.build_ingredient_line(ingredient, "en")
-    # Exact string equality, not a substring match.
-    assert line == "Apple (origin: France) 150.0 g Organic Vegan"
+    entry = off.product_service_ingredient(ingredient)
+    assert entry == {
+        "id": "en:apple",
+        "quantity_g": 150.0,
+        "labels": "en:organic,en:vegan",
+        "origins": "en:france",
+    }
 
 
-@pytest.mark.asyncio
-async def test_build_ingredient_line_french_uses_origine_and_french_names():
-    """French re-resolves names and uses "origine"."""
-    ingredient = build_ingredient_obj(
-        "i1",
-        "ma pomme",
-        taxonomy_id="en:apple",
-        weight=150.0,
-        origin="en:france",
-        labels=["en:organic"],
-    )
-    with (
-        patch_ingredients_taxonomy(_ingredients_taxonomy()),
-        patch_origins_taxonomy(_origins_taxonomy()),
-        patch_labels_taxonomy(_labels_taxonomy()),
-    ):
-        line = await fr_impact_score.build_ingredient_line(ingredient, "fr")
-    assert line == "Pomme (origine: France) 150.0 g Bio"
+def test_product_service_ingredient_unmatched_uses_free_text_name():
+    """An unmatched ingredient sends its free-text name (no labels/origin)."""
+    ingredient = build_ingredient_obj("i1", "mystery", taxonomy_id=None, weight=42.0)
+    assert off.product_service_ingredient(ingredient) == {"id": "mystery", "quantity_g": 42.0}
 
 
-@pytest.mark.asyncio
-async def test_build_ingredient_line_no_origin_no_labels():
-    """Origin and labels parts are omitted when absent."""
+def test_product_service_ingredient_drops_free_text_labels_and_origin():
+    """Free-text (non-taxonomized) labels and origins are dropped."""
     ingredient = build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.0)
-    with patch_ingredients_taxonomy(_ingredients_taxonomy()):
-        line = await fr_impact_score.build_ingredient_line(ingredient, "en")
-    assert line == "Apple 100.0 g"
-
-
-@pytest.mark.asyncio
-async def test_build_ingredient_line_free_text_uses_name():
-    """An ingredient without a taxonomy match uses its free-text name as-is."""
-    ingredient = build_ingredient_obj("i1", "pommes de grand-mère", taxonomy_id=None, weight=50.0)
-    line = await fr_impact_score.build_ingredient_line(ingredient, "en")
-    assert line == "pommes de grand-mère 50.0 g"
-
-
-@pytest.mark.asyncio
-async def test_build_ingredient_line_free_text_origin_and_label_use_input_labels():
-    """Free-text origin/label (no id) fall back to their own labels."""
-    ingredient = build_ingredient_obj(
-        "i1",
-        "apple",
-        taxonomy_id="en:apple",
-        weight=100.0,
-    )
-    ingredient.origin = types.TaxonomyItem(id=None, label="Bretagne", is_in_taxonomy=False)
     ingredient.labels = [types.TaxonomyItem(id=None, label="maison", is_in_taxonomy=False)]
-    with patch_ingredients_taxonomy(_ingredients_taxonomy()):
-        line = await fr_impact_score.build_ingredient_line(ingredient, "en")
-    assert line == "Apple (origin: Bretagne) 100.0 g maison"
+    ingredient.origin = types.TaxonomyItem(id=None, label="Bretagne", is_in_taxonomy=False)
+    assert off.product_service_ingredient(ingredient) == {"id": "en:apple", "quantity_g": 100.0}
+
+
+def test_build_environmental_impact_body():
+    """The body requests the three services and the three fields, in english."""
+    recipe = [
+        build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.0),
+        build_ingredient_obj("i2", "egg", taxonomy_id="en:egg", weight=50.0),
+    ]
+    body = off.build_environmental_impact_body(recipe, 150.0)
+    assert body["lc"] == "en"
+    assert body["services"] == [
+        "extend_ingredients",
+        "estimate_ingredients_percent",
+        "estimate_environmental_impact",
+    ]
+    assert body["fields"] == ["ingredients", "environmental_impact", "misc_tags"]
+    product = body["product"]
+    assert product["lc"] == "en"
+    assert product["product_quantity"] == 150.0
+    assert product["product_quantity_unit"] == "g"
+    assert [ing["id"] for ing in product["ingredients"]] == ["en:apple", "en:egg"]
+
+
+def test_total_mass_sums_weights():
+    """The total mass is the sum of the ingredient grams (numeric, for OFF)."""
+    recipe = [
+        build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.0),
+        build_ingredient_obj("i2", "egg", taxonomy_id="en:egg", weight=50.5),
+    ]
+    assert fr_impact_score.total_mass_g(recipe) == 150.5
 
 
 @pytest.mark.asyncio
-async def test_build_ingredients_text_joins_lines_with_single_newline():
-    """Lines are separated by a single newline, with no trailing space."""
-    recipe = [
-        build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.0),
-        build_ingredient_obj("i2", "egg", taxonomy_id="en:egg", weight=50.0),
-    ]
+async def test_get_environmental_impact_decodes_the_response_json(monkeypatch):
+    """The SDK returns a raw ``Response``; we decode its JSON body."""
+    payload = {
+        "product": {
+            "environmental_impact": {
+                "ecs_per": "100g",
+                "ecs_per_100g_or_100ml": 1.0,
+                "ecs_per_product": 2.0,
+                "ecobalyse_response": {"score": {"ecs": 2.0}},
+            },
+            "ingredients": [{"id": "en:egg", "is_in_taxonomy": 1}],
+            "misc_tags": [],
+        }
+    }
+    seen = {}
+
+    class FakeResponse:
+        def json(self):
+            return payload
+
+    def fake_send(url, body, api_config):
+        seen["url"] = url
+        seen["body"] = body
+        return FakeResponse()
+
+    monkeypatch.setattr(off.off_api_module, "send_json_post_request", fake_send)
+    recipe = [build_ingredient_obj("i1", "egg", taxonomy_id="en:egg", weight=100.0)]
+    result, raw = await off.get_environmental_impact(recipe, 100.0)
+    assert seen["url"].endswith("/api/v3/product_services")
+    assert seen["body"]["product"]["product_quantity"] == 100.0
+    assert raw == payload
+    impact = result.product.environmental_impact
+    assert impact is not None
+    assert impact.ecs_per_product == 2.0
+
+
+@pytest.mark.asyncio
+async def test_get_environmental_impact_wraps_http_errors(monkeypatch):
+    """An HTTP error from the SDK becomes a ``FrImpactOFFError``."""
+
+    def fake_send(url, body, api_config):
+        raise RuntimeError("401 Unauthorized")
+
+    monkeypatch.setattr(off.off_api_module, "send_json_post_request", fake_send)
+    recipe = [build_ingredient_obj("i1", "egg", taxonomy_id="en:egg", weight=100.0)]
+    with pytest.raises(exceptions.FrImpactOFFError):
+        await off.get_environmental_impact(recipe, 100.0)
+
+
+# --- ingredient name ----------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_ingredient_name_uses_localized_taxonomy_label():
+    """A matched ingredient name is the taxonomy label in the request language."""
+    ingredient = build_ingredient_obj("i1", "my apple", taxonomy_id="en:apple")
     with patch_ingredients_taxonomy(_ingredients_taxonomy()):
-        text = await fr_impact_score.build_ingredients_text(recipe, "en")
-    assert text == "Apple 100.0 g\nEgg 50.0 g"
+        assert await fr_impact_score.ingredient_name("fr", ingredient) == "Pomme"
 
 
-def test_build_quantity_sums_weights_in_grams():
-    """The quantity is the sum of ingredient grams, as ``"<n> g"`` (no trailing zeros)."""
-    recipe = [
-        build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.0),
-        build_ingredient_obj("i2", "egg", taxonomy_id="en:egg", weight=50.0),
-    ]
-    assert fr_impact_score.build_quantity(recipe) == "150 g"
-
-
-def test_build_quantity_keeps_fractional_grams():
-    """Fractional weights are summed and kept without trailing zeros."""
-    recipe = [
-        build_ingredient_obj("i1", "apple", taxonomy_id="en:apple", weight=100.5),
-        build_ingredient_obj("i2", "egg", taxonomy_id="en:egg", weight=0.25),
-    ]
-    assert fr_impact_score.build_quantity(recipe) == "100.75 g"
+@pytest.mark.asyncio
+async def test_ingredient_name_falls_back_to_free_text_name():
+    """Without a match (or an unknown id), the free-text name is used."""
+    unmatched = build_ingredient_obj("i1", "mystery", taxonomy_id=None)
+    unknown = build_ingredient_obj("i2", "weird", taxonomy_id="en:not-known")
+    with patch_ingredients_taxonomy(_ingredients_taxonomy()):
+        assert await fr_impact_score.ingredient_name("en", unmatched) == "mystery"
+        assert await fr_impact_score.ingredient_name("en", unknown) == "weird"
 
 
 # --- ecobalyse match ----------------------------------------------------------
 
 
 def _off_ingredient(**kwargs) -> types.OFFEnvironmentalImpactIngredient:
-    return types.OFFEnvironmentalImpactIngredient(id="en:egg", text="egg", **kwargs)
+    return types.OFFEnvironmentalImpactIngredient(id="en:egg", **kwargs)
 
 
 def test_ecobalyse_match_direct():
@@ -247,7 +241,8 @@ def _impact(*, skipped=None, reason=None, composition=None):
     )
 
 
-def test_build_response_maps_scores_stages_composition_and_ingredients():
+@pytest.mark.asyncio
+async def test_build_response_maps_scores_stages_composition_and_ingredients():
     """The response maps scores, stages, composition and aligns ingredients by index."""
     recipe = [
         build_ingredient_obj("i1", "egg", taxonomy_id="en:egg", weight=120.0),
@@ -256,15 +251,15 @@ def test_build_response_maps_scores_stages_composition_and_ingredients():
     off_ingredients = [
         types.OFFEnvironmentalImpactIngredient(
             id="en:egg",
-            text="egg",
             is_in_taxonomy=1,
             ecobalyse_id="direct-id",
             ecobalyse_name="Direct",
         ),
         # not in taxonomy, no ecobalyse match
-        types.OFFEnvironmentalImpactIngredient(id="en:unknown", text="mystery", is_in_taxonomy=0),
+        types.OFFEnvironmentalImpactIngredient(id="en:unknown", is_in_taxonomy=0),
     ]
-    response = fr_impact_score.build_response(recipe, off_ingredients, _impact())
+    with patch_ingredients_taxonomy(_ingredients_taxonomy()):
+        response = await fr_impact_score.build_response(recipe, off_ingredients, _impact(), "en")
 
     assert response.ecs_per_product == 2464.03
     assert response.ecs_per_100g_or_100ml == 102.67
@@ -275,8 +270,10 @@ def test_build_response_maps_scores_stages_composition_and_ingredients():
     # composition keeps only entries with a score
     assert [item.name for item in response.composition] == ["egg"]
     assert response.composition[0].score.ecs == 2062.9
-    # ingredients reuse the request line ids
+    # ingredients reuse the request line ids and the localized taxonomy label
     assert [ing.id for ing in response.ingredients] == ["i1", "i2"]
+    assert response.ingredients[0].name == "Egg"
+    assert response.ingredients[1].name == "mystery"
     assert response.ingredients[0].taxonomy_id == "en:egg"
     assert response.ingredients[1].taxonomy_id is None
     assert response.ingredients[1].ecobalyse is None
@@ -284,15 +281,17 @@ def test_build_response_maps_scores_stages_composition_and_ingredients():
     assert response.missing_ingredient_ids == ["i2"]
 
 
-def test_build_response_camel_cases_the_wire_keys():
+@pytest.mark.asyncio
+async def test_build_response_camel_cases_the_wire_keys():
     """The serialized response uses camelCase keys (frontend contract)."""
     recipe = [build_ingredient_obj("i1", "egg", taxonomy_id="en:egg", weight=120.0)]
     off_ingredients = [
         types.OFFEnvironmentalImpactIngredient(
-            id="en:egg", text="egg", is_in_taxonomy=1, ecobalyse_id="direct-id", ecobalyse_name="D"
+            id="en:egg", is_in_taxonomy=1, ecobalyse_id="direct-id", ecobalyse_name="D"
         )
     ]
-    response = fr_impact_score.build_response(recipe, off_ingredients, _impact())
+    with patch_ingredients_taxonomy(_ingredients_taxonomy()):
+        response = await fr_impact_score.build_response(recipe, off_ingredients, _impact(), "en")
     data = response.model_dump(by_alias=True)
     assert data["ecsPerProduct"] == 2464.03
     assert data["ecsPer100gOr100ml"] == 102.67
@@ -323,10 +322,6 @@ def _off_response(impact, ingredients) -> types.OFFEnvironmentalImpactResponse:
     )
 
 
-async def _noop(*args, **kwargs):
-    raise AssertionError("OFF should not be called")
-
-
 @pytest.mark.asyncio
 async def test_compute_rejects_unsupported_country():
     """Only France is supported; another country is a client error."""
@@ -344,12 +339,10 @@ async def test_compute_rejects_missing_country():
 @pytest.mark.asyncio
 async def test_compute_raises_on_skipped(monkeypatch):
     """A skipped computation raises with OFF's reason."""
-    off_ingredients = [
-        types.OFFEnvironmentalImpactIngredient(id="en:egg", text="egg", is_in_taxonomy=1)
-    ]
+    off_ingredients = [types.OFFEnvironmentalImpactIngredient(id="en:egg", is_in_taxonomy=1)]
     impact = types.OFFEnvironmentalImpact(ecobalyse_skipped=1, ecobalyse_skip_reason="too_little")
 
-    async def fake_call(text, lang, country, quantity):
+    async def fake_call(ingredients, total_mass_g):
         return _off_response(impact, off_ingredients)
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
@@ -362,13 +355,13 @@ async def test_compute_raises_on_skipped(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_compute_raises_parse_error_on_count_mismatch(monkeypatch):
-    """A different number of parsed ingredients is a parsing issue."""
+    """A different number of returned ingredients is a parsing issue."""
     off_ingredients = [
-        types.OFFEnvironmentalImpactIngredient(id="en:egg", text="egg", is_in_taxonomy=1),
-        types.OFFEnvironmentalImpactIngredient(id="en:apple", text="apple", is_in_taxonomy=1),
+        types.OFFEnvironmentalImpactIngredient(id="en:egg", is_in_taxonomy=1),
+        types.OFFEnvironmentalImpactIngredient(id="en:apple", is_in_taxonomy=1),
     ]
 
-    async def fake_call(text, lang, country, quantity):
+    async def fake_call(ingredients, total_mass_g):
         return _off_response(_impact(), off_ingredients)
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
@@ -382,12 +375,10 @@ async def test_compute_raises_parse_error_on_count_mismatch(monkeypatch):
 @pytest.mark.asyncio
 async def test_compute_raises_off_error_when_response_is_missing(monkeypatch):
     """A response without ecobalyse_response is an upstream failure."""
-    off_ingredients = [
-        types.OFFEnvironmentalImpactIngredient(id="en:egg", text="egg", is_in_taxonomy=1)
-    ]
+    off_ingredients = [types.OFFEnvironmentalImpactIngredient(id="en:egg", is_in_taxonomy=1)]
     impact = types.OFFEnvironmentalImpact(ecs_per="100g")
 
-    async def fake_call(text, lang, country, quantity):
+    async def fake_call(ingredients, total_mass_g):
         return _off_response(impact, off_ingredients)
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
@@ -397,19 +388,16 @@ async def test_compute_raises_off_error_when_response_is_missing(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_compute_happy_path(monkeypatch):
-    """A valid response is mapped, and the text is built in the request language."""
+async def test_compute_passes_request_and_total_mass(monkeypatch):
+    """The request ingredients and their summed mass are handed to OFF, mapped back."""
     seen = {}
 
-    async def fake_call(text, lang, country, quantity):
-        seen["text"] = text
-        seen["lang"] = lang
-        seen["country"] = country
-        seen["quantity"] = quantity
+    async def fake_call(ingredients, total_mass_g):
+        seen["ingredients"] = ingredients
+        seen["mass"] = total_mass_g
         off_ingredients = [
             types.OFFEnvironmentalImpactIngredient(
                 id="en:egg",
-                text="egg",
                 is_in_taxonomy=1,
                 ecobalyse_id="direct-id",
                 ecobalyse_name="Direct",
@@ -418,12 +406,11 @@ async def test_compute_happy_path(monkeypatch):
         return _off_response(_impact(), off_ingredients)
 
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
+    request = _request()
     with patch_ingredients_taxonomy(_ingredients_taxonomy()):
-        response = await fr_impact_score.compute_fr_impact_score(_request())
-    assert seen["text"] == "Egg 120.0 g"
-    assert seen["lang"] == "en"
-    assert seen["country"] == "FR"
-    assert seen["quantity"] == "120 g"
+        response = await fr_impact_score.compute_fr_impact_score(request)
+    assert seen["ingredients"] == request.ingredients
+    assert seen["mass"] == 120.0
     assert response.ecs_per_product == 2464.03
     assert response.ingredients[0].id == "i1"
     # No debug asked: debug stays empty and the raw-OFF call is not used.
@@ -431,12 +418,11 @@ async def test_compute_happy_path(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_compute_debug_fills_off_text_and_raw_response(monkeypatch):
-    """With ``debug``, the response carries the OFF text and OFF's raw JSON."""
+async def test_compute_debug_fills_raw_response(monkeypatch):
+    """With ``debug``, the response carries OFF's raw JSON."""
     off_ingredients = [
         types.OFFEnvironmentalImpactIngredient(
             id="en:egg",
-            text="egg",
             is_in_taxonomy=1,
             ecobalyse_id="direct-id",
             ecobalyse_name="Direct",
@@ -446,17 +432,17 @@ async def test_compute_debug_fills_off_text_and_raw_response(monkeypatch):
     raw = {"product": {"environmental_impact": {}}}
     seen = {}
 
-    async def fake_call_raw(text, lang, country, quantity):
-        seen["text"] = text
+    async def fake_call_raw(ingredients, total_mass_g):
+        seen["mass"] = total_mass_g
         return off_response, raw
 
     async def fake_call(*args, **kwargs):
-        raise AssertionError("the debug path must use get_environmental_impact_raw")
+        raise AssertionError("the debug path must use get_environmental_impact")
 
-    monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact_raw", fake_call_raw)
+    monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call_raw)
     monkeypatch.setattr(fr_impact_score.off, "get_environmental_impact", fake_call)
     with patch_ingredients_taxonomy(_ingredients_taxonomy()):
         response = await fr_impact_score.compute_fr_impact_score(_request(debug=True))
     assert response.debug is not None
-    assert response.debug.off_text == seen["text"] == "Egg 120.0 g"
+    assert seen["mass"] == 120.0
     assert response.debug.off_response == raw

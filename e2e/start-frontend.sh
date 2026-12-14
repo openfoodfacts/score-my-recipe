@@ -21,5 +21,11 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 [ -e ./local-nvm.sh ] && . ./local-nvm.sh
 nvm use
 
-export PUBLIC_RECIPE_API_URL=http://localhost:8800
-exec pnpm dev --port 5174 --strictPort
+# Use a dedicated SvelteKit/vite mode with its own env file so the e2e run is
+# fully deterministic: a developer's local `frontend/.env` (e.g. pointing at the
+# real backend on :8000) must not leak into the test. `.env.e2e` is gitignored.
+cat > .env.e2e <<'EOF'
+PUBLIC_RECIPE_API_URL=http://localhost:8800
+PUBLIC_OFF_BASE_URL=https://world.openfoodfacts.net
+EOF
+exec pnpm dev --mode e2e --port 5174 --strictPort

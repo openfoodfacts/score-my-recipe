@@ -1,15 +1,19 @@
 #!/usr/bin/env python
 """Capture (or re-capture) the OpenFoodFacts environmental impact response.
 
-This records the raw response of the OFF v3 ``PATCH /api/v3/product/test`` call
-used by the french environmental impact score, so the integration-test backend
-(``server/tests/integration_server.py``) can stub
+This records the raw response of the OFF v3 ``POST /api/v3/product_services``
+call used by the french environmental impact score, so the integration-test
+backend (``server/tests/integration_server.py``) can stub
 ``api.off.get_environmental_impact`` without hitting the network.
 
-Run this script (network required) after editing ``RECIPE_TEXT`` below, or when
-the OFF ecobalyse computation changes. The text is built here the same way the
-business logic builds it (``api.fr_impact_score.build_ingredients_text``), from
-an inline recipe, so the fixture stays consistent with the real pipeline.
+Run this script (network required, and valid credentials, see below) after
+editing ``RECIPE`` below, or when the OFF ecobalyse computation changes. The
+request is built by the production code (``api.off.get_environmental_impact``)
+from an inline recipe, so the fixture stays consistent with the real pipeline.
+
+Credentials: the ``product_services`` endpoint rejects anonymous calls. Set
+``SCORE_MY_RECIPE_OFF_USER`` / ``SCORE_MY_RECIPE_OFF_PASSWORD`` in the
+environment (or in ``server/.env``) first.
 
 Usage (from the ``server`` folder)::
 
@@ -20,19 +24,19 @@ import asyncio
 import json
 from pathlib import Path
 
-import api.fr_impact_score as fr_impact_score
 import api.off as off
 import api.types as types
+from api.settings import get_settings
 
 # The recipe to record, expressed with the same models the endpoint receives.
 # Keep it in sync with the e2e scenario that will exercise the endpoint: the
-# endpoint rejects the computation when OFF parsed a different number of
+# endpoint rejects the computation when OFF returns a different number of
 # ingredients than the request had, so this must have as many ingredients as
 # the e2e recipe reaches it with (the recorded ``parse_text`` fixture: 4
 # ingredients). The ingredients are chosen to have a high ecobalyse coverage
 # (>=90%), otherwise OFF skips the computation
 # (``insufficient_ingredients_coverage``). The values are used regardless of
-# the wording (the integration mock ignores the request text).
+# the wording (the integration mock ignores the request).
 RECIPE = [
     types.RecipeIngredientInput(
         id="i1",
@@ -74,28 +78,29 @@ RECIPE = [
     ),
 ]
 
-# The country and language the impact is computed for. Only France is supported
-# by the FR impact score, so we capture it for France.
-COUNTRY = "FR"
-LANG = "en"
-
 # Output path: next to this script.
 OUTPUT_PATH = Path(__file__).parent / "fr_impact_score.json"
 
 
 async def main() -> None:
-    """Build the ingredient text and quantity, call OFF, and write the response."""
-    text = await fr_impact_score.build_ingredients_text(RECIPE, LANG)
-    quantity = fr_impact_score.build_quantity(RECIPE)
-    print(f"Ingredient text sent to OFF:\n{text}\n(quantity: {quantity})\n")
+    """Call OFF ``product_services`` for the recipe, and write the raw response."""
+    settings = get_settings()
+    if not (settings.off_user and settings.off_password):
+        raise SystemExit(
+            "Credentials are required by the product_services endpoint: set "
+            "SCORE_MY_RECIPE_OFF_USER / SCORE_MY_RECIPE_OFF_PASSWORD "
+            "(environment or server/.env)."
+        )
+    total_mass_g = sum(ingredient.weight for ingredient in RECIPE)
+    print(f"Total mass sent to OFF: {total_mass_g} g\n")
     # Reuse the production function so the captured request is exactly the one
     # the endpoint sends (including the product quantity); only the response
     # writing is specific here.
-    response = await off.get_environmental_impact(text, LANG, COUNTRY, quantity)
+    response, raw = await off.get_environmental_impact(RECIPE, total_mass_g)
     if response.errors:
         raise RuntimeError(f"OFF returned errors: {response.errors}")
     OUTPUT_PATH.write_text(
-        json.dumps(response.model_dump(), indent=2, ensure_ascii=False) + "\n",
+        json.dumps(raw, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     print(f"Captured environmental impact -> {OUTPUT_PATH}")

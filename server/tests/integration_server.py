@@ -65,12 +65,18 @@ def _load_fixture(name: str) -> list[types.OFFIngredient]:
 
 
 def _load_environmental_impact_mock():
-    """Build a mock for ``api.off.get_environmental_impact`` from a fixture.
+    """Build mocks for the OFF environmental impact calls from a fixture.
 
     Returns ``None`` when the fixture (``data/fr_impact_score.json``) is absent,
     so the e2e suite keeps working without a recorded environmental impact: the
     FR impact endpoint is not exercised until a fixture is captured with
     ``tests/data/capture_fr_impact_score.py``.
+
+    Both entry points must be mocked: the frontend runs on localhost and sends
+    ``debug: true``, so the endpoint goes through
+    :func:`api.off.get_environmental_impact` (which returns the response and
+    the raw JSON), not through the thin :func:`api.off.get_environmental_impact`
+    wrapper.
     """
     fixture_path = TESTS_DIR / "data" / "fr_impact_score.json"
     if not fixture_path.exists():
@@ -79,12 +85,15 @@ def _load_environmental_impact_mock():
     # Reuse the production parsing so the mapping code is exercised for real.
     off_response = types.OFFEnvironmentalImpactResponse(**raw)
 
-    async def mock_get_environmental_impact(
-        text: str, lang: str, country: str, quantity: str
-    ) -> types.OFFEnvironmentalImpactResponse:
+    async def mock_get_environmental_impact(ingredients, total_mass_g):
+        """Return the recorded response, ignoring the recipe actually sent."""
         return off_response
 
-    return mock_get_environmental_impact
+    async def mock_get_environmental_impact(ingredients, total_mass_g):
+        """Return the recorded response and its raw JSON (debug path)."""
+        return off_response, raw
+
+    return mock_get_environmental_impact, mock_get_environmental_impact
 
 
 def main() -> None:
@@ -111,12 +120,16 @@ def main() -> None:
     patcher = patch("api.recipes.off.parse_text", new=mock_parse)
     patcher.start()  # kept active for the server's lifetime
 
-    # Patch the FR environmental impact call only when a fixture was captured,
-    # so the endpoint stays fully offline once a fixture exists.
-    environmental_impact_mock = _load_environmental_impact_mock()
-    if environmental_impact_mock is not None:
-        impact_patcher = patch("api.off.get_environmental_impact", new=environmental_impact_mock)
-        impact_patcher.start()  # kept active for the server's lifetime
+    # Patch the FR environmental impact calls only when a fixture was captured,
+    # so the endpoint stays fully offline once a fixture exists. Both entry
+    # points are patched: the e2e frontend runs on localhost, so the endpoint
+    # goes through the ``_raw`` variant (debug path), not the plain one.
+    environmental_impact_mocks = _load_environmental_impact_mock()
+    if environmental_impact_mocks is not None:
+        mock_impact, mock_impact_raw = environmental_impact_mocks
+        patch("api.off.get_environmental_impact", new=mock_impact).start()
+        patch("api.off.get_environmental_impact", new=mock_impact_raw).start()
+        # Both patches are kept active for the server's lifetime.
 
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
 

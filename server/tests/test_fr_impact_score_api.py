@@ -8,9 +8,22 @@ from fastapi.testclient import TestClient
 import api.exceptions as exceptions
 import api.types as types
 from api.api import app
-from tests.helpers import build_ingredient_dict, patch_language_check
+from tests.helpers import (
+    build_ingredient_dict,
+    create_taxonomy,
+    create_taxonomy_node,
+    patch_ingredients_taxonomy,
+    patch_language_check,
+)
 
 client = TestClient(app)
+
+
+def _ingredients_taxonomy():
+    """A minimal ingredients taxonomy so the response name lookup stays offline."""
+    return create_taxonomy(
+        {"en:egg": create_taxonomy_node("en:egg", names={"en": "Egg", "fr": "Œuf"})}
+    )
 
 
 @pytest.fixture(autouse=True)
@@ -51,7 +64,6 @@ def _off_response() -> types.OFFEnvironmentalImpactResponse:
             ingredients=[
                 types.OFFEnvironmentalImpactIngredient(
                     id="en:egg",
-                    text="egg",
                     is_in_taxonomy=1,
                     ecobalyse_id="direct-id",
                     ecobalyse_name="Direct",
@@ -74,6 +86,7 @@ def test_happy_path_camel_case_and_response(agribalyse_index):
     """The endpoint returns the mapped score from a camelCase payload."""
     with (
         patch("api.off.get_environmental_impact", new_callable=AsyncMock) as mock_off,
+        patch_ingredients_taxonomy(_ingredients_taxonomy()),
         patch_language_check(),
     ):
         mock_off.return_value = _off_response()
@@ -96,6 +109,7 @@ def test_debug_field_absent_by_default(agribalyse_index):
     """Without ``debug``, the response ``debug`` field is null."""
     with (
         patch("api.off.get_environmental_impact", new_callable=AsyncMock) as mock_off,
+        patch_ingredients_taxonomy(_ingredients_taxonomy()),
         patch_language_check(),
     ):
         mock_off.return_value = _off_response()
@@ -106,12 +120,13 @@ def test_debug_field_absent_by_default(agribalyse_index):
     mock_off.assert_called_once()
 
 
-def test_debug_field_contains_off_text_and_raw_response(agribalyse_index):
-    """With ``debug``, the response has the OFF text and OFF's raw JSON."""
+def test_debug_field_contains_raw_response(agribalyse_index):
+    """With ``debug``, the response has OFF's raw JSON."""
     off_response = _off_response()
     raw = off_response.model_dump(mode="json")
     with (
-        patch("api.off.get_environmental_impact_raw", new_callable=AsyncMock) as mock_off_raw,
+        patch("api.off.get_environmental_impact", new_callable=AsyncMock) as mock_off_raw,
+        patch_ingredients_taxonomy(_ingredients_taxonomy()),
         patch_language_check(),
     ):
         mock_off_raw.return_value = (off_response, raw)
@@ -119,8 +134,8 @@ def test_debug_field_contains_off_text_and_raw_response(agribalyse_index):
 
     assert response.status_code == 200
     debug = response.json()["debug"]
-    assert debug["offText"] == "egg 100.0 g"
     assert debug["offResponse"] == raw
+    assert "offText" not in debug
 
 
 def test_non_fr_country_is_rejected_422(agribalyse_index):

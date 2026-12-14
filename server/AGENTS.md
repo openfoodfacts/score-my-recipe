@@ -18,6 +18,18 @@ pip install uv
 uv sync
 ```
 
+### Open Food Facts credentials (FR environmental impact)
+
+The `/v1/fr-impact-score` endpoint calls OFF `product_services`, which rejects
+anonymous calls. To exercise it locally, set the OFF account:
+
+```bash
+cp .env.example .env   # then fill SCORE_MY_RECIPE_OFF_USER / SCORE_MY_RECIPE_OFF_PASSWORD
+```
+
+`api.settings` loads `server/.env` automatically (gitignored). Unit tests and
+the e2e suite mock the OFF call and need no credentials.
+
 ---
 
 ## Key Commands

@@ -1186,7 +1186,7 @@
           "name": {
             "type": "string",
             "title": "Name",
-            "description": "The ingredient text as OFF parsed it"
+            "description": "The ingredient name: its taxonomy label in the request language, or the recipe's free-text name when it has no match"
           },
           "taxonomyId": {
             "anyOf": [
@@ -1222,11 +1222,6 @@
       },
       "FrImpactScoreDebug": {
         "properties": {
-          "offText": {
-            "type": "string",
-            "title": "Offtext",
-            "description": "The ingredient text constructed and sent to OFF"
-          },
           "offResponse": {
             "additionalProperties": true,
             "type": "object",
@@ -1236,7 +1231,6 @@
         },
         "type": "object",
         "required": [
-          "offText",
           "offResponse"
         ],
         "title": "FrImpactScoreDebug",
@@ -1279,7 +1273,7 @@
           "debug": {
             "type": "boolean",
             "title": "Debug",
-            "description": "When true, the response includes a ``debug`` field with the ingredient text sent to OFF and OFF's whole raw response. Meant for troubleshooting only.",
+            "description": "When true, the response includes a ``debug`` field with OFF's whole raw response. Meant for troubleshooting only.",
             "default": false
           }
         },
@@ -1288,7 +1282,7 @@
           "ingredients"
         ],
         "title": "FrImpactScoreRequest",
-        "description": "Request body for the french environmental impact score endpoint.\n\nSame shape as the :class:`RecipeScoreRequest` (the green-score request\nwithout ``accounted_weights``). The country restriction (only France is\nsupported for now) is a business rule enforced in\n:func:`api.fr_impact_score.compute_fr_impact_score`,\nso the request shape stays the same for every country.\n\nSetting ``debug`` to true adds a ``debug`` field to the response,\ncontaining the ingredient text sent to OFF and OFF's whole raw response.",
+        "description": "Request body for the french environmental impact score endpoint.\n\nSame shape as the :class:`RecipeScoreRequest` (the green-score request\nwithout ``accounted_weights``). The country restriction (only France is\nsupported for now) is a business rule enforced in\n:func:`api.fr_impact_score.compute_fr_impact_score`,\nso the request shape stays the same for every country.\n\nSetting ``debug`` to true adds a ``debug`` field to the response,\ncontaining OFF's whole raw response.",
         "examples": [
           {
             "country": "FR",

@@ -576,7 +576,7 @@ export interface components {
 			id: string;
 			/**
 			 * Name
-			 * @description The ingredient text as OFF parsed it
+			 * @description The ingredient name: its taxonomy label in the request language, or the recipe's free-text name when it has no match
 			 */
 			name: string;
 			/**
@@ -592,11 +592,6 @@ export interface components {
 		 * @description Debug details of an FR impact score computation (only when requested).
 		 */
 		FrImpactScoreDebug: {
-			/**
-			 * Offtext
-			 * @description The ingredient text constructed and sent to OFF
-			 */
-			offText: string;
 			/**
 			 * Offresponse
 			 * @description The whole raw JSON response returned by OFF
@@ -616,7 +611,7 @@ export interface components {
 		 *     so the request shape stays the same for every country.
 		 *
 		 *     Setting ``debug`` to true adds a ``debug`` field to the response,
-		 *     containing the ingredient text sent to OFF and OFF's whole raw response.
+		 *     containing OFF's whole raw response.
 		 * @example {
 		 *       "country": "FR",
 		 *       "ingredients": [
@@ -654,7 +649,7 @@ export interface components {
 			lang?: string | null;
 			/**
 			 * Debug
-			 * @description When true, the response includes a ``debug`` field with the ingredient text sent to OFF and OFF's whole raw response. Meant for troubleshooting only.
+			 * @description When true, the response includes a ``debug`` field with OFF's whole raw response. Meant for troubleshooting only.
 			 * @default false
 			 */
 			debug: boolean;

@@ -46,14 +46,14 @@ const EXPECTED_LETTER_GRADE = 'A';
  * The integration backend mocks `api.off.get_environmental_impact` with this
  * fixture, ignoring the recipe actually sent: the panel always shows the
  * recorded values. The two ECS numbers are rounded to integers
- * (`Math.round`): ecsPerProduct 663.293 -> 663, ecsPer100gOr100ml
- * 120.599 -> 121. The static host is derived from `PUBLIC_OFF_BASE_URL`
+ * (`Math.round`): ecsPerProduct 375.557 -> 376, ecsPer100gOr100ml
+ * 68.283 -> 68. The static host is derived from `PUBLIC_OFF_BASE_URL`
  * (`world.` -> `static.`), which the e2e `.env` sets to the `.net` host.
  * Re-capture the fixture with `server/tests/data/capture_fr_impact_score.py`
  * and update these values together.
  */
 const EXPECTED_ENV_LOGO_SRC =
-	'https://static.openfoodfacts.net/images/environmental-cost/v1/663-121-g.svg';
+	'https://static.openfoodfacts.net/images/environmental-cost/v1/376-68-g.svg';
 
 /**
  * Select an origin for an ingredient by its position in the editor.
@@ -470,7 +470,7 @@ test.describe('Recipe green-score integration', () => {
 
 		// The caption repeats the (rounded) numbers with the per-100 basis.
 		await expect(
-			panel.getByText('Coût environnemental : 663 points pour la recette, 121 points pour 100g')
+			panel.getByText('Coût environnemental : 376 points pour la recette, 68 points pour 100g')
 		).toBeVisible();
 
 		// Switching the country away from France hides the panel again.
