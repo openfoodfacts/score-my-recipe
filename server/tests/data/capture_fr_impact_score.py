@@ -32,9 +32,9 @@ SERVER_DIR = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(SERVER_DIR))
 
 
-import api.off as off
-import api.types as types
-from api.settings import get_settings
+import api.off as off  # noqa: E402
+import api.types as types  # noqa: E402
+from api.settings import get_settings  # noqa: E402
 
 # The recipe to record, expressed with the same models the endpoint receives.
 # Keep it in sync with the e2e scenario that will exercise the endpoint: the
