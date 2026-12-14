@@ -499,43 +499,6 @@
 		};
 	});
 
-	// --- Scroll to summary -------------------------------------------------
-
-	/** Anchor id of the top band (recipe summary + score display). */
-	const SUMMARY_ANCHOR_ID = 'recipe-summary';
-
-	/**
-	 * Scroll the top band (summary + score) into view.
-	 *
-	 * Scrolls the window explicitly (instead of `scrollIntoView`) so it behaves
-	 * the same in every browser, and offsets by the sticky navbar height so the
-	 * band is not hidden under it. Smooth scrolling is disabled when the user
-	 * asked for reduced motion.
-	 */
-	function scrollToSummary() {
-		const target = document.getElementById(SUMMARY_ANCHOR_ID);
-		if (!target) return;
-		const navbarHeight =
-			parseFloat(
-				getComputedStyle(document.documentElement).getPropertyValue('--app-navbar-height')
-			) || 0;
-		const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 16;
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		window.scrollTo({
-			top: Math.max(top, 0),
-			behavior: reduceMotion ? 'auto' : 'smooth'
-		});
-	}
-
-	/**
-	 * Handle a click on the "Compute score" button: jump back up to the top band
-	 * so the user immediately sees the result, then start the computation.
-	 */
-	function handleComputeScore() {
-		scrollToSummary();
-		void fetchGreenScore();
-	}
-
 	// --- Save flow ---------------------------------------------------------
 
 	/**
