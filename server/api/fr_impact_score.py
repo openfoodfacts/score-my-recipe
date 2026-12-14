@@ -187,7 +187,13 @@ async def compute_fr_impact_score(
         raise exceptions.FrImpactOFFError("environmental impact is missing from the OFF response")
     if impact.ecobalyse_skipped:
         raise exceptions.FrImpactSkippedError(impact.ecobalyse_skip_reason)
-    if impact.ecobalyse_response is None or impact.ecobalyse_response.score is None:
+    if (
+        impact.ecobalyse_response is None
+        or impact.ecobalyse_response.score is None
+        or impact.ecobalyse_response.score.ecs is None
+        or impact.ecs_per is None
+        or impact.ecs_per_100g_or_100ml is None
+    ):
         raise exceptions.FrImpactOFFError("ecobalyse response is missing from the OFF response")
 
     off_ingredients = off_response.product.ingredients
