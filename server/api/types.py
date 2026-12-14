@@ -1110,14 +1110,14 @@ class FrImpactScoreRequest(RecipeScoreRequest):
     )
 
     debug: Annotated[
-        bool,
+        Optional[bool],
         Field(
-            default=False,
+            default=None,
             description="When true, the response includes a ``debug`` field "
             "with OFF's whole raw response. "
             "Meant for troubleshooting only.",
         ),
-    ] = False
+    ] = None
 
 
 class IngredientAgribalyse(CamelModel):

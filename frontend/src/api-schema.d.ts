@@ -650,9 +650,8 @@ export interface components {
 			/**
 			 * Debug
 			 * @description When true, the response includes a ``debug`` field with OFF's whole raw response. Meant for troubleshooting only.
-			 * @default false
 			 */
-			debug: boolean;
+			debug?: boolean | null;
 		};
 		/**
 		 * FrImpactScoreResponse
