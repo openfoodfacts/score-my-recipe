@@ -41,9 +41,9 @@ def _accept_country():
         yield
 
 
-def _off_response() -> types.OFFEnvironmentalImpactResponse:
+def _off_response() -> tuple[types.OFFEnvironmentalImpactResponse, dict]:
     """A valid OFF environmental impact response, aligned with one ingredient."""
-    return types.OFFEnvironmentalImpactResponse(
+    impact = types.OFFEnvironmentalImpactResponse(
         product=types.OFFEnvironmentalImpactProduct(
             environmental_impact=types.OFFEnvironmentalImpact(
                 ecs_per="100g",
@@ -71,6 +71,7 @@ def _off_response() -> types.OFFEnvironmentalImpactResponse:
             ],
         )
     )
+    return (impact, impact.model_dump(mode="json"))
 
 
 def _payload(**extra) -> dict:
@@ -122,14 +123,13 @@ def test_debug_field_absent_by_default(agribalyse_index):
 
 def test_debug_field_contains_raw_response(agribalyse_index):
     """With ``debug``, the response has OFF's raw JSON."""
-    off_response = _off_response()
-    raw = off_response.model_dump(mode="json")
     with (
         patch("api.off.get_environmental_impact", new_callable=AsyncMock) as mock_off_raw,
         patch_ingredients_taxonomy(_ingredients_taxonomy()),
         patch_language_check(),
     ):
-        mock_off_raw.return_value = (off_response, raw)
+        data, raw = _off_response()
+        mock_off_raw.return_value = (data, raw)
         response = client.post("/v1/fr-impact-score", json=_payload(debug=True))
 
     assert response.status_code == 200
@@ -179,7 +179,7 @@ def test_skipped_computation_is_rejected_422(agribalyse_index):
         patch("api.off.get_environmental_impact", new_callable=AsyncMock) as mock_off,
         patch_language_check(),
     ):
-        mock_off.return_value = skipped
+        mock_off.return_value = (skipped, skipped.model_dump(mode="json"))
         response = client.post("/v1/fr-impact-score", json=_payload())
     assert response.status_code == 422
     assert response.json()["detail"] == "could not compute: insufficient_ingredients_coverage"
@@ -219,7 +219,7 @@ def test_parse_count_mismatch_is_422(agribalyse_index):
         patch("api.off.get_environmental_impact", new_callable=AsyncMock) as mock_off,
         patch_language_check(),
     ):
-        mock_off.return_value = mismatch
+        mock_off.return_value = (mismatch, mismatch.model_dump(mode="json"))
         response = client.post("/v1/fr-impact-score", json=_payload())
     assert response.status_code == 422
     assert "expected 1 ingredients, got 2" in response.json()["detail"]
