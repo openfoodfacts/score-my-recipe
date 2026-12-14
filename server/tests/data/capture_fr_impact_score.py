@@ -22,7 +22,15 @@ Usage (from the ``server`` folder)::
 
 import asyncio
 import json
+import sys
 from pathlib import Path
+
+# ── Set environment BEFORE importing api modules ────────────────────────────
+SERVER_DIR = Path(__file__).parent.parent.parent
+# Make the ``api`` package importable when running this script directly
+# (Python adds the script's own directory to sys.path, not the server root).
+sys.path.insert(0, str(SERVER_DIR))
+
 
 import api.off as off
 import api.types as types
