@@ -24,6 +24,8 @@ nvm use
 # Use a dedicated SvelteKit/vite mode with its own env file so the e2e run is
 # fully deterministic: a developer's local `frontend/.env` (e.g. pointing at the
 # real backend on :8000) must not leak into the test. `.env.e2e` is gitignored.
+unset PUBLIC_RECIPE_API_URL
+unset PUBLIC_OFF_BASE_URL
 cat > .env.e2e <<'EOF'
 PUBLIC_RECIPE_API_URL=http://localhost:8800
 PUBLIC_OFF_BASE_URL=https://world.openfoodfacts.net
