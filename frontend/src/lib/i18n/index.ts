@@ -66,7 +66,8 @@ countries.forEach((locale) => {
 
 init({
 	fallbackLocale: FALLBACK_LOCALE,
-	initialLocale: getInitialLocale()
+	initialLocale: getInitialLocale(),
+	ignoreTag: false // don't ignore ICU tags in translations
 });
 
 /**
