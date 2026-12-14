@@ -375,15 +375,22 @@
 				lang: getLocaleKey(),
 				signal: requestController.signal
 			});
-			environmentalScore = result;
-			lastComputedEnvSignature = signature;
+			// Only commit when this request is still the current one: an aborted
+			// request or a superseded one must not overwrite newer state.
+			if (currentEnvRequestController === requestController && !requestController.signal.aborted) {
+				environmentalScore = result;
+				lastComputedEnvSignature = signature;
+			}
 			return result;
 		} catch (e) {
 			if (e instanceof DOMException && e.name === 'AbortError') return null;
-			// Store the i18n key of a friendly message; the panel translates it
-			// (never show the raw "Error 422: ..." to the user).
-			envScoreError = environmentalScoreErrorKey(e);
-			environmentalScore = null;
+			// Same ownership check: don't let a stale failure clobber fresh state.
+			if (currentEnvRequestController === requestController && !requestController.signal.aborted) {
+				// Store the i18n key of a friendly message; the panel translates it
+				// (never show the raw "Error 422: ..." to the user).
+				envScoreError = environmentalScoreErrorKey(e);
+				environmentalScore = null;
+			}
 			return null;
 		} finally {
 			if (currentEnvRequestController === requestController) {
