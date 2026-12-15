@@ -18,6 +18,18 @@ pip install uv
 uv sync
 ```
 
+### Open Food Facts credentials (FR environmental impact)
+
+The `/v1/fr-impact-score` endpoint calls OFF `product_services`, which rejects
+anonymous calls. To exercise it locally, set the OFF account:
+
+```bash
+cp .env.example .env   # then fill SCORE_MY_RECIPE_OFF_USER / SCORE_MY_RECIPE_OFF_PASSWORD
+```
+
+`api.settings` loads `server/.env` automatically (gitignored). Unit tests and
+the e2e suite mock the OFF call and need no credentials.
+
 ---
 
 ## Key Commands
@@ -101,3 +113,8 @@ uv run python tests/data/capture_parse_text.py
 If the pinned green-score letter grade changes after a refresh, update
 `EXPECTED_LETTER_GRADE` in `e2e/tests/recipe-score.spec.ts` after verifying the
 new score is correct.
+
+## Keeps docs updated
+
+On API changes (or functional changes), look at `docs` folder (on top of this repository)
+and eventually update documents accordingly.

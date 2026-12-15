@@ -18,5 +18,8 @@ services:
       # application log verbosity: info by default, set to warning on staging/prod
       SCORE_MY_RECIPE_LOG_LEVEL: ${LOG_LEVEL:-info}
       SCORE_MY_RECIPE_WARMUP: ${WARMUP:-}
+      # OFF account used for the (authenticated) environmental impact call
+      SCORE_MY_RECIPE_OFF_USER: ${OFF_USER:-}
+      SCORE_MY_RECIPE_OFF_PASSWORD: ${OFF_PASSWORD:-}
     volumes:
       - server_data:/app/data

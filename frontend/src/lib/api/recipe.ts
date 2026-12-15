@@ -36,6 +36,12 @@ export type GreenScoreRequest = components['schemas']['GreenScoreRequest'];
 /** Response schema for the green-score computation endpoint. */
 export type GreenScoreResponse = components['schemas']['GreenScoreResponse'];
 
+/** Request body schema for the french environmental impact score endpoint. */
+export type FrImpactScoreRequest = components['schemas']['FrImpactScoreRequest'];
+
+/** Response schema for the french environmental impact score endpoint. */
+export type EnvironmentalScoreResponse = components['schemas']['FrImpactScoreResponse'];
+
 /** Response schema for the convert quantity endpoint. */
 export type ConvertQuantityResponse = components['schemas']['ConvertQuantityResponse'];
 
@@ -47,6 +53,23 @@ export type OriginsResponse = components['schemas']['OriginsResponse'];
 
 /** Base URL of the Score My Recipe backend. */
 const API_BASE_URL = env.PUBLIC_RECIPE_API_URL ?? '';
+
+/**
+ * Whether to ask the backend for debug info in its responses.
+ *
+ * Convenience for development: when the app is served from localhost, the
+ * `fr-impact-score` request sets `debug: true`, so the network console shows
+ * the OFF text and OFF's raw response. The frontend does not read that field.
+ *
+ * @returns True when the current hostname is a localhost one, false otherwise.
+ */
+export function shouldRequestDebug(): boolean {
+	if (typeof location === 'undefined') {
+		return false;
+	}
+	return location.hostname === 'localhost' || location.hostname.endsWith('.localhost');
+}
+
 /**
  * Parse a free-form recipe text and return the list of detected ingredients
  * with their quantities and taxonomy information.
@@ -131,12 +154,12 @@ export async function parseRecipeCsv(
  */
 export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingredient {
 	// The backend already distinguishes the recipe's wording (`name`) from the
-	// taxonomy node it matched (`codified_ingredient`, null when unmatched):
+	// taxonomy node it matched (`codifiedIngredient`, null when unmatched):
 	// keep both as-is, never synthesize a match from the name.
-	const codifiedIngredient: IngredientType | null = apiIngredient.codified_ingredient
+	const codifiedIngredient: IngredientType | null = apiIngredient.codifiedIngredient
 		? {
-				id: apiIngredient.codified_ingredient.id,
-				label: apiIngredient.codified_ingredient.label,
+				id: apiIngredient.codifiedIngredient.id,
+				label: apiIngredient.codifiedIngredient.label,
 				isInTaxonomy: true
 			}
 		: null;
@@ -149,14 +172,14 @@ export function apiIngredientToIngredient(apiIngredient: RecipeIngredient): Ingr
 	return {
 		id: generateIngredientId(),
 		name: apiIngredient.name,
-		weight: apiIngredient.quantity_g ?? null,
-		quantityValue: apiIngredient.quantity_value ?? null,
-		quantityUnit: apiIngredient.quantity_unit ?? null,
+		weight: apiIngredient.quantityG ?? null,
+		quantityValue: apiIngredient.quantityValue ?? null,
+		quantityUnit: apiIngredient.quantityUnit ?? null,
 		codifiedIngredient,
 		labels,
 		origin,
-		isFreshPlant: apiIngredient.is_fresh_plant ?? false,
-		isInSeason: apiIngredient.is_in_season ?? false
+		isFreshPlant: apiIngredient.isFreshPlant ?? false,
+		isInSeason: apiIngredient.isInSeason ?? false
 	};
 }
 
@@ -240,7 +263,89 @@ export async function computeGreenScore(
 		country: country ?? null,
 		...(lang ? { lang } : {})
 	};
-	const response = await fetch(`${API_BASE_URL}/v1/green-score`, {
+	return postScore<GreenScoreResponse>('/v1/green-score', payload, signal);
+}
+
+/**
+ * Compute the french environmental impact score of a recipe.
+ *
+ * Reuses the same ingredient payload as the green-score (the endpoint takes
+ * the same request shape without ``accountedWeights``). Only non-empty
+ * ingredients are sent.
+ *
+ * @param ingredients - The current list of ingredients in the editor.
+ * @param options - Optional parameters (country code, language and abort signal).
+ * @returns The environmental impact response from the backend.
+ * @throws {EnvironmentalScoreError} On a non-2xx response, carrying the HTTP
+ *   status and the backend ``detail`` so callers can show a friendly message.
+ */
+export async function computeEnvironmentalScore(
+	ingredients: IngredientsList,
+	options: ComputeGreenScoreOptions = {}
+): Promise<EnvironmentalScoreResponse> {
+	const { country, lang, signal } = options;
+	const payload: FrImpactScoreRequest = {
+		ingredients: ingredients.filter(isIngredientNotEmpty).map(ingredientToGreenScoreInput),
+		country: country ?? null,
+		...(lang ? { lang } : {}),
+		// Ask for the OFF text and raw response for inspection in the network
+		// console, only when running on localhost (see `shouldRequestDebug`).
+		...(shouldRequestDebug() ? { debug: true } : {})
+	};
+	const response = await fetch(`${API_BASE_URL}/v1/fr-impact-score`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload),
+		signal
+	});
+
+	if (!response.ok) {
+		// The backend explains the failure in a `detail` string (e.g.
+		// "could not compute: ...", "could not parse ingredients: ...").
+		let detail: string | null = null;
+		try {
+			const data = (await response.json()) as { detail?: unknown };
+			if (typeof data.detail === 'string') detail = data.detail;
+		} catch {
+			// Not a JSON body: keep `detail` null and rely on the status.
+		}
+		throw new EnvironmentalScoreError(response.status, detail);
+	}
+
+	return (await response.json()) as EnvironmentalScoreResponse;
+}
+
+/**
+ * Failure of the environmental-score computation.
+ *
+ * Carries the HTTP status and, when available, the backend ``detail`` message,
+ * so the UI can map them to a user-friendly explanation instead of showing the
+ * raw "Error 422: ..." (see `environmentalScoreErrorMessage`).
+ */
+export class EnvironmentalScoreError extends Error {
+	constructor(
+		readonly status: number,
+		readonly detail: string | null
+	) {
+		super(`Error ${status}${detail ? `: ${detail}` : ''}`);
+		this.name = 'EnvironmentalScoreError';
+	}
+}
+
+/**
+ * POST a score payload to the backend and parse the JSON response.
+ *
+ * Shared by the green-score and environmental-score clients, which only differ
+ * in their endpoint path and payload.
+ *
+ * @param path - The endpoint path (e.g. ``/v1/green-score``).
+ * @param payload - The JSON request body.
+ * @param signal - Optional abort signal to cancel the in-flight request.
+ * @returns The parsed response body.
+ * @throws {Error} If the backend responds with a non-2xx status code.
+ */
+async function postScore<T>(path: string, payload: unknown, signal?: AbortSignal): Promise<T> {
+	const response = await fetch(`${API_BASE_URL}${path}`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(payload),
@@ -251,7 +356,7 @@ export async function computeGreenScore(
 		throw new Error(`Error ${response.status}: ${response.statusText}`);
 	}
 
-	return (await response.json()) as GreenScoreResponse;
+	return (await response.json()) as T;
 }
 
 /**
@@ -313,5 +418,5 @@ export async function convertToG(
 	}
 
 	const data = (await response.json()) as ConvertQuantityResponse;
-	return data.quantity_g;
+	return data.quantityG;
 }

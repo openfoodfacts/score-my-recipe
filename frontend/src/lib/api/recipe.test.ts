@@ -6,6 +6,9 @@ import {
 	parseRecipeCsv,
 	parseRecipeText,
 	computeGreenScore,
+	computeEnvironmentalScore,
+	shouldRequestDebug,
+	EnvironmentalScoreError,
 	getOrigins,
 	convertToG,
 	type RecipeIngredient
@@ -17,8 +20,8 @@ import type { IngredientsList } from '$lib/types/ingredientsList';
 function apiIngredient(overrides: Partial<RecipeIngredient> = {}): RecipeIngredient {
 	return {
 		name: 'Grandma apples',
-		codified_ingredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true },
-		quantity_g: 150,
+		codifiedIngredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true },
+		quantityG: 150,
 		origins: { id: 'en:france', label: 'France', isInTaxonomy: true },
 		labels: [{ id: 'en:organic', label: 'organic', isInTaxonomy: true }],
 		...overrides
@@ -47,7 +50,7 @@ describe('apiIngredientToIngredient', () => {
 	});
 
 	it('keeps the name and no match when the backend found no codified ingredient', () => {
-		const result = apiIngredientToIngredient(apiIngredient({ codified_ingredient: null }));
+		const result = apiIngredientToIngredient(apiIngredient({ codifiedIngredient: null }));
 		expect(result.name).toBe('Grandma apples');
 		expect(result.codifiedIngredient).toBeNull();
 	});
@@ -65,12 +68,12 @@ describe('apiIngredientToIngredient', () => {
 		expect(apiIngredientToIngredient(apiIngredient({ labels: null })).labels).toEqual([]);
 	});
 
-	it('defaults weight to null when quantity_g is absent', () => {
-		expect(apiIngredientToIngredient(apiIngredient({ quantity_g: null })).weight).toBeNull();
+	it('defaults weight to null when quantityG is absent', () => {
+		expect(apiIngredientToIngredient(apiIngredient({ quantityG: null })).weight).toBeNull();
 	});
 
 	it('keeps a zero quantity as zero (not null)', () => {
-		expect(apiIngredientToIngredient(apiIngredient({ quantity_g: 0 })).weight).toBe(0);
+		expect(apiIngredientToIngredient(apiIngredient({ quantityG: 0 })).weight).toBe(0);
 	});
 
 	it('initializes isFreshPlant and isInSeason to false', () => {
@@ -85,11 +88,11 @@ describe('apiIngredientsToIngredients', () => {
 		const result = apiIngredientsToIngredients([
 			apiIngredient({
 				name: 'pommes',
-				codified_ingredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true }
+				codifiedIngredient: { id: 'en:apple', label: 'Apple', isInTaxonomy: true }
 			}),
 			apiIngredient({
 				name: 'farine',
-				codified_ingredient: { id: 'en:wheat-flour', label: 'Wheat flour', isInTaxonomy: true }
+				codifiedIngredient: { id: 'en:wheat-flour', label: 'Wheat flour', isInTaxonomy: true }
 			})
 		]);
 		expect(result).toHaveLength(2);
@@ -283,9 +286,9 @@ describe('parseRecipeCsv', () => {
 			ingredients: [apiIngredient()],
 			detection: {
 				separator: '\t',
-				has_header: true,
-				row_count: 1,
-				sample_size: 1,
+				hasHeader: true,
+				rowCount: 1,
+				sampleSize: 1,
 				columns: [],
 				warnings: []
 			}
@@ -421,6 +424,136 @@ describe('computeGreenScore', () => {
 	});
 });
 
+describe('computeEnvironmentalScore', () => {
+	beforeEach(() => {
+		vi.stubGlobal('fetch', vi.fn());
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('posts to the fr-impact-score endpoint and returns the response', async () => {
+		const fetchMock = vi.mocked(fetch);
+		const impactResponse = { ecsPerProduct: 2464.03, ecsPer100gOr100ml: 102.67, ecsPer: '100g' };
+		fetchMock.mockResolvedValue(okResponse(impactResponse) as Response);
+
+		const result = await computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			country: 'FR'
+		});
+
+		expect(fetchMock.mock.calls[0][0]).toContain('/v1/fr-impact-score');
+		expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+		expect(result).toEqual(impactResponse);
+	});
+
+	it('reuses the green-score ingredient payload (no accountedWeights)', async () => {
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		const ingredients: IngredientsList = [namedIngredient('i1', 'apple'), createEmptyIngredient()];
+		await computeEnvironmentalScore(ingredients, { country: 'FR', lang: 'fr' });
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.ingredients).toHaveLength(1);
+		expect(body.ingredients[0].id).toBe('i1');
+		expect(body.accountedWeights).toBeUndefined();
+		expect(body.country).toBe('FR');
+		expect(body.lang).toBe('fr');
+	});
+
+	it('sends country as null when no country is provided', async () => {
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')]);
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.country).toBeNull();
+	});
+
+	it('sends debug: true when running on localhost', async () => {
+		vi.stubGlobal('location', { hostname: 'localhost' });
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')], { country: 'FR' });
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.debug).toBe(true);
+	});
+
+	it('omits debug on a non-localhost host', async () => {
+		vi.stubGlobal('location', { hostname: 'score-my-recipe.org' });
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')], { country: 'FR' });
+
+		const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
+		expect(body.debug).toBeUndefined();
+	});
+
+	it('passes the abort signal through to fetch', async () => {
+		const fetchMock = vi.mocked(fetch);
+		fetchMock.mockResolvedValue(okResponse({}) as Response);
+
+		const controller = new AbortController();
+		await computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			signal: controller.signal
+		});
+
+		expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
+	});
+
+	it('throws an EnvironmentalScoreError with status and detail on a non-ok response', async () => {
+		vi.mocked(fetch).mockResolvedValue(
+			detailErrorResponse(422, 'Unprocessable Entity', 'could not compute: too_little') as Response
+		);
+
+		const promise = computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			country: 'FR'
+		});
+		await expect(promise).rejects.toBeInstanceOf(EnvironmentalScoreError);
+		await expect(promise).rejects.toMatchObject({
+			status: 422,
+			detail: 'could not compute: too_little'
+		});
+	});
+
+	it('keeps a null detail when the error body has none', async () => {
+		vi.mocked(fetch).mockResolvedValue(errorResponse(502, 'Bad Gateway') as Response);
+
+		const promise = computeEnvironmentalScore([namedIngredient('i1', 'apple')], {
+			country: 'FR'
+		});
+		await expect(promise).rejects.toMatchObject({ status: 502, detail: null });
+	});
+});
+
+describe('shouldRequestDebug', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it.each(['localhost', 'foo.localhost'])('is true on %s', (hostname) => {
+		vi.stubGlobal('location', { hostname });
+		expect(shouldRequestDebug()).toBe(true);
+	});
+
+	it.each(['score-my-recipe.org', 'world.openfoodfacts.net', 'notlocalhost'])(
+		'is false on %s',
+		(hostname) => {
+			vi.stubGlobal('location', { hostname });
+			expect(shouldRequestDebug()).toBe(false);
+		}
+	);
+
+	it('is false when there is no location (server side)', () => {
+		vi.stubGlobal('location', undefined);
+		expect(shouldRequestDebug()).toBe(false);
+	});
+});
+
 describe('getOrigins', () => {
 	beforeEach(() => {
 		vi.stubGlobal('fetch', vi.fn());
@@ -476,7 +609,7 @@ describe('convertToG', () => {
 
 	it('builds the URL with the value and unit query parameters', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		await convertToG(2, 'en:kg');
 
@@ -488,7 +621,7 @@ describe('convertToG', () => {
 
 	it('includes ingredient_id when an ingredient id is provided', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 240 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 240 }) as Response);
 
 		await convertToG(250, 'en:millilitre', 'en:water');
 
@@ -497,7 +630,7 @@ describe('convertToG', () => {
 
 	it('omits ingredient_id when no ingredient id is provided', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		await convertToG(2, 'en:kg');
 
@@ -506,7 +639,7 @@ describe('convertToG', () => {
 
 	it('omits ingredient_id when the ingredient id is null', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		await convertToG(2, 'en:kg', null);
 
@@ -515,7 +648,7 @@ describe('convertToG', () => {
 
 	it('passes the abort signal through to fetch', async () => {
 		const fetchMock = vi.mocked(fetch);
-		fetchMock.mockResolvedValue(okResponse({ quantity_g: 2000 }) as Response);
+		fetchMock.mockResolvedValue(okResponse({ quantityG: 2000 }) as Response);
 
 		const controller = new AbortController();
 		await convertToG(2, 'en:kg', undefined, controller.signal);
@@ -523,8 +656,8 @@ describe('convertToG', () => {
 		expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
 	});
 
-	it('returns the quantity_g from the response', async () => {
-		vi.mocked(fetch).mockResolvedValue(okResponse({ quantity_g: 1500 }) as Response);
+	it('returns the quantityG from the response', async () => {
+		vi.mocked(fetch).mockResolvedValue(okResponse({ quantityG: 1500 }) as Response);
 
 		await expect(convertToG(1.5, 'en:kg')).resolves.toBe(1500);
 	});

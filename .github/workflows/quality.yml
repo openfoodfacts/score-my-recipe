@@ -20,7 +20,9 @@ jobs:
           just-version: '1.45.0'
 
       - name: Run dev setup
-        run: ./scripts/dev-setup.sh full
+        run: |
+          ./scripts/dev-setup.sh full
+          cp .env.example .env
 
       - name: Run checks
         run: just check
@@ -36,7 +38,9 @@ jobs:
           just-version: '1.45.0'
 
       - name: Run dev setup
-        run: ./scripts/dev-setup.sh full
+        run: |
+          ./scripts/dev-setup.sh full
+          cp .env.example .env
 
       - name: Run e2e tests
         run: just e2e

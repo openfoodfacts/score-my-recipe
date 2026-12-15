@@ -97,10 +97,10 @@ def test_parse_text_ingredient_structure(mock_off_parse_text):
     assert response.status_code == 200
     ingredient = response.json()["ingredients"][0]
     assert "name" in ingredient
-    assert "codified_ingredient" in ingredient
+    assert "codifiedIngredient" in ingredient
     assert "taxonomy_id" not in ingredient
     assert "is_in_taxonomy" not in ingredient
-    assert "quantity_g" in ingredient
+    assert "quantityG" in ingredient
     assert "origins" in ingredient
     assert "labels" in ingredient
     assert "notes" in ingredient
@@ -116,9 +116,9 @@ def test_parse_text_converts_off_ingredient(mock_off_parse_text):
     ingredient = response.json()["ingredients"][0]
     # the name keeps the user's wording, the match is a separate item
     assert ingredient["name"] == "tomates"
-    assert ingredient["codified_ingredient"]["id"] == "en:tomatoes"
-    assert ingredient["codified_ingredient"]["isInTaxonomy"] is True
-    assert ingredient["quantity_g"] == 500.0
+    assert ingredient["codifiedIngredient"]["id"] == "en:tomatoes"
+    assert ingredient["codifiedIngredient"]["isInTaxonomy"] is True
+    assert ingredient["quantityG"] == 500.0
 
 
 def test_parse_text_unmatched_ingredient_has_no_match(mock_off_parse_text_unmatched):
@@ -134,7 +134,7 @@ def test_parse_text_unmatched_ingredient_has_no_match(mock_off_parse_text_unmatc
     assert response.status_code == 200
     ingredient = response.json()["ingredients"][0]
     assert ingredient["name"] == "secret sauce"
-    assert ingredient["codified_ingredient"] is None
+    assert ingredient["codifiedIngredient"] is None
 
 
 def test_parse_text_empty_request():
@@ -285,7 +285,7 @@ def test_parse_text_handles_multiple_origins_and_labels(mock_off_parse_text_with
     assert "Dropped origins" in note["message"]
     assert "en:france,en:italy" in note["message"]
     # the template keeps the placeholder, the message is rendered
-    assert "{origins}" in note["icu_template"]
+    assert "{origins}" in note["icuTemplate"]
 
 
 # ---------------------------------------------------------------------------
@@ -299,12 +299,12 @@ def test_parse_text_resolves_known_unit_name(mock_off_parse_text):
     assert response.status_code == 200
     ingredient = response.json()["ingredients"][0]
     # 'g' resolves to en:gram (label localized in fr: "gramme")
-    assert ingredient["quantity_unit"] == {
+    assert ingredient["quantityUnit"] == {
         "id": "en:gram",
         "label": "gramme",
         "isInTaxonomy": True,
     }
-    assert ingredient["quantity_value"] == 500.0
+    assert ingredient["quantityValue"] == 500.0
 
 
 def test_parse_text_unresolvable_unit_becomes_free_text(mock_off_parse_text):
@@ -314,12 +314,12 @@ def test_parse_text_unresolvable_unit_becomes_free_text(mock_off_parse_text):
     # The mock returns two ingredients; the second (oignons) has unit "units".
     ingredient = response.json()["ingredients"][1]
     # 'units' is not a known unit: free-text entry with id=null
-    assert ingredient["quantity_unit"] == {
+    assert ingredient["quantityUnit"] == {
         "id": None,
         "label": "units",
         "isInTaxonomy": False,
     }
-    assert ingredient["quantity_value"] == 2.0
+    assert ingredient["quantityValue"] == 2.0
 
 
 def _mock_ingredients_taxonomy_with_egg():

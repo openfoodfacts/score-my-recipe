@@ -119,7 +119,7 @@ def test_get_units_api_returns_standard_unit(mock_units_taxonomy):
     assert response.status_code == 200
     # use .get() as en:piece has no standard_unit (omitted by exclude_none)
     standard_unit_by_id = {
-        unit["id"]: unit.get("standard_unit") for unit in response.json()["units"]
+        unit["id"]: unit.get("standardUnit") for unit in response.json()["units"]
     }
     assert standard_unit_by_id["en:cup"] == "ml"
     assert standard_unit_by_id["en:gram"] == "g"
