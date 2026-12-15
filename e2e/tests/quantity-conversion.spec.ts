@@ -15,12 +15,12 @@ for (const { edit, expectedGrams, description } of [
 		});
 		await page.route('**/v1/convert-quantity?*', async (route) => {
 			if (new URL(route.request().url()).searchParams.get('value') === '6') {
-				await route.fulfill({ json: { quantity_g: 1200 } });
+				await route.fulfill({ json: { quantityG: 1200 } });
 				return;
 			}
 			conversionStarted.resolve();
 			await releaseConversion.promise;
-			await route.fulfill({ json: { quantity_g: 333 } });
+			await route.fulfill({ json: { quantityG: 333 } });
 		});
 
 		await page.goto('/');
