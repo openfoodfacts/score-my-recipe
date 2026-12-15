@@ -19,10 +19,9 @@
 	- Autocomplete suggestions appear when typing, with keyboard navigation support (ArrowUp/Down).
 -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { getAbortSignal } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import debounce from 'lodash.debounce';
 	import Fuse from 'fuse.js';
 	import { getMatchingTags } from '$lib/api/taxonomy';
 	import { findMatchingSuggestion } from '$lib/utils/taxonomyMatch';
@@ -118,71 +117,69 @@
 	let editingInput = $state<HTMLInputElement>();
 	let editSession = 0;
 
-	// Track active search value (newValue for additions, editingValue for inline edits)
-	let activeSearchValue = $derived(editingIndex === -1 ? newValue : editingValue);
+	// Track the active query for additions and inline edits.
+	let activeQuery = $derived((editingIndex === -1 ? newValue : editingValue).trim());
 
-	// Reactive bounds check: reset suggestion index to -1 if list shrinks under it
-	$effect(() => {
-		if (autoCompleteIndex >= currentSuggestions.length) {
-			autoCompleteIndex = -1;
-		}
-	});
-
-	async function rawFetchSuggestions(value: string): Promise<void> {
-		const q = value.trim();
-
-		// When allowedItems is provided, filter them locally with Fuse
-		// instead of fetching from the taxonomy API. Used by the unit
-		// selector to show only compatible units.
-		if (allowedItems) {
-			if (q.length < minChars) {
-				currentSuggestions = allowedItems.slice(0, 30).map((item) => ({ item }));
+	/**
+	 * Use local suggestions where provided (compatible units), otherwise fetch from the taxonomy API.
+	 * Discard asynchronous results once the search that requested them has been replaced.
+	 */
+	async function fetchSuggestions(
+		query: string,
+		type: string,
+		localItems: TaxonomyItem[] | null,
+		threshold: number,
+		signal: AbortSignal
+	): Promise<void> {
+		if (localItems) {
+			if (query.length < threshold) {
+				currentSuggestions = localItems.slice(0, 30).map((item) => ({ item }));
 				return;
 			}
-			const fuse = new Fuse(allowedItems, {
+			const fuse = new Fuse(localItems, {
 				keys: ['label', 'synonyms'],
 				includeScore: true,
 				minMatchCharLength: 1,
 				ignoreDiacritics: true
 			});
 			const results = fuse
-				.search(q)
+				.search(query)
 				.sort((a, b) => (a.score ?? 0) - (b.score ?? 0))
 				.slice(0, 30);
 			currentSuggestions = results.map((r) => ({ item: r.item }));
 			return;
 		}
 
-		// Default: fetch from the taxonomy API
-		if (q.length < minChars) {
-			currentSuggestions = [];
+		if (query.length < threshold) {
 			return;
 		}
 		try {
-			const resp = await getMatchingTags(tagtype, q);
-			// see later how to show synonyms in the UI
-			currentSuggestions = resp.suggestions.map((s) => ({ item: s }));
-		} catch (e) {
-			console.error('Failed to fetch tag suggestions', e);
-			currentSuggestions = [];
+			const resp = await getMatchingTags(type, query);
+			if (!signal.aborted) {
+				currentSuggestions = resp.suggestions.map((s) => ({ item: s }));
+			}
+		} catch (error) {
+			if (!signal.aborted) {
+				console.error('Failed to fetch tag suggestions', error);
+			}
 		}
 	}
-	// this will be the debounced version of rawFetchSuggestions, to avoid too many API calls
-	let fetchSuggestions: ReturnType<typeof debounce> | undefined;
 
-	onMount(() => {
-		fetchSuggestions = debounce(rawFetchSuggestions, 500);
-		return () => fetchSuggestions?.cancel?.();
-	});
-
-	// fetch suggestion as soon as inputValue changes, or when the allowed
-	// items list changes (e.g. the compatible units are re-fetched)
 	$effect(() => {
-		if (fetchSuggestions) {
-			// Read allowedItems so the effect re-runs when it changes
-			void allowedItems;
-			fetchSuggestions(activeSearchValue);
-		}
+		const query = activeQuery;
+		const type = tagtype;
+		const localItems = allowedItems;
+		const threshold = minChars;
+		const signal = getAbortSignal();
+
+		// A previous search's options must not remain selectable during debounce.
+		currentSuggestions = [];
+		autoCompleteIndex = -1;
+		const timeout = setTimeout(
+			() => void fetchSuggestions(query, type, localItems, threshold, signal),
+			500
+		);
+		return () => clearTimeout(timeout);
 	});
 
 	/**
