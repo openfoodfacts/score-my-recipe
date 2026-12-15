@@ -40,6 +40,26 @@ def patch_language_check(valid_codes: Iterable[str] = ("en", "fr", "es", "it", "
         yield mock
 
 
+# Per-language id -> localized label resolvers used by the note API boundary.
+# They are cached per (lang, id), so tests that patch a taxonomy must clear them
+# to avoid leaking entries built from a previous (mocked) taxonomy.
+_LABEL_RESOLVER_CACHE_NAMES = (
+    "localized_origin_label",
+    "localized_ingredient_label",
+    "localized_label_label",
+    "localized_country_label",
+    "origins_by_country_code",
+)
+
+
+def _clear_label_resolver_caches() -> None:
+    """Clear the ``api.off`` note label resolvers caches."""
+    import api.off as off
+
+    for cache_name in _LABEL_RESOLVER_CACHE_NAMES:
+        getattr(off, cache_name).cache_clear()
+
+
 @contextmanager
 def patch_ingredients_taxonomy(taxonomy):
     """Patch ``api.off.get_ingredients_taxonomy`` to return ``taxonomy``.
@@ -59,6 +79,7 @@ def patch_ingredients_taxonomy(taxonomy):
         "_ingredient_lang_label_and_synonyms",
     ):
         getattr(units, cache_name).cache_clear()
+    _clear_label_resolver_caches()
     try:
         with patch("api.off.get_ingredients_taxonomy", new_callable=AsyncMock) as mock_tax:
             mock_tax.return_value = taxonomy
@@ -71,6 +92,7 @@ def patch_ingredients_taxonomy(taxonomy):
             "_ingredient_lang_label_and_synonyms",
         ):
             getattr(units, cache_name).cache_clear()
+        _clear_label_resolver_caches()
 
 
 @contextmanager
@@ -156,12 +178,14 @@ def patch_labels_taxonomy(taxonomy):
     import api.score as score
 
     score.labels_bonus_full.cache_clear()
+    _clear_label_resolver_caches()
     try:
         with patch("api.off.get_labels_taxonomy", new_callable=AsyncMock) as mock_tax:
             mock_tax.return_value = taxonomy
             yield mock_tax
     finally:
         score.labels_bonus_full.cache_clear()
+        _clear_label_resolver_caches()
 
 
 @contextmanager
@@ -174,12 +198,14 @@ def patch_origins_taxonomy(taxonomy):
     import api.score_data as score_data
 
     score_data.get_epi_modifiers.cache_clear()
+    _clear_label_resolver_caches()
     try:
         with patch("api.off.get_origins_taxonomy", new_callable=AsyncMock) as mock_tax:
             mock_tax.return_value = taxonomy
             yield mock_tax
     finally:
         score_data.get_epi_modifiers.cache_clear()
+        _clear_label_resolver_caches()
 
 
 @contextmanager
@@ -259,8 +285,12 @@ def build_ingredient_dict(
     name: str,
     taxonomy_id: str | None = None,
     labels: list[str] | None = None,
+    origin: str | None = None,
 ) -> dict:
-    """Build a frontend-shaped (camelCase) ingredient JSON object."""
+    """Build a frontend-shaped (camelCase) ingredient JSON object.
+
+    :param origin: optional origin taxonomy id (e.g. ``"en:france"``)
+    """
     return {
         "id": id_,
         "name": name,
@@ -271,7 +301,7 @@ def build_ingredient_dict(
         "labels": [{"id": lid, "label": lid, "isInTaxonomy": True} for lid in (labels or [])],
         "isInSeason": False,
         "isFreshPlant": False,
-        "origin": None,
+        "origin": ({"id": origin, "label": origin, "isInTaxonomy": True} if origin else None),
     }
 
 

@@ -23,6 +23,8 @@ class NotesMixin(BaseModel):
     Notes are the same Pydantic model as the public one (:class:`api.types.Note`), used here without the translation fields:
     the computation only fills ``id`` and ``params``,
     and :func:`api.api_i18n.translate_notes` fills ``icu_template`` and ``message`` at the API boundary.
+    Taxonomy ids are passed as ``<name>_id`` params (e.g. ``origin_id``);
+    the API boundary adds the localized label under ``<name>``.
     """
 
     notes: Optional[list[Any]] = Field(
@@ -33,7 +35,9 @@ class NotesMixin(BaseModel):
     def add_note(self, note_id: str, **params: Any) -> None:
         """Add a note referenced by its message ``id`` and ICU ``params``.
 
-        Example: ``add_note("notes.epi.not_found", origin="en:france")``.
+        Taxonomy ids must be passed as ``<name>Id`` params,
+        e.g. ``add_note("notes.epi.not_found", originId="en:france")``,
+        so that the API boundary can add the localized label under ``origin``.
         """
         # Imported here to avoid a circular import: api.types imports this module.
         import api.types

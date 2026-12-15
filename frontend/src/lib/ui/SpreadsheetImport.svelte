@@ -213,7 +213,7 @@
 								{$_('add.spreadsheet.header', { default: 'Header row' })}
 							</dt>
 							<dd class="font-medium">
-								{result.detection.has_header
+								{result.detection.hasHeader
 									? $_('add.yes', { default: 'Yes' })
 									: $_('add.no', { default: 'No' })}
 							</dd>
@@ -222,13 +222,13 @@
 							<dt class="text-base-content/60">
 								{$_('add.spreadsheet.row_count', { default: 'Data rows' })}
 							</dt>
-							<dd class="font-medium">{result.detection.row_count}</dd>
+							<dd class="font-medium">{result.detection.rowCount}</dd>
 						</div>
 						<div>
 							<dt class="text-base-content/60">
 								{$_('add.spreadsheet.sample_size', { default: 'Rows sampled' })}
 							</dt>
-							<dd class="font-medium">{result.detection.sample_size}</dd>
+							<dd class="font-medium">{result.detection.sampleSize}</dd>
 						</div>
 					</dl>
 

@@ -56,8 +56,8 @@ export interface IngredientSuggestion extends TaxonomyItem {
 	/** Whether the ingredient has an EF score (is scorable in the green-score). */
 	hasEfScore: boolean;
 
-	is_fresh_plant?: boolean | null;
-	is_in_season?: boolean | null;
+	isFreshPlant?: boolean | null;
+	isInSeason?: boolean | null;
 }
 
 /**
@@ -71,7 +71,7 @@ export interface Ingredient {
 	 * Independent from `codifiedIngredient` (user is in charge of having them match)
 	 */
 	name: string;
-	/** Weight in grams (frozen from the parser's quantity_g; read-only in the UI) */
+	/** Weight in grams (frozen from the parser's quantityG; read-only in the UI) */
 	weight: number | null;
 	/** Numeric value of the quantity as entered by the user (e.g. 2 for "2 kg") */
 	quantityValue: number | null;

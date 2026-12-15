@@ -4,6 +4,9 @@
 .vscode/
 .DS_Store
 
+# env
+.env
+
 # local nvm env setup script
 frontend/local-nvm.sh
 

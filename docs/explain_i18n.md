@@ -127,6 +127,15 @@ They are translated at the API boundary (`translate_notes` in `server/api/api_i1
 | `params`       | the values used for the placeholders                    |
 | `message`      | the template rendered with `params` (convenience only)  |
 
+### Taxonomy ids in note params
+
+When a note mentions a taxonomy item, the computation passes its id under a `<name>_id` param
+(`origin_id`, `ingredient_id`, `label_id`, `country_id`).
+At the API boundary, `translate_notes` adds the localized label under the matching `<name>` param
+(`origin`, `ingredient`, `label`, `country`), so consumers get both the raw id and a ready-to-display label.
+If the id cannot be resolved in its taxonomy, the label falls back to the raw id.
+The language fallback for the label is `lang` → `xx` → `en` → id, the same as the taxonomy endpoints.
+
 ### Which language is used
 
 The request language comes from the `lang` parameter.

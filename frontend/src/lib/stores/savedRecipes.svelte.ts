@@ -7,7 +7,7 @@
  * window `storage` event.
  */
 import { browser } from '$app/environment';
-import type { SavedRecipe, SavedRecipeInput } from '$lib/types/savedRecipe';
+import type { SavedRecipe, SavedRecipeSaveInput } from '$lib/types/savedRecipe';
 import type { SaveRecipeOptions } from '$lib/types/savedRecipe';
 import {
 	SAVED_RECIPES_STORAGE_KEY,
@@ -64,7 +64,7 @@ class SavedRecipesStore {
 	 *
 	 * @throws {Error} When the write fails (storage unavailable or full).
 	 */
-	save(input: SavedRecipeInput, options: SaveRecipeOptions): SavedRecipe {
+	save(input: SavedRecipeSaveInput, options: SaveRecipeOptions): SavedRecipe {
 		const result = saveRecipeToStorage(input, options);
 		this.refresh();
 		return result.recipe;

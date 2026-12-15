@@ -23,11 +23,15 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/health": {
       "get": {
+        "tags": [
+          "monitoring"
+        ],
         "summary": "Health",
         "operationId": "health_v1_health_get",
         "responses": {
@@ -43,11 +47,15 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/parse_text": {
       "post": {
+        "tags": [
+          "parse"
+        ],
         "summary": "Parse Text",
         "description": "Parse a text and return a list of ingredients with quantities and eventual modifiers",
         "operationId": "parse_text_v1_parse_text_post",
@@ -82,11 +90,15 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/parse_csv": {
       "post": {
+        "tags": [
+          "parse"
+        ],
         "summary": "Parse Csv",
         "description": "Parse a recipe pasted from a spreadsheet.\n\nThe separator, header row and column roles are auto-detected. The response\nhas the same ingredient shape as ``/v1/parse_text`` plus a detection report.",
         "operationId": "parse_csv_v1_parse_csv_post",
@@ -121,11 +133,15 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
       }
     },
     "/v1/origins": {
       "get": {
+        "tags": [
+          "suggest"
+        ],
         "summary": "Get Origins",
         "description": "Get the list of origins available in the database\n\nNote: as the list is not too big, we let clients handle suggestions to users",
         "operationId": "get_origins_v1_origins_get",
@@ -152,6 +168,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -180,6 +209,9 @@
     },
     "/v1/labels": {
       "get": {
+        "tags": [
+          "suggest"
+        ],
         "summary": "Get Labels",
         "description": "Get the list of labels relevant for green-score computation",
         "operationId": "get_labels_v1_labels_get",
@@ -206,6 +238,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -234,6 +279,9 @@
     },
     "/v1/countries": {
       "get": {
+        "tags": [
+          "suggest"
+        ],
         "summary": "Get Countries",
         "description": "Get the list of countries relevant for green-score computation",
         "operationId": "get_countries_v1_countries_get",
@@ -260,6 +308,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -288,6 +349,9 @@
     },
     "/v1/ingredients": {
       "get": {
+        "tags": [
+          "suggest"
+        ],
         "summary": "Get Ingredients",
         "description": "Get the list of ingredients relevant for green-score computation",
         "operationId": "get_ingredients_v1_ingredients_get",
@@ -314,6 +378,19 @@
               "title": "Include Synonyms"
             },
             "description": "If true, include the synonyms of each item in the response."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -342,6 +419,9 @@
     },
     "/v1/units": {
       "get": {
+        "tags": [
+          "suggest"
+        ],
         "summary": "Get Units",
         "description": "Get the list of units available in the Open Food Facts units taxonomy\n\nNote: as the list is not too big, we let clients handle suggestions to users.\n\nWhen ``ingredient_id`` is provided, the returned units are narrowed to\nthose relevant for that ingredient (``g`` always, ``ml`` if the ingredient\nhas a density, ``item`` if it has an average weight per unit).",
         "operationId": "get_units_v1_units_get",
@@ -386,6 +466,38 @@
               "title": "Ingredient Id"
             },
             "description": "Taxonomy id of an ingredient. When provided, the returned units are narrowed to those relevant for that ingredient: ``g`` units are always included, ``ml`` units only if the ingredient defines a positive ``density_g_per_ml``, and the ``item`` unit only if it defines a positive ``average_weight_per_unit``."
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
+          },
+          {
+            "name": "ingredientId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alias for **ingredient_id**",
+              "title": "ingredientId"
+            },
+            "description": "Alias for **ingredient_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -414,6 +526,9 @@
     },
     "/v1/suggest-scored-ingredient": {
       "get": {
+        "tags": [
+          "suggest"
+        ],
         "summary": "Suggest Scored Ingredient",
         "description": "Suggest scored ingredient alternatives for an ingredient with no Agribalyse match.\n\nGiven a taxonomy id (typically one returned in ``missing_ingredient_ids``),\nwalk down the ingredients taxonomy and return the descendants that resolve\nto an Agribalyse row, so the user can pick a more specific alternative.",
         "operationId": "suggest_scored_ingredient_v1_suggest_scored_ingredient_get",
@@ -451,6 +566,31 @@
               "title": "Taxonomy Id"
             },
             "description": "Taxonomy id of the ingredient to find alternatives for"
+          },
+          {
+            "name": "includeSynonyms",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Alias for **include_synonyms**",
+              "default": false,
+              "title": "includeSynonyms"
+            },
+            "description": "Alias for **include_synonyms**",
+            "deprecated": true
+          },
+          {
+            "name": "taxonomyId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Alias for **taxonomy_id**",
+              "title": "taxonomyId"
+            },
+            "description": "Alias for **taxonomy_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -479,6 +619,9 @@
     },
     "/v1/green-score": {
       "post": {
+        "tags": [
+          "compute"
+        ],
         "summary": "Green Score",
         "description": "Compute the green-score of a recipe given as a list of ingredients.\n\nThe notes are translated in the request ``lang`` (default ``en``).",
         "operationId": "green_score_v1_green_score_post",
@@ -513,11 +656,77 @@
               }
             }
           }
-        }
+        },
+        "parameters": []
+      }
+    },
+    "/v1/fr-impact-score": {
+      "post": {
+        "tags": [
+          "compute",
+          "beta"
+        ],
+        "summary": "Fr Impact Score Endpoint",
+        "description": "Compute the french environmental impact score of a recipe.\n\nSame request as ``/v1/green-score`` without ``accounted_weights``.\nOnly France is supported for now: any other (or missing) country is\nrejected with a 422. OFF failures are surfaced as a 502.\n\nThis is a beta endpoint, result is not yet guaranteed to be accurate,\nand the API may change in the future.",
+        "operationId": "fr_impact_score_endpoint_v1_fr_impact_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrImpactScoreRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrImpactScoreResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StrDetailError"
+                    }
+                  ],
+                  "title": "Response 422 Fr Impact Score Endpoint V1 Fr Impact Score Post"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Open Food Facts failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StrDetailError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": []
       }
     },
     "/v1/convert-quantity": {
       "get": {
+        "tags": [
+          "compute"
+        ],
         "summary": "Convert Quantity",
         "description": "Convert a quantity given as ``(value, unit)`` to grams.\n\nFor some conversions, ingredient is needed.\n\nGetting the quantities in grams is needed for green-score computation,\nand possibly other scores.",
         "operationId": "convert_quantity_v1_convert_quantity_get",
@@ -562,6 +771,25 @@
               "title": "Ingredient Id"
             },
             "description": "Taxonomy id of the ingredient.\n\nRequired when the unit is a volume unit (to look up density_g_per_ml) or the 'item' sentinel (to look up average_weight_per_unit).\n\nOptional for mass units."
+          },
+          {
+            "name": "ingredientId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Alias for **ingredient_id**",
+              "title": "ingredientId"
+            },
+            "description": "Alias for **ingredient_id**",
+            "deprecated": true
           }
         ],
         "responses": {
@@ -636,21 +864,21 @@
       },
       "ConvertQuantityResponse": {
         "properties": {
-          "quantity_g": {
+          "quantityG": {
             "type": "number",
-            "title": "Quantity G",
+            "title": "Quantityg",
             "description": "The quantity converted to grams"
           }
         },
         "type": "object",
         "required": [
-          "quantity_g"
+          "quantityG"
         ],
         "title": "ConvertQuantityResponse",
         "description": "Response model for the ``GET /v1/convert-quantity`` endpoint.",
         "examples": [
           {
-            "quantity_g": 2000
+            "quantityG": 2000
           }
         ]
       },
@@ -712,7 +940,7 @@
             "title": "Synonyms",
             "description": "Synonyms in the requested language. Only present in the response when include_synonyms is true."
           },
-          "country_code": {
+          "countryCode": {
             "anyOf": [
               {
                 "type": "string"
@@ -721,7 +949,7 @@
                 "type": "null"
               }
             ],
-            "title": "Country Code",
+            "title": "Countrycode",
             "description": "ISO 3166-1 alpha-2 country code"
           }
         },
@@ -830,19 +1058,19 @@
             "title": "Separator",
             "description": "Detected column separator character"
           },
-          "has_header": {
+          "hasHeader": {
             "type": "boolean",
-            "title": "Has Header",
+            "title": "Hasheader",
             "description": "Whether the first non-empty row was treated as a header"
           },
-          "row_count": {
+          "rowCount": {
             "type": "integer",
-            "title": "Row Count",
+            "title": "Rowcount",
             "description": "Number of non-empty data rows"
           },
-          "sample_size": {
+          "sampleSize": {
             "type": "integer",
-            "title": "Sample Size",
+            "title": "Samplesize",
             "description": "Number of valid data rows used to detect column roles"
           },
           "columns": {
@@ -859,16 +1087,16 @@
             },
             "type": "array",
             "title": "Warnings",
-            "description": "Non-fatal detection warnings, translated in the request language",
+            "description": "Non-fatal detection warnings, translated in the request language. Known ``id`` values, with their ``params``:\n\n- ``csv.warnings.rows_without_number``: rows skipped because they had no numeric quantity (``rows``: comma-separated row numbers).\n- ``csv.warnings.rows_missing_quantity``: rows skipped because the quantity column was empty, un-parsable or invalid (eg. negative) (``rows``).\n- ``csv.warnings.rows_missing_ingredient``: rows skipped because they had no ingredient name (``rows``).\n- ``csv.warnings.ragged_rows``: rows with a different number of columns (``rows``).\n- ``csv.warnings.ambiguous_columns``: columns matching several roles equally and left unassigned (``columns``: comma-separated column references).\n- ``csv.warnings.duplicate_ingredient_columns``: extra ingredient columns ignored (``columns``).\n- ``csv.warnings.duplicate_quantity_columns``: extra quantity columns ignored (``columns``).\n- ``csv.warnings.duplicate_unit_columns``: extra unit columns ignored (``columns``).\n- ``csv.warnings.duplicate_origin_columns``: extra origin columns ignored (``columns``).\n- ``csv.warnings.ingredient_fallback_taxonomy``: no clear ingredient column, one chosen from taxonomy matches (``column``: 1-based column index or column header).\n- ``csv.warnings.ingredient_fallback_shape``: no ingredient name matched the taxonomy, one column chosen from its text shape (``column``: 1-based column index or column header).\n- ``csv.warnings.multiple_origins``: several origins found, only the first kept (``rows``).\n- ``csv.warnings.extra_ingredients``: the parser returned more ingredients than data rows, the extra ones were ignored (``count``: number of extra results).\n- ``csv.warnings.missing_ingredients``: the parser returned no result for some rows (``count``: number of missing rows, ``rows``).",
             "default": []
           }
         },
         "type": "object",
         "required": [
           "separator",
-          "has_header",
-          "row_count",
-          "sample_size",
+          "hasHeader",
+          "rowCount",
+          "sampleSize",
           "columns"
         ],
         "title": "CsvDetection",
@@ -883,13 +1111,433 @@
                 "role": "ingredient"
               }
             ],
-            "has_header": true,
-            "row_count": 12,
-            "sample_size": 10,
+            "hasHeader": true,
+            "rowCount": 12,
+            "sampleSize": 10,
             "separator": "\t",
             "warnings": []
           }
         ]
+      },
+      "FrImpactCompositionItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the resolved ingredient"
+          },
+          "mass": {
+            "type": "number",
+            "title": "Mass",
+            "description": "Mass of the ingredient in kg"
+          },
+          "score": {
+            "$ref": "#/components/schemas/FrImpactCompositionScore",
+            "description": "The entry ecobalyse score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "mass",
+          "score"
+        ],
+        "title": "FrImpactCompositionItem",
+        "description": "One entry of the ecobalyse composition (a resolved ingredient and its cost)."
+      },
+      "FrImpactCompositionScore": {
+        "properties": {
+          "ecs": {
+            "type": "number",
+            "title": "Ecs",
+            "description": "The ECS (ecosystem cost) of the entry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ecs"
+        ],
+        "title": "FrImpactCompositionScore",
+        "description": "The ecobalyse score of one composition entry."
+      },
+      "FrImpactEcobalyse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The ecobalyse id the ingredient resolves to"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The ecobalyse name of that id"
+          },
+          "isProxy": {
+            "type": "boolean",
+            "title": "Isproxy",
+            "description": "True when the match comes from ``ecobalyse_proxy_id`` (a proxy food) rather than a direct ``ecobalyse_id``"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "isProxy"
+        ],
+        "title": "FrImpactEcobalyse",
+        "description": "The ecobalyse match of an ingredient, direct or through a proxy.",
+        "examples": [
+          {
+            "id": "f3410a4c-8760-4d79-b1be-7bc961483b6e",
+            "isProxy": false,
+            "name": "Oeuf, d\u00e9coquill\u00e9, de poule, de cane ou d'oie, cru"
+          }
+        ]
+      },
+      "FrImpactIngredient": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The request line id of the ingredient"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The ingredient name: its taxonomy label in the request language, or the recipe's free-text name when it has no match"
+          },
+          "taxonomyId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taxonomyid",
+            "description": "OFF taxonomy id of the ingredient, null when not in taxonomy"
+          },
+          "ecobalyse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrImpactEcobalyse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ecobalyse match, null when OFF found none (not scored)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "FrImpactIngredient",
+        "description": "One parsed ingredient of the recipe, as seen by OFF."
+      },
+      "FrImpactScoreDebug": {
+        "properties": {
+          "offResponse": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Offresponse",
+            "description": "The whole raw JSON response returned by OFF"
+          }
+        },
+        "type": "object",
+        "required": [
+          "offResponse"
+        ],
+        "title": "FrImpactScoreDebug",
+        "description": "Debug details of an FR impact score computation (only when requested)."
+      },
+      "FrImpactScoreRequest": {
+        "properties": {
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeIngredientInput"
+            },
+            "type": "array",
+            "title": "Ingredients",
+            "description": "The ingredients of the recipe"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "Country code (ISO 3166-1 alpha-2) to compute the distance modifier for the recipe.If not provided, the distance will always be world"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang",
+            "description": "Language code used to translate the notes (e.g. 'fr'). Defaults to 'en'; unknown languages fall back to en-US."
+          },
+          "debug": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debug",
+            "description": "When true, the response includes a ``debug`` field with OFF's whole raw response. Meant for troubleshooting only."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ingredients"
+        ],
+        "title": "FrImpactScoreRequest",
+        "description": "Request body for the french environmental impact score endpoint.\n\nSame shape as the :class:`RecipeScoreRequest` (the green-score request\nwithout ``accounted_weights``). The country restriction (only France is\nsupported for now) is a business rule enforced in\n:func:`api.fr_impact_score.compute_fr_impact_score`,\nso the request shape stays the same for every country.\n\nSetting ``debug`` to true adds a ``debug`` field to the response,\ncontaining OFF's whole raw response.",
+        "examples": [
+          {
+            "country": "FR",
+            "ingredients": [
+              {
+                "codifiedIngredient": {
+                  "id": "en:apple",
+                  "isInTaxonomy": true,
+                  "label": "Apple"
+                },
+                "id": "i1",
+                "isInSeason": false,
+                "labels": [],
+                "name": "apple",
+                "weight": 150
+              }
+            ],
+            "lang": "en"
+          }
+        ]
+      },
+      "FrImpactScoreResponse": {
+        "properties": {
+          "ecsPerProduct": {
+            "type": "number",
+            "title": "Ecsperproduct",
+            "description": "Total ECS of the recipe"
+          },
+          "ecsPer100gOr100ml": {
+            "type": "number",
+            "title": "Ecsper100Gor100Ml",
+            "description": "ECS of the recipe per 100g or 100ml"
+          },
+          "ecsPer": {
+            "type": "string",
+            "title": "Ecsper",
+            "description": "Basis of the per-100 score (e.g. '100g')"
+          },
+          "stages": {
+            "$ref": "#/components/schemas/FrImpactStages",
+            "description": "Impact breakdown by life cycle stage"
+          },
+          "composition": {
+            "items": {
+              "$ref": "#/components/schemas/FrImpactCompositionItem"
+            },
+            "type": "array",
+            "title": "Composition",
+            "description": "The ecobalyse composition entries, as resolved by OFF",
+            "default": []
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/FrImpactIngredient"
+            },
+            "type": "array",
+            "title": "Ingredients",
+            "description": "The parsed ingredients, aligned with the request lines",
+            "default": []
+          },
+          "missingIngredientIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missingingredientids",
+            "description": "Request line ids of the ingredients that resolved to neither an ecobalyse id nor a proxy: they could not be scored",
+            "default": []
+          },
+          "debug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrImpactScoreDebug"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Debug details (OFF text and raw OFF response), only filled when the request asked for it (null otherwise)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "ecsPerProduct",
+          "ecsPer100gOr100ml",
+          "ecsPer",
+          "stages"
+        ],
+        "title": "FrImpactScoreResponse",
+        "description": "Response model for the french environmental impact score endpoint.\n\nThe score is only returned when OFF could compute it: skipped or failed\ncomputations are surfaced as HTTP errors instead (see ``api.api``).",
+        "examples": [
+          {
+            "composition": [
+              {
+                "mass": 1.48,
+                "name": "\u0153uf",
+                "score": {
+                  "ecs": 2062.9
+                }
+              },
+              {
+                "mass": 0.23,
+                "name": "lait",
+                "score": {
+                  "ecs": 33.83
+                }
+              }
+            ],
+            "ecsPer": "100g",
+            "ecsPer100gOr100ml": 102.67,
+            "ecsPerProduct": 2464.03,
+            "ingredients": [
+              {
+                "ecobalyse": {
+                  "id": "f3410a4c-8760-4d79-b1be-7bc961483b6e",
+                  "isProxy": false,
+                  "name": "Oeuf, d\u00e9coquill\u00e9, cru"
+                },
+                "id": "i1",
+                "name": "\u0153uf",
+                "taxonomyId": "en:egg"
+              }
+            ],
+            "missingIngredientIds": [],
+            "stages": {
+              "assembly": 0,
+              "distribution": 3.81,
+              "endOfLife": 0,
+              "materials": 2122.8,
+              "packaging": 0,
+              "transform": 0,
+              "transports": 337.42,
+              "usage": 0
+            }
+          }
+        ]
+      },
+      "FrImpactStages": {
+        "properties": {
+          "assembly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assembly"
+          },
+          "distribution": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distribution"
+          },
+          "endOfLife": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endoflife"
+          },
+          "materials": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materials"
+          },
+          "packaging": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packaging"
+          },
+          "transform": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transform"
+          },
+          "transports": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transports"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage"
+          }
+        },
+        "type": "object",
+        "title": "FrImpactStages",
+        "description": "Impact breakdown by life cycle stage (all optional, OFF may omit some)."
       },
       "GreenScoreRequest": {
         "properties": {
@@ -913,11 +1561,6 @@
             "title": "Country",
             "description": "Country code (ISO 3166-1 alpha-2) to compute the distance modifier for the recipe.If not provided, the distance will always be world"
           },
-          "accountedWeights": {
-            "$ref": "#/components/schemas/AccountedWeights",
-            "description": "Accounted weights for the ponderated sum.\n\n    * scorable takes the ratio of each ingredient compared to the total weight of ingredients that have an EF score\n    * total takes the ratio of each ingredient compared to the total weight of all ingredients, including unmatched ones\n    ",
-            "default": "scorable"
-          },
           "lang": {
             "anyOf": [
               {
@@ -929,6 +1572,11 @@
             ],
             "title": "Lang",
             "description": "Language code used to translate the notes (e.g. 'fr'). Defaults to 'en'; unknown languages fall back to en-US."
+          },
+          "accountedWeights": {
+            "$ref": "#/components/schemas/AccountedWeights",
+            "description": "Accounted weights for the ponderated sum.\n\n    * scorable takes the ratio of each ingredient compared to the total weight of ingredients that have an EF score\n    * total takes the ratio of each ingredient compared to the total weight of all ingredients, including unmatched ones\n    ",
+            "default": "scorable"
           }
         },
         "type": "object",
@@ -936,7 +1584,7 @@
           "ingredients"
         ],
         "title": "GreenScoreRequest",
-        "description": "Request body for the green-score computation endpoint.\n\nIt is a thin wrapper around a list of ingredients",
+        "description": "Request body for the green-score computation endpoint.\n\nIt is the generic :class:`RecipeScoreRequest` plus the choice of which\ningredient weights are accounted for in the ratios.",
         "examples": [
           {
             "accountedWeights": "scorable",
@@ -953,18 +1601,6 @@
                 "labels": [],
                 "name": "apple",
                 "weight": 150
-              },
-              {
-                "codifiedIngredient": {
-                  "id": "en:wheat-flour",
-                  "isInTaxonomy": true,
-                  "label": "Wheat flour"
-                },
-                "id": "i2",
-                "isInSeason": false,
-                "labels": [],
-                "name": "wheat flour",
-                "weight": 200
               }
             ]
           }
@@ -983,6 +1619,18 @@
             ],
             "title": "Globalefscore",
             "description": "The computed global EF score of the recipe, null if no ingredients have a score"
+          },
+          "normalizedEfScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalizedefscore",
+            "description": "The normalized global EF score of the recipe (0-100 higher is better), null if no ingredients have a score"
           },
           "labelsBonus": {
             "anyOf": [
@@ -1078,7 +1726,7 @@
               }
             ],
             "title": "Notes",
-            "description": "Notes about the recipe-level score computation (e.g. seasonality), null when no ingredients have a score"
+            "description": "Notes about the recipe-level score computation, null when no ingredients have a score. Known ``id`` values:\n\n- ``notes.seasonality.no_fresh_produce``: the recipe has no fresh produce, so there is no seasonality bonus/malus (no ``params``).\n- ``notes.seasonality.all_in_season``: all fresh produce is in season, maximum seasonality bonus (no ``params``)."
           },
           "ingredientsNotes": {
             "anyOf": [
@@ -1096,7 +1744,7 @@
               }
             ],
             "title": "Ingredientsnotes",
-            "description": "Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score"
+            "description": "Per-ingredient notes keyed by ingredient id, only entries with at least one note are included, null if no ingredients have a score. Known ``id`` values, with their ``params``:\n\n- ``notes.label_not_scored``: a label does not contribute to the Green-Score (``label``: localized label name, ``label_id``: label taxonomy id).\n- ``notes.label_restricted``: a label bonus does not apply to this ingredient type (``label``: localized label name, ``label_id``: label taxonomy id, ``ingredient``: localized ingredient name, ``ingredient_id``: codified ingredient taxonomy id).\n- ``notes.epi.label_bonus``: the EPI modifier is skipped because the ingredient already has a label bonus (they are not cumulative; no ``params``).\n- ``notes.epi.no_origin``: no origin, the EPI modifier defaults to world (no ``params``).\n- ``notes.epi.not_found``: no EPI score for this origin, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id).\n- ``notes.distance.no_country``: the request had no country, the distance modifier defaults to world (no ``params``).\n- ``notes.distance.no_origin``: the ingredient has no origin, the distance modifier defaults to world (no ``params``).\n- ``notes.distance.not_found``: no distance score for this origin and country, the modifier defaults to world (``origin``: localized origin name, ``origin_id``: origin taxonomy id, ``country``: localized country name, ``country_id``: ISO-2 country code)."
           },
           "ingredients": {
             "items": {
@@ -1215,9 +1863,9 @@
         "examples": [
           {
             "agribalyse": {
-              "ciqual_code": "20001",
+              "ciqualCode": "20001",
               "code": "10001",
-              "name_fr": "Apple",
+              "nameFr": "Apple",
               "score": 0.3
             },
             "codeSource": "agribalyse_food_code",
@@ -1252,12 +1900,12 @@
           {
             "ingredients": [
               {
-                "has_ef_score": true,
+                "hasEfScore": true,
                 "id": "en:apple",
                 "label": "Apple"
               },
               {
-                "has_ef_score": false,
+                "hasEfScore": false,
                 "id": "en:wheat-flour",
                 "label": "Wheat flour"
               }
@@ -1348,7 +1996,7 @@
             "title": "Id",
             "description": "Message id, a key in the server translation files"
           },
-          "icu_template": {
+          "icuTemplate": {
             "anyOf": [
               {
                 "type": "string"
@@ -1357,7 +2005,7 @@
                 "type": "null"
               }
             ],
-            "title": "Icu Template",
+            "title": "Icutemplate",
             "description": "Translated ICU message template, with its {placeholders}"
           },
           "params": {
@@ -1388,11 +2036,12 @@
         "description": "A note about the computation of a score or of a parsed ingredient.\n\nThe computation only fills ``id`` and ``params``;\nthe translation fields (``icu_template`` and ``message``) are filled at the API boundary\n(see :func:`api.api_i18n.translate_notes`),\nso that the computation code never depends on a language.\nAPI consumers get both the raw material (``id``, ``params``, ``icu_template``) and a ready-to-display ``message``.",
         "examples": [
           {
-            "icu_template": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
+            "icuTemplate": "EPI modifier: EPI score for origin {origin} not found, defaulting to world",
             "id": "notes.epi.not_found",
-            "message": "EPI modifier: EPI score for origin en:france not found, defaulting to world",
+            "message": "EPI modifier: EPI score for origin France not found, defaulting to world",
             "params": {
-              "origin": "en:france"
+              "origin": "France",
+              "origin_id": "en:france"
             }
           }
         ]
@@ -1486,7 +2135,7 @@
             "title": "Name",
             "description": "Ingredient name as written in the recipe (free text)"
           },
-          "codified_ingredient": {
+          "codifiedIngredient": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CodifiedIngredient"
@@ -1497,7 +2146,7 @@
             ],
             "description": "Matched taxonomy ingredient, null when nothing matched"
           },
-          "quantity_g": {
+          "quantityG": {
             "anyOf": [
               {
                 "type": "number"
@@ -1506,7 +2155,7 @@
                 "type": "null"
               }
             ],
-            "title": "Quantity G",
+            "title": "Quantityg",
             "description": "Quantity in grams"
           },
           "origins": {
@@ -1535,7 +2184,7 @@
             "title": "Labels",
             "description": "Labels of the ingredient"
           },
-          "quantity_value": {
+          "quantityValue": {
             "anyOf": [
               {
                 "type": "number"
@@ -1544,10 +2193,10 @@
                 "type": "null"
               }
             ],
-            "title": "Quantity Value",
+            "title": "Quantityvalue",
             "description": "Numeric value of the quantity"
           },
-          "quantity_unit": {
+          "quantityUnit": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TaxonomyItem"
@@ -1571,9 +2220,9 @@
               }
             ],
             "title": "Notes",
-            "description": "Notes about the ingredient"
+            "description": "Notes about the ingredient produced while parsing it. Known ``id`` values:\n\n- ``notes.dropped_origins``: the parsed ingredient had several origins, which are not supported, so they were dropped. ``params``: ``origins`` (string), the raw origin string from the parser."
           },
-          "is_in_season": {
+          "isInSeason": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1582,10 +2231,10 @@
                 "type": "null"
               }
             ],
-            "title": "Is In Season",
+            "title": "Isinseason",
             "description": "Whether the ingredient is in season"
           },
-          "is_fresh_plant": {
+          "isFreshPlant": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1594,7 +2243,7 @@
                 "type": "null"
               }
             ],
-            "title": "Is Fresh Plant",
+            "title": "Isfreshplant",
             "description": "Whether the ingredient is a fresh plant"
           }
         },
@@ -1606,7 +2255,7 @@
         "description": "Ingredient model for Score My Recipe API.\n\nIt keeps the user's own wording (``name``, free text)\nseparate from the taxonomy ingredient scoring is based on\n(``codified_ingredient``, the \"environment match\").",
         "examples": [
           {
-            "codified_ingredient": {
+            "codifiedIngredient": {
               "id": "en:apple",
               "isInTaxonomy": true,
               "label": "Apple"
@@ -1624,13 +2273,13 @@
               "isInTaxonomy": true,
               "label": "France"
             },
-            "quantity_g": 150.0,
-            "quantity_unit": {
+            "quantityG": 150.0,
+            "quantityUnit": {
               "id": "xx:kg",
               "isInTaxonomy": true,
               "label": "kilogram"
             },
-            "quantity_value": 0.15
+            "quantityValue": 0.15
           }
         ]
       },
@@ -1788,21 +2437,21 @@
                   "role": "ingredient"
                 }
               ],
-              "has_header": true,
-              "row_count": 1,
-              "sample_size": 1,
+              "hasHeader": true,
+              "rowCount": 1,
+              "sampleSize": 1,
               "separator": "\t",
               "warnings": []
             },
             "ingredients": [
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:apple",
                   "isInTaxonomy": true,
                   "label": "Apple"
                 },
                 "name": "apple",
-                "quantity_g": 150.0
+                "quantityG": 150.0
               }
             ]
           }
@@ -1854,22 +2503,22 @@
           {
             "ingredients": [
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:apple",
                   "isInTaxonomy": true,
                   "label": "Apple"
                 },
                 "name": "apple",
-                "quantity_g": 150.0
+                "quantityG": 150.0
               },
               {
-                "codified_ingredient": {
+                "codifiedIngredient": {
                   "id": "en:wheat-flour",
                   "isInTaxonomy": true,
                   "label": "Wheat flour"
                 },
                 "name": "wheat flour",
-                "quantity_g": 200.0
+                "quantityG": 200.0
               }
             ]
           }
@@ -1915,10 +2564,10 @@
           "agribalyseCode"
         ],
         "title": "ScoredIngredient",
-        "description": "An ingredient alternative with its matching Agribalyse row code.\n\nMirrors the ``Ingredient`` structure (so it can be presented to the user just\nlike the ``get_ingredients`` results) and adds the Agribalyse row code that\nthe suggestion resolves to. Exposes camelCase aliases (matching the frontend\nconvention) for multi-word fields.",
+        "description": "An ingredient alternative with its matching Agribalyse row code.\n\nMirrors the ``Ingredient`` structure (so it can be presented to the user just\nlike the ``get_ingredients`` results) and adds the Agribalyse row code that\nthe suggestion resolves to.",
         "examples": [
           {
-            "agribalyse_code": "10001",
+            "agribalyseCode": "10001",
             "id": "en:apple",
             "label": "Apple"
           },
@@ -1928,6 +2577,21 @@
             "label": "Wheat flour"
           }
         ]
+      },
+      "StrDetailError": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "The error message, ready to display"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "StrDetailError",
+        "description": "Error body whose ``detail`` is a ready-to-display message.\n\nUsed by the endpoints raising ``HTTPException`` with a plain string detail\n(e.g. ``/v1/fr-impact-score``), as opposed to FastAPI's default validation\nerror body whose ``detail`` is a list of field errors."
       },
       "SuggestScoredIngredientResponse": {
         "properties": {
@@ -1973,12 +2637,12 @@
             "title": "Synonyms",
             "description": "Synonyms in the requested language. Only present in the response when include_synonyms is true."
           },
-          "has_ef_score": {
+          "hasEfScore": {
             "type": "boolean",
-            "title": "Has Ef Score",
+            "title": "Hasefscore",
             "description": "Whether the ingredient resolves to an Agribalyse row with an EF score, i.e. whether it can be scored in the green-score computation."
           },
-          "is_fresh_plant": {
+          "isFreshPlant": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1987,9 +2651,9 @@
                 "type": "null"
               }
             ],
-            "title": "Is Fresh Plant"
+            "title": "Isfreshplant"
           },
-          "is_in_season": {
+          "isInSeason": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1998,25 +2662,25 @@
                 "type": "null"
               }
             ],
-            "title": "Is In Season"
+            "title": "Isinseason"
           }
         },
         "type": "object",
         "required": [
           "id",
           "label",
-          "has_ef_score"
+          "hasEfScore"
         ],
         "title": "SuggestedIngredient",
         "description": "An ingredient returned by the autocomplete API (``get_ingredients``),\nannotated with whether it can be scored in the green-score computation.",
         "examples": [
           {
-            "has_ef_score": true,
+            "hasEfScore": true,
             "id": "en:apple",
             "label": "Apple"
           },
           {
-            "has_ef_score": false,
+            "hasEfScore": false,
             "id": "en:water",
             "label": "Water"
           }
@@ -2090,7 +2754,7 @@
             "title": "Synonyms",
             "description": "Synonyms in the requested language. Only present in the response when include_synonyms is true."
           },
-          "standard_unit": {
+          "standardUnit": {
             "anyOf": [
               {
                 "type": "string"
@@ -2099,7 +2763,7 @@
                 "type": "null"
               }
             ],
-            "title": "Standard Unit",
+            "title": "Standardunit",
             "description": "Standard unit the unit converts to (e.g. 'g', 'ml', 'kJ'). Omitted when the taxonomy does not define one for this unit."
           }
         },
@@ -2114,7 +2778,7 @@
           {
             "id": "en:gram",
             "label": "gram",
-            "standard_unit": "g",
+            "standardUnit": "g",
             "synonyms": [
               "g",
               "grams"
@@ -2144,12 +2808,12 @@
               {
                 "id": "en:gram",
                 "label": "gram",
-                "standard_unit": "g"
+                "standardUnit": "g"
               },
               {
                 "id": "en:cup",
                 "label": "cup",
-                "standard_unit": "ml"
+                "standardUnit": "ml"
               }
             ]
           }
@@ -2194,6 +2858,55 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ValidationErrorItem": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctx"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationErrorItem",
+        "description": "One field error, as returned by FastAPI in a validation ``detail`` list.\n\nFastAPI only defines that shape as a raw dict when generating the schema,\nso we model it to be able to document the validation error response."
       }
     }
   }

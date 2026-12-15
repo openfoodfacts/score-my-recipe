@@ -29,7 +29,15 @@ class LogLevel(StrEnum):
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="SCORE_MY_RECIPE_")
+    # Load ``server/.env`` when present (run from the ``server`` folder), so
+    # local development does not need every variable exported. A missing file is
+    # ignored, which is also the case inside the container (real env vars only).
+    model_config = SettingsConfigDict(
+        env_prefix="SCORE_MY_RECIPE_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     data_dir: Annotated[Path, Field(description="Directory where data is stored")] = Path("./data")
 
@@ -45,6 +53,27 @@ class Settings(BaseSettings):
         OpenFoodFactsEnvironments,
         Field(description="Environment to use for OpenFoodFacts API (prod or staging)"),
     ] = OpenFoodFactsEnvironments.PROD
+
+    off_user: Annotated[
+        str,
+        Field(
+            description=(
+                "Open Food Facts account used to authenticate write/product-services "
+                "calls (the FR environmental impact score requires it). "
+                "Empty by default."
+            ),
+        ),
+    ] = ""
+
+    off_password: Annotated[
+        str,
+        Field(
+            description=(
+                "Password of the Open Food Facts account ``off_user``. "
+                "Empty by default (the authenticated call then fails)."
+            ),
+        ),
+    ] = ""
 
     log_level: Annotated[
         LogLevel,

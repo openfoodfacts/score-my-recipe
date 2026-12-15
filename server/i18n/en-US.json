@@ -33,7 +33,7 @@
 	},
 	"notes": {
 		"dropped_origins": "Dropped origins because multiple origins are not supported: {origins}",
-		"label_restricted": "Label {label} bonus does not apply to ingredient {ingredient_id}",
+		"label_restricted": "Label {label} bonus does not apply to ingredient {ingredient}",
 		"label_not_scored": "Label {label} was not included in the Green-Score.",
 		"epi": {
 			"label_bonus": "EPI modifier: not applied, ingredient has a label bonus (EPI and label bonuses are not cumulative)",

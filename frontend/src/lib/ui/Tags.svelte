@@ -19,10 +19,9 @@
 	- Autocomplete suggestions appear when typing, with keyboard navigation support (ArrowUp/Down).
 -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { getAbortSignal } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import debounce from 'lodash.debounce';
 	import Fuse from 'fuse.js';
 	import { getMatchingTags } from '$lib/api/taxonomy';
 	import { findMatchingSuggestion } from '$lib/utils/taxonomyMatch';
@@ -65,6 +64,16 @@
 		// are accepted. Non-matching typed values are silently ignored (no tag
 		// added, the text stays in the input so the user can correct it).
 		restrictToSuggestions?: boolean;
+		// Accessible name for the widget's text input, used when no native
+		// <label for> points to it (e.g. per-row ingredient fields whose caption
+		// lives in a shared header). Makes the input reachable by role + name.
+		ariaLabel?: string;
+		// How the selected tag's text behaves when it is wider than the widget.
+		// ``inline`` keeps it on one line (truncated): used by narrow single-value
+		// selectors such as the unit picker. ``wrap`` lets it flow on several
+		// lines so long values (labels, country names) stay fully readable in
+		// narrow grid cells. Defaults to ``wrap``.
+		tagLayout?: 'inline' | 'wrap';
 	};
 
 	type Suggestion = {
@@ -83,7 +92,9 @@
 		formatLabel = (tag: TaxonomyItem) => tag.label,
 		selectListClasses = 'w-full',
 		allowedItems = null,
-		restrictToSuggestions = false
+		restrictToSuggestions = false,
+		ariaLabel,
+		tagLayout = 'wrap'
 	}: Props = $props();
 
 	// Border treatment mirrors the focus state: red when invalid, otherwise the
@@ -106,71 +117,69 @@
 	let editingInput = $state<HTMLInputElement>();
 	let editSession = 0;
 
-	// Track active search value (newValue for additions, editingValue for inline edits)
-	let activeSearchValue = $derived(editingIndex === -1 ? newValue : editingValue);
+	// Track the active query for additions and inline edits.
+	let activeQuery = $derived((editingIndex === -1 ? newValue : editingValue).trim());
 
-	// Reactive bounds check: reset suggestion index to -1 if list shrinks under it
-	$effect(() => {
-		if (autoCompleteIndex >= currentSuggestions.length) {
-			autoCompleteIndex = -1;
-		}
-	});
-
-	async function rawFetchSuggestions(value: string): Promise<void> {
-		const q = value.trim();
-
-		// When allowedItems is provided, filter them locally with Fuse
-		// instead of fetching from the taxonomy API. Used by the unit
-		// selector to show only compatible units.
-		if (allowedItems) {
-			if (q.length < minChars) {
-				currentSuggestions = allowedItems.slice(0, 30).map((item) => ({ item }));
+	/**
+	 * Use local suggestions where provided (compatible units), otherwise fetch from the taxonomy API.
+	 * Discard asynchronous results once the search that requested them has been replaced.
+	 */
+	async function fetchSuggestions(
+		query: string,
+		type: string,
+		localItems: TaxonomyItem[] | null,
+		threshold: number,
+		signal: AbortSignal
+	): Promise<void> {
+		if (localItems) {
+			if (query.length < threshold) {
+				currentSuggestions = localItems.slice(0, 30).map((item) => ({ item }));
 				return;
 			}
-			const fuse = new Fuse(allowedItems, {
+			const fuse = new Fuse(localItems, {
 				keys: ['label', 'synonyms'],
 				includeScore: true,
 				minMatchCharLength: 1,
 				ignoreDiacritics: true
 			});
 			const results = fuse
-				.search(q)
+				.search(query)
 				.sort((a, b) => (a.score ?? 0) - (b.score ?? 0))
 				.slice(0, 30);
 			currentSuggestions = results.map((r) => ({ item: r.item }));
 			return;
 		}
 
-		// Default: fetch from the taxonomy API
-		if (q.length < minChars) {
-			currentSuggestions = [];
+		if (query.length < threshold) {
 			return;
 		}
 		try {
-			const resp = await getMatchingTags(tagtype, q);
-			// see later how to show synonyms in the UI
-			currentSuggestions = resp.suggestions.map((s) => ({ item: s }));
-		} catch (e) {
-			console.error('Failed to fetch tag suggestions', e);
-			currentSuggestions = [];
+			const resp = await getMatchingTags(type, query);
+			if (!signal.aborted) {
+				currentSuggestions = resp.suggestions.map((s) => ({ item: s }));
+			}
+		} catch (error) {
+			if (!signal.aborted) {
+				console.error('Failed to fetch tag suggestions', error);
+			}
 		}
 	}
-	// this will be the debounced version of rawFetchSuggestions, to avoid too many API calls
-	let fetchSuggestions: ReturnType<typeof debounce> | undefined;
 
-	onMount(() => {
-		fetchSuggestions = debounce(rawFetchSuggestions, 500);
-		return () => fetchSuggestions?.cancel?.();
-	});
-
-	// fetch suggestion as soon as inputValue changes, or when the allowed
-	// items list changes (e.g. the compatible units are re-fetched)
 	$effect(() => {
-		if (fetchSuggestions) {
-			// Read allowedItems so the effect re-runs when it changes
-			void allowedItems;
-			fetchSuggestions(activeSearchValue);
-		}
+		const query = activeQuery;
+		const type = tagtype;
+		const localItems = allowedItems;
+		const threshold = minChars;
+		const signal = getAbortSignal();
+
+		// A previous search's options must not remain selectable during debounce.
+		currentSuggestions = [];
+		autoCompleteIndex = -1;
+		const timeout = setTimeout(
+			() => void fetchSuggestions(query, type, localItems, threshold, signal),
+			500
+		);
+		return () => clearTimeout(timeout);
 	});
 
 	/**
@@ -490,7 +499,10 @@
 							{#if suggestionIcon}
 								{@render suggestionIcon(item)}
 							{/if}
-							<span class="block truncate">{formatLabel(item)}</span>
+							<!-- `break-words` lets long labels wrap inside a widish but
+							     still bounded dropdown; `min-w-0` lets the flex item
+							     shrink so the wrap actually happens instead of overflowing. -->
+							<span class="block min-w-0 break-words">{formatLabel(item)}</span>
 						</button>
 					</li>
 				{/each}
@@ -502,11 +514,16 @@
 <!-- Tag widget -->
 <div
 	{id}
-	class="bg-base-100 {borderClass} flex h-auto min-h-12 w-full flex-wrap gap-x-1.5 gap-y-1 rounded-md"
+	class="bg-base-100 {borderClass} flex h-auto min-h-12 w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md"
 >
 	<!-- each value of the tag (multi valued) -->
 	{#each tags as tag, index (tag)}
-		<div class="badge badge-ghost flex h-min items-center py-2" transition:fade={{ duration: 100 }}>
+		<!-- `max-w-full min-w-0` keeps a selected badge inside the widget width,
+		     and `tagLayout` decides whether its text truncates or wraps. -->
+		<div
+			class="badge badge-ghost flex h-min max-w-full min-w-0 items-center py-2"
+			transition:fade={{ duration: 100 }}
+		>
 			{#if editingIndex === index}
 				<!-- Existing tag editing input with autocomplete dropdown -->
 				<div class="dropdown">
@@ -539,7 +556,9 @@
 			{:else}
 				<!-- Tag already added, visible as a label -->
 				<span
-					class="cursor-pointer truncate"
+					class="cursor-pointer {tagLayout === 'inline'
+						? 'truncate whitespace-nowrap'
+						: 'min-w-0 break-words whitespace-pre-wrap'}"
 					ondblclick={() => startEditing(index, tag)}
 					title="Double-click to edit"
 					role="button"
@@ -556,7 +575,7 @@
 			{/if}
 			<!-- Remove tag button -->
 			<button
-				class="hover:bg-base-300 ml-1 cursor-pointer p-1 leading-0"
+				class="hover:bg-base-300 ml-1 shrink-0 cursor-pointer p-1 leading-0"
 				onclick={() => removeTag(index)}
 				aria-label={`Remove tag "${tag.label}"`}
 			>
@@ -571,6 +590,7 @@
 			<input
 				type="text"
 				class="input input-bordered w-full bg-transparent outline-hidden"
+				aria-label={ariaLabel}
 				onkeydown={inputHandler}
 				onblur={inputBlurHandler}
 				bind:value={newValue}
