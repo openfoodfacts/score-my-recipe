@@ -145,7 +145,7 @@ async def get_environmental_impact(
     #       "product_quantity": 2060,
     #       "product_quantity_unit": "g",
     #       "ingredients": [
-    #         {"id": "auniestanuiets", "labels": "en:eu-organic,en:vegan", "origins": "en:france", "quantity_g": 2000},
+    #         {"id": "en:potatoes", "labels": "en:eu-organic,en:vegan", "origins": "en:france", "quantity_g": 2000},
     #         {"id": "en:egg", "quantity_g": 60}
     #        ]
     #     }
