@@ -134,6 +134,24 @@ async def get_environmental_impact(
     The second item is the response body exactly as decoded from OFF,
     so callers can expose it for debugging.
     """
+    # A way to test it with curl is:
+    # curl -s -X POST "https://world.openfoodfacts.org/api/v3/product_services" :
+    #   -H "User-Agent: test parsing" --cookie "session=" -H "Content-Type: application/json" -d "
+    #   { \"user_id\":\"$OFF_USER\", \"password\":\"$OFF_PASSWORD\", "'
+    #     "services": ["extend_ingredients", "estimate_ingredients_percent", "estimate_environmental_impact"],
+    #     "fields": ["ingredients", "environmental_impact", "misc_tags"],
+    #     "product": {
+    #       "lc": "en",
+    #       "product_quantity": 2060,
+    #       "product_quantity_unit": "g",
+    #       "ingredients": [
+    #         {"id": "auniestanuiets", "labels": "en:eu-organic,en:vegan", "origins": "en:france", "quantity_g": 2000},
+    #         {"id": "en:egg", "quantity_g": 60}
+    #        ]
+    #     }
+    #   }
+    #   '|python3 -m json.tool
+
     url = f"{off_api.product.base_url}/api/v3/product_services"
     body = build_environmental_impact_body(ingredients, total_mass_g)
 
