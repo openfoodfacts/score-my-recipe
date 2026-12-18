@@ -18,6 +18,7 @@
 	import { _ } from '$lib/i18n';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
+	import Logo from '$lib/ui/Logo.svelte';
 	import RecipeRowEditor from '$lib/ui/RecipeRowEditor.svelte';
 	import RecipeSummary from '$lib/ui/RecipeSummary.svelte';
 	import ScoreDisplay from '$lib/ui/ScoreDisplay.svelte';
@@ -545,7 +546,7 @@
 {:else}
 	<div class="mx-auto max-w-7xl px-4 py-8">
 		{#if savedRecipeSession.missingRecipe}
-			<div class="alert alert-warning mb-6" role="alert">
+			<div class="alert alert-warning mb-6 print:hidden" role="alert">
 				<span>
 					{$_('recipe.saved_not_found', {
 						default: 'This saved recipe could not be found. It may have been deleted.'
@@ -559,12 +560,19 @@
 		     the user can check the parsed ingredients before reading the score. -->
 		<div
 			id={SUMMARY_ANCHOR_ID}
-			class="mb-8 flex scroll-mt-4 flex-col gap-4 lg:flex-row lg:items-start"
+			class="mb-8 flex scroll-mt-4 flex-col gap-4 lg:flex-row lg:items-start print:mb-0 print:gap-3"
 		>
+			<!-- Print-only header: the navbar (which carries the logo) is hidden
+			     when printing, so the brand goes on top of the printed score. -->
+			<div class="hidden print:mb-4 print:block">
+				<Logo />
+			</div>
+
 			<!-- Right half: score -->
 			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
 				<!-- Country selector + save recipe, in a panel above the score -->
-				<div class="bg-base-200 rounded-lg p-4">
+				<!-- Hidden when printing: only the summary and the score panels are printable. -->
+				<div class="bg-base-200 rounded-lg p-4 print:hidden">
 					<div class="flex flex-wrap items-end gap-4">
 						<CountrySelect
 							bind:value={country}
@@ -589,6 +597,13 @@
 							computeFreshScore={computeScoreForSave}
 							onsaved={handleSaved}
 						/>
+						<button
+							class="btn btn-ghost"
+							onclick={() => window.print()}
+							disabled={isScoreLoading || isScoreStale || isEnvScorePending || !hasIngredients}
+						>
+							{$_('recipe.print', { default: 'Print' })}
+						</button>
 					</div>
 				</div>
 
@@ -626,7 +641,7 @@
 		</div>
 
 		{#if savedRecipeSession.sharedRecipeInvalid}
-			<div class="alert alert-warning mb-6" role="alert">
+			<div class="alert alert-warning mb-6 print:hidden" role="alert">
 				<span>
 					{$_('recipe.share.invalid', {
 						default: 'This shared recipe link is invalid or corrupted.'
@@ -636,20 +651,23 @@
 		{/if}
 
 		<!-- Recipe details (editable title and description) -->
-		<div class="mb-8">
+		<div class="mb-8 print:hidden">
 			<h1 class="sr-only">{title.trim() || $_('recipe.title', { default: 'Recipe Editor' })}</h1>
 			<RecipeDetailsFields bind:title bind:description headingTitle />
 		</div>
 
-		<!-- Ingredients List (row edition logic delegated to RecipeRowEditor) -->
-		<RecipeRowEditor
-			bind:ingredients
-			{missingIngredientIds}
-			ingredientNotes={isScoreLoading ? undefined : greenScore?.ingredientsNotes}
-		/>
+		<!-- Ingredients List (row edition logic delegated to RecipeRowEditor).
+		     Not printed: the read-only summary already lists the ingredients. -->
+		<div class="print:hidden">
+			<RecipeRowEditor
+				bind:ingredients
+				{missingIngredientIds}
+				ingredientNotes={isScoreLoading ? undefined : greenScore?.ingredientsNotes}
+			/>
+		</div>
 
 		<!-- Actions -->
-		<div class="mt-6 flex flex-wrap items-end gap-4">
+		<div class="mt-6 flex flex-wrap items-end gap-4 print:hidden">
 			<CountrySelect
 				bind:value={country}
 				showNoCountryWarning={hasNoCountryNote}

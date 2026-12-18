@@ -56,3 +56,18 @@
 	--radius-field: 1rem;
 	--radius-box: 0.5rem;
 }
+
+/*
+ Print styles.
+
+ Only the recipe summary and the score panels are meant to be printed (see
+ `routes/score/+page.svelte`); the rest of the chrome is hidden with `print:`
+ utilities. Here we keep the DaisyUI panel backgrounds (browsers drop them by
+ default) so the printed score looks like the screen.
+*/
+@media print {
+	.bg-base-200 {
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+}

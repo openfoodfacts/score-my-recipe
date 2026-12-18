@@ -533,4 +533,46 @@ test.describe('Recipe green-score integration', () => {
 		await page.locator('#country-select-bottom').selectOption('ES');
 		await expect(page.locator('#environmental-score-panel')).toHaveCount(0);
 	});
+
+	test('only the recipe summary and score panels are printed', async ({ page }) => {
+		// Same offline setup as the main scenario.
+		await page.route('**/*', (route) => {
+			const { hostname } = new URL(route.request().url());
+			return hostname === 'localhost' || hostname === '127.0.0.1'
+				? route.continue()
+				: route.abort();
+		});
+		await page.goto('/');
+		await page.waitForLoadState('networkidle');
+		await page.locator('.locale-selector select').selectOption('fr-FR');
+		await page.getByRole('link', { name: 'Notez une recette' }).click();
+		await page.locator('#recipe-text').fill(RECIPE_TEXT);
+		await page.getByRole('button', { name: 'Noter la recette' }).click();
+		await expect(page).toHaveURL(/\/score$/);
+		await expect(page.locator('img#green-score-logo')).toBeVisible({ timeout: 15_000 });
+
+		// The print-only brand header is hidden on screen.
+		const printLogo = page.locator('#recipe-summary').getByAltText('Open Food Facts', {
+			exact: true
+		});
+		await expect(printLogo).toBeHidden();
+
+		// Simulate paper output.
+		await page.emulateMedia({ media: 'print' });
+
+		// Only the score band is kept: the chrome and the editor are hidden.
+		await expect(page.locator('#recipe-summary')).toBeVisible();
+		// The logo (and its "for the recipes" tagline) heads the printed page.
+		await expect(printLogo).toBeVisible();
+		await expect(
+			page.locator('#recipe-summary').getByText('pour les recettes', { exact: true })
+		).toBeVisible();
+		await expect(page.locator('img#green-score-logo')).toBeVisible();
+		await expect(page.locator('nav[data-sticky-header]')).toBeHidden();
+		// The footer has no landmark role; address it by its "Restez informé" heading.
+		await expect(page.getByRole('heading', { name: 'Restez informé' })).toBeHidden();
+		// The editor and the country/actions panel stay in the DOM but are hidden.
+		await expect(page.locator('[data-ingredient-row]').first()).toBeHidden();
+		await expect(page.getByRole('button', { name: 'Imprimer' })).toBeHidden();
+	});
 });
