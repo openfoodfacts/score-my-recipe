@@ -71,7 +71,7 @@
 			<span>{(hostname === 'localhost' ? 'LOCALHOST - ' : 'STAGING - ').repeat(8)}</span>
 		</div>
 	{/if}
-	<div class="print:hidden">
+	<div class="print:hidden contents">
 		<Navbar />
 	</div>
 	<div class="w-full">
