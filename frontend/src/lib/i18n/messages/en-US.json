@@ -94,6 +94,7 @@
 		"ignored_weight": "of total weight",
 		"no_score": "No score available. Add ingredients with weights to compute the score.",
 		"compute_score": "Compute score",
+		"print": "Print",
 		"country": "Country",
 		"country_placeholder": "Select your country",
 		"country_load_error": "Could not load countries",

@@ -66,15 +66,19 @@
 	{#if hostname === 'localhost' || hostname === 'ui.recipes.openfoodfacts.net'}
 		<div
 			style="background:repeating-linear-gradient( -30deg, white, orange 15px);text-wrap: nowrap;"
-			class="p-1 text-center"
+			class="p-1 text-center print:hidden"
 		>
 			<span>{(hostname === 'localhost' ? 'LOCALHOST - ' : 'STAGING - ').repeat(8)}</span>
 		</div>
 	{/if}
-	<Navbar />
+	<div class="contents print:hidden">
+		<Navbar />
+	</div>
 	<div class="w-full">
 		{@render children?.()}
 	</div>
 </div>
 
-<Footer />
+<div class="print:hidden">
+	<Footer />
+</div>
