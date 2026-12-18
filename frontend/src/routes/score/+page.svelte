@@ -557,7 +557,7 @@
 
 		<!-- Print-only header: the navbar (which carries the logo) is hidden
 				when printing, so the brand goes on top of the printed score. -->
-		<div id="#print-header-logo" class="hidden print:mb-4 print:block">
+		<div id="print-header-logo" class="hidden print:mb-4 print:block">
 			<Logo />
 		</div>
 
