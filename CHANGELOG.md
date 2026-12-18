@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0](https://github.com/openfoodfacts/score-my-recipe/compare/v1.2.0...v1.3.0) (2026-12-18)
+
+
+### Features
+
+* auto-fill taxonomy match from ingredient name ([#175](https://github.com/openfoodfacts/score-my-recipe/issues/175)) ([2bb7ad1](https://github.com/openfoodfacts/score-my-recipe/commit/2bb7ad1d2a75a194bfc127c4ab48cbae40fe50e4))
+* show unit symbols in the recipe summary ([#171](https://github.com/openfoodfacts/score-my-recipe/issues/171)) ([2c92332](https://github.com/openfoodfacts/score-my-recipe/commit/2c92332e7223b8da44d555d63fb611a2f5560ed6))
+* unscored threshold ([#174](https://github.com/openfoodfacts/score-my-recipe/issues/174)) ([6344121](https://github.com/openfoodfacts/score-my-recipe/commit/6344121ad4e855101f8ee760cd0d4f712ca0bb74))
+
 ## [1.2.0](https://github.com/openfoodfacts/score-my-recipe/compare/v1.1.2...v1.2.0) (2026-12-15)
 
 
