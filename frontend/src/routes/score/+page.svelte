@@ -555,6 +555,12 @@
 			</div>
 		{/if}
 
+		<!-- Print-only header: the navbar (which carries the logo) is hidden
+				when printing, so the brand goes on top of the printed score. -->
+		<div class="hidden print:mb-4 print:block">
+			<Logo />
+		</div>
+
 		<!-- Top band: read-only recipe summary (left) and score (right).
 		     On mobile the summary column comes first (see the order utilities) so
 		     the user can check the parsed ingredients before reading the score. -->
@@ -562,11 +568,6 @@
 			id={SUMMARY_ANCHOR_ID}
 			class="mb-8 flex scroll-mt-4 flex-col gap-4 lg:flex-row lg:items-start print:mb-0 print:gap-3"
 		>
-			<!-- Print-only header: the navbar (which carries the logo) is hidden
-			     when printing, so the brand goes on top of the printed score. -->
-			<div class="hidden print:mb-4 print:block">
-				<Logo />
-			</div>
 
 			<!-- Right half: score -->
 			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
