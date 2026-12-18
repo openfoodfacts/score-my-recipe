@@ -552,9 +552,7 @@ test.describe('Recipe green-score integration', () => {
 		await expect(page.locator('img#green-score-logo')).toBeVisible({ timeout: 15_000 });
 
 		// The print-only brand header is hidden on screen.
-		const printLogo = page.locator('#recipe-summary').getByAltText('Open Food Facts', {
-			exact: true
-		});
+		const printLogo = page.locator('#print-header-logo');
 		await expect(printLogo).toBeHidden();
 
 		// Simulate paper output.
