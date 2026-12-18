@@ -568,7 +568,6 @@
 			id={SUMMARY_ANCHOR_ID}
 			class="mb-8 flex scroll-mt-4 flex-col gap-4 lg:flex-row lg:items-start print:mb-0 print:gap-3"
 		>
-
 			<!-- Right half: score -->
 			<div class="order-2 flex flex-col gap-4 lg:order-2 lg:w-1/2">
 				<!-- Country selector + save recipe, in a panel above the score -->
@@ -601,7 +600,12 @@
 						<button
 							class="btn btn-ghost"
 							onclick={() => window.print()}
-							disabled={isScoreLoading || isScoreStale || isEnvScorePending || !hasIngredients}
+							disabled={greenScore === null ||
+								isScoreLoading ||
+								isScoreStale ||
+								isEnvScoreLoading ||
+								isEnvScorePending ||
+								!hasIngredients}
 						>
 							{$_('recipe.print', { default: 'Print' })}
 						</button>
