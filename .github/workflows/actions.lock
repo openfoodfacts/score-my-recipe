@@ -3,6 +3,8 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/actions-lock.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/auto-author-assign.yml':
         - 'toshimaru/auto-author-assign@v3.1.1'
     '.github/workflows/container-build.yml':
@@ -14,6 +16,8 @@ workflows:
     '.github/workflows/container-deploy.yml':
         - 'appleboy/ssh-action@v1.2.5'
         - 'tomchv/wait-my-workflow@v1.1.0'
+    '.github/workflows/labeler.yml':
+        - 'actions/labeler@v5.0.0'
     '.github/workflows/quality.yml':
         - 'actions/checkout@v7.0.1'
         - 'extractions/setup-just@v4.0.0'
@@ -39,6 +43,11 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/labeler@v5.0.0':
+        ref: 'v5.0.0'
+        commit: 'sha1-8558fd74291d67161a8a78ce36a881fa63b766a9'
+        owner_id: 44036562
+        repo_id: 177139928
     'amannn/action-semantic-pull-request@v6.1.2':
         ref: 'v6.1.2'
         commit: 'sha1-2252a14e810aa9b85c2d560bd7070c802206ecf6'
