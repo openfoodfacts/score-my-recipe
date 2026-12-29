@@ -271,8 +271,7 @@
 			addTagInput();
 			event.preventDefault();
 		} else if (newValue.length === 0 && event.key === 'Backspace') {
-			tags = tags.slice(0, -1);
-			onChange?.(tags);
+			removeTag(tags.length - 1);
 		} else {
 			handleNavigationKeys(event);
 		}
@@ -309,10 +308,20 @@
 
 	/**
 	 * Remove a tag by filtering it out of the tags array.
+	 *
+	 * An edit in progress is tracked by index, and removing a tag shifts the next ones.
+	 * So it is settled right away, before it can apply to another tag:
+	 * cancelled if its tag is the removed one, saved otherwise.
 	 * @param index
 	 */
 	function removeTag(index: number) {
+		const editedIndex = editingIndex;
 		tags = tags.filter((_, i) => i !== index);
+		if (editedIndex === index) {
+			cancelEdit();
+		} else if (editedIndex !== -1) {
+			saveEdit(editedIndex > index ? editedIndex - 1 : editedIndex);
+		}
 		onChange?.(tags);
 	}
 
