@@ -369,6 +369,41 @@ test.describe('Recipe green-score integration', () => {
 		await expect(missingWarning).toHaveCount(0);
 	});
 
+	test('removing a label while editing one keeps the other labels', async ({ page }) => {
+		await page.goto('/add');
+		await page.waitForLoadState('networkidle');
+		await page.locator('#recipe-text').fill(RECIPE_TEXT);
+		await page.getByRole('button', { name: 'Score recipe' }).click();
+		await expect(page).toHaveURL(/\/score$/);
+
+		const cell = page.locator('[data-ingredient-row]').first().locator('[data-cell="labels"]');
+		const labels = cell.getByTitle('Double-click to edit');
+		for (const label of ['first', 'second', 'third']) {
+			await cell.getByRole('textbox').fill(label);
+			await cell.getByRole('textbox').press('Enter');
+		}
+		await expect(labels).toHaveText(['first', 'second', 'third']);
+
+		// Removing another label saves the pending edit, on the label it belongs to
+		await labels.nth(1).dblclick();
+		await page.keyboard.type('renamed');
+		await cell.getByRole('button', { name: 'Remove tag "first"' }).click();
+		await expect(labels).toHaveText(['renamed', 'third']);
+
+		// Removing the edited label drops its edit instead of moving it to the next label
+		await labels.first().dblclick();
+		await cell.getByRole('button', { name: 'Remove tag "renamed"' }).click();
+		await expect(labels).toHaveText(['third']);
+
+		// So does removing it with Backspace, and the next label added is not affected
+		const input = cell.getByRole('textbox').last();
+		await labels.first().dblclick();
+		await input.press('Backspace');
+		await input.fill('fourth');
+		await input.press('Enter');
+		await expect(labels).toHaveText(['fourth']);
+	});
+
 	test('origin modifiers defaulting to world are reported under the score, grouped per type', async ({
 		page
 	}) => {
